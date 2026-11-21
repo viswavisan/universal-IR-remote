@@ -6,16 +6,16 @@ Finalized V2 22x65 Perfboard Architecture (pcb_design_v2.html).
 
 Hardware Pin Assignment Summary:
   1. Horizontal Pico (90° Rotated): Rows 5 to 12 (Cols B–U).
-  2. Direct 8x8 Keypad Matrix (16 GPIOs on Pico Bottom Header, Physical Pins 1 to 20):
-       - Rows (8 Outputs, active-LOW):
-           * Row 0 -> GP12 (Physical Pin 16 @ Q12 ➔ Row 18 Bus [Top-Side Rail])
-           * Row 1 -> GP4  (Physical Pin 6  @ G12 ➔ Row 24 Bus via F18 Jumper)
-           * Row 2 -> GP0  (Physical Pin 1  @ B12 ➔ B30 ➔ C30 ➔ Row 30 Bus [Front Wire])
-           * Row 3 -> GP15 (Physical Pin 20 @ U12 ➔ U36 ➔ T36 ➔ Row 36 Bus [Front Wire])
-           * Row 4 -> GP8  (Physical Pin 11 @ L12 ➔ Row 42 Bus [Backside Lead])
-           * Row 5 -> GP7  (Physical Pin 10 @ K12 ➔ Row 48 Bus)
-           * Row 6 -> GP3  (Physical Pin 5  @ F12 ➔ F54 ➔ Row 54 Bus [Backside Lead])
-           * Row 7 -> GP11 (Physical Pin 15 @ P12 ➔ P15 ➔ Q15 ➔ Q60 ➔ Row 60 Bus [Backside Lead])
+  2. Direct 7-Set Keypad Matrix (15 GPIOs on Pico Bottom Header, Physical Pins 1 to 20):
+       - Rows (7 Outputs, active-LOW):
+           * Row 0 -> GP12 (Physical Pin 16 @ Q14 ➔ Q20 ➔ Row 20 Bus)
+           * Row 1 -> GP11 (Physical Pin 15 @ P14 ➔ P17 ➔ Q17 ➔ Q26 ➔ Row 26 Bus)
+           * Row 2 -> GP0  (Physical Pin 1  @ B14 ➔ B32 ➔ C32 ➔ Row 32 Bus)
+           * Row 3 -> GP15 (Physical Pin 20 @ U14 ➔ U38 ➔ T38 ➔ Row 38 Bus)
+           * Row 4 -> GP8  (Physical Pin 11 @ L14 ➔ L44 ➔ Row 44 Bus)
+           * Row 5 -> GP7  (Physical Pin 10 @ K14 ➔ K50 ➔ Row 50 Bus & K54 ➔ Row 54 Bus)
+           * Row 6 -> GP3  (Physical Pin 5  @ F14 ➔ F62 ➔ Row 62 Bus)
+           (Note: GP4 on Pin 6 is completely unassigned/freed)
        - Columns (8 Inputs with Internal Pull-Ups, idle HIGH):
            * Col 0 (Rail B) -> GP1  (Physical Pin 2  @ C12 ➔ C16 ➔ B16 ➔ B63)
            * Col 1 (Rail D) -> GP2  (Physical Pin 4  @ E12 ➔ D15)
@@ -71,8 +71,8 @@ PIN_RGB_LED = 16     # GP16 (Physical Pin 21 @ Perfboard U5) -> WS2812B DIN
 NUM_RGB_LEDS = 8     # Number of RGB LEDs on the indicator/backlight strip
 rgb = RGBIndicator(pin=PIN_RGB_LED, num_leds=NUM_RGB_LEDS, brightness=0.25)
 
-# Direct 8x8 Keypad Matrix
-KEYPAD_ROWS = (11, 4, 3, 12, 8, 7, 0, 15)
+# Direct Keypad Matrix (7 Rows × 8 Cols, 51 active buttons)
+KEYPAD_ROWS = (12, 11, 0, 15, 8, 7, 3)
 KEYPAD_COLS = (1, 2, 5, 6, 9, 10, 13, 14)
 
 # Supported Appliances

@@ -274,7 +274,7 @@
             <line x1="8" y1="6" x2="16" y2="6"></line>
             <line x1="12" y1="18" x2="12" y2="18.01"></line>
           </svg>
-          <span>Universal IR Remote: Single-Board Direct Pico (22×67)</span>
+          <span>Universal IR Remote: Single-Board Direct Pico (22×65)</span>
         </h1>
         <span class="badge" style="background:#7c3aed; color:#fff;">V2 Iteration</span>
         <span class="badge single">Pico 90° Direct GPIO</span>
@@ -499,7 +499,7 @@
         <div class="card" style="border-left: 3px solid #10b981;">
           <div class="card-title" style="color:#10b981;">
             <span>DIRECT PICO ARCHITECTURE</span>
-            <span class="badge single">22×67 Perfboard</span>
+            <span class="badge single">22×65 Perfboard</span>
           </div>
           <div style="font-size:11px; line-height:1.5; color:#cbd5e1;">
             <div>• <strong>No PCF8575 Expander:</strong> Keypad column buses wire directly to RP2040 GPIOs.</div>
@@ -511,8 +511,7 @@
               with equal 2-col margins.</div>
             <div>• <strong>Clear Internal Pin Labels:</strong> Labels are positioned inside the Pico PCB body for high
               contrast and zero clutter.</div>
-            <div>• <strong>F20 Crossover Jumper:</strong> GP4 front-side lead hops over Row 20 bus at F20 with complete
-              electrical isolation.</div>
+            <div>• <strong>Orthogonal Wiring:</strong> Direct dual-sided routing with complete electrical isolation.</div>
             <div>• <strong>Dedicated System Keys:</strong> Button 2 = <strong>LEARN</strong> (Amber), Button 3 =
               <strong>MODE</strong> (Emerald).</div>
             <div>• <strong>Rechargeable Power Architecture:</strong> 3.7V 14500 Li-ion cell (AA Size) + TP4056 USB-C
@@ -533,11 +532,11 @@
               <div>• 1× 14500 3.7V 1000mAh Li-ion Battery (AA Size)</div>
               <div>• 1× TP4056 Type-C Charger + Protection Module</div>
               <div>• 1× SPST Miniature Power Slide Switch</div>
-              <div>• 64× 4.5×4.5mm Tactile Buttons (3×2 holes)</div>
+              <div>• 51× 4.5×4.5mm Tactile Buttons (13 buttons removed)</div>
               <div>• 1× WS2812B RGB Strip (8 LEDs)</div>
               <div>• 2× 940nm IR LEDs & 1× VS1838B IR RX</div>
               <div>• 1× 2N2222 NPN Transistor & Limiting Resistors</div>
-              <div>• 1× 22x67 Perfboard (≥ 17.0cm)</div>
+              <div>• 1× 22x65 Perfboard (≥ 17.0cm)</div>
               <div>• 1× 30 AWG Insulated Jumper Wire</div>
             </div>
             <button id="btnSidebarBom"
@@ -555,8 +554,8 @@
 
   <footer>
     <div id="statusCursor">Coordinates: pad --</div>
-    <div id="boardTitleFooter">Universal IR Remote: Single Board Direct Pico (22×67) • 3.7V 14500 AA Li-ion + TP4056
-      Type-C • 64 Buttons (3×2 Holes)</div>
+    <div id="boardTitleFooter">Universal IR Remote: Single Board Direct Pico (22×65) • 3.7V 14500 AA Li-ion + TP4056
+      Type-C • 51 Buttons (3×2 Holes)</div>
   </footer>
 
   <!-- Bill of Materials (BOM) & Sourcing Modal -->
@@ -575,7 +574,7 @@
               V2 Design</span>
           </div>
           <div style="font-size:11.5px; color:#94a3b8; margin-top:4px;">Universal IR Remote (RP2040) • 64-Button Matrix
-            • 3.7V 14500 (AA Size) Li-ion + TP4056 USB-C • 22×67 Perfboard</div>
+            • 3.7V 14500 (AA Size) Li-ion + TP4056 USB-C • 22×65 Perfboard</div>
         </div>
         <button id="btnCloseBom"
           style="background:#334155; border:none; color:#cbd5e1; font-size:16px; width:32px; height:32px; border-radius:6px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-weight:700;">✕</button>
@@ -623,7 +622,7 @@
     // 1. BOARD CONSTANTS & DIMENSIONS (22 Cols × 65 Rows)
     // -------------------------------------------------------------
     const COLS = 22; // A through V
-    const ROWS = 67; // Rows 1-67 total (67 rows of holes)
+    const ROWS = 65; // Rows 1-65 total (65 rows of holes)
     const COL_NAMES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V'];
     const PITCH = 24;
     const MARGIN_X = 40;
@@ -675,30 +674,31 @@
 
     const PICO_BOTTOM_PINS = [
       { pin: 1, col: 'B', row: 14, name: 'GP0', net: 'Row 32', desc: 'Pin 1: GP0 ➔ Keypad Row 32 (B14 ➔ B32 ➔ C32) [Top-Side Rail]' },
-      { pin: 2, col: 'C', row: 14, name: 'GP1', net: 'Col B', desc: 'Pin 2: GP1 ➔ Column B Rail (C14 ➔ C18 ➔ B18 ➔ B65)' },
+      { pin: 2, col: 'C', row: 14, name: 'GP1', net: 'Col B', desc: 'Pin 2: GP1 ➔ Column B Rail (C14 ➔ C18 ➔ B18 ➔ B48)' },
       { pin: 3, col: 'D', row: 14, name: 'GND', net: 'NC', desc: 'Pin 3: Ground' },
       { pin: 4, col: 'E', row: 14, name: 'GP2', net: 'Col D', desc: 'Pin 4: GP2 ➔ Column D Rail (E14 ➔ E17 ➔ D17 ➔ D65)' },
-      { pin: 5, col: 'F', row: 14, name: 'GP3', net: 'Row 56', desc: 'Pin 5: GP3 ➔ Keypad Row 56 (F14 ➔ F56) [Backside - Red]' },
-      { pin: 6, col: 'G', row: 14, name: 'GP4', net: 'Row 26', desc: 'Pin 6: GP4 ➔ Keypad Row 26 (G14 ➔ G17 ➔ F17 ➔ [F20 Jumper] ➔ F26) [Top-Side Rail]' },
-      { pin: 7, col: 'H', row: 14, name: 'GP5', net: 'Col G', desc: 'Pin 7: GP5 ➔ Column G Rail (H14 ➔ H18 ➔ G18 ➔ G65)' },
+      { pin: 5, col: 'F', row: 14, name: 'GP3', net: 'Row 62', desc: 'Pin 5: GP3 ➔ Keypad Row 62 (F14 ➔ F62) [Backside - Red]' },
+      { pin: 6, col: 'G', row: 14, name: 'GP4', net: 'NC', desc: 'Pin 6: GP4 (Unassigned / Free)' },
+      { pin: 7, col: 'H', row: 14, name: 'GP5', net: 'Col G', desc: 'Pin 7: GP5 ➔ Column G Rail (H14 ➔ H18 ➔ G18 ➔ G48)' },
       { pin: 8, col: 'I', row: 14, name: 'GND', net: 'NC', desc: 'Pin 8: Ground' },
-      { pin: 9, col: 'J', row: 14, name: 'GP6', net: 'Col I', desc: 'Pin 9: GP6 ➔ Column I Rail (J14 ➔ J17 ➔ I17 ➔ I65)' },
+      { pin: 9, col: 'J', row: 14, name: 'GP6', net: 'Col I', desc: 'Pin 9: GP6 ➔ Column I Rail (J14 ➔ J17 ➔ I17 ➔ I60)' },
       { pin: 10, col: 'K', row: 14, name: 'GP7', net: 'Row 50', desc: 'Pin 10: GP7 ➔ Keypad Row 50 (K14 ➔ K17 ➔ K50) [Backside]' },
       { pin: 11, col: 'L', row: 14, name: 'GP8', net: 'Row 44', desc: 'Pin 11: GP8 ➔ Keypad Row 44 (L14 ➔ L44) [Backside Corridor Lead]' },
-      { pin: 12, col: 'M', row: 14, name: 'GP9', net: 'Col N', desc: 'Pin 12: GP9 ➔ Column N Rail (M14 ➔ M17 ➔ N17 ➔ N65)' },
+      { pin: 12, col: 'M', row: 14, name: 'GP9', net: 'Col N', desc: 'Pin 12: GP9 ➔ Column N Rail (M14 ➔ M17 ➔ N17 ➔ N48)' },
       { pin: 13, col: 'N', row: 14, name: 'GND', net: 'NC', desc: 'Pin 13: Ground' },
       { pin: 14, col: 'O', row: 14, name: 'GP10', net: 'Col P', desc: 'Pin 14: GP10 ➔ Column P Rail (O14 ➔ O18 ➔ P18 ➔ P65)' },
-      { pin: 15, col: 'P', row: 14, name: 'GP11', net: 'Row 62', desc: 'Pin 15: GP11 ➔ Keypad Row 62 (P14 ➔ P17 ➔ Q17 ➔ Q62) [Backside - Red]' },
+      { pin: 15, col: 'P', row: 14, name: 'GP11', net: 'Row 26', desc: 'Pin 15: GP11 ➔ Keypad Row 26 (P14 ➔ P17 ➔ Q17 ➔ Q26) [Backside - Red]' },
       { pin: 16, col: 'Q', row: 14, name: 'GP12', net: 'Row 20', desc: 'Pin 16: GP12 ➔ Keypad Row 20 (Q14 ➔ Q20) [Top-Side Rail]' },
-      { pin: 17, col: 'R', row: 14, name: 'GP13', net: 'Col S', desc: 'Pin 17: GP13 ➔ Column S Rail (R14 ➔ R17 ➔ S17 ➔ S65)' },
+      { pin: 17, col: 'R', row: 14, name: 'GP13', net: 'Col S', desc: 'Pin 17: GP13 ➔ Column S Rail (R14 ➔ R17 ➔ S17 ➔ S48)' },
       { pin: 18, col: 'S', row: 14, name: 'GND', net: 'NC', desc: 'Pin 18: Ground' },
-      { pin: 19, col: 'T', row: 14, name: 'GP14', net: 'Col U', desc: 'Pin 19: GP14 ➔ Column U Rail (T14 ➔ T17 ➔ U17 ➔ U65)' },
+      { pin: 19, col: 'T', row: 14, name: 'GP14', net: 'Col U', desc: 'Pin 19: GP14 ➔ Column U Rail (T14 ➔ T17 ➔ U17 ➔ U46)' },
       { pin: 20, col: 'U', row: 14, name: 'GP15', net: 'Row 38', desc: 'Pin 20: GP15 ➔ Keypad Row 38 (U14 ➔ U38 ➔ T38) [Top-Side Rail]' }
     ];
 
     // -------------------------------------------------------------
-    // 3. 3x2 HOLES TACTILE BUTTON KEYPAD MATRIX (64 BUTTONS: Rows 18 to 65)
+    // 3. 3x2 HOLES TACTILE BUTTON KEYPAD MATRIX (51 Buttons: Rows 18 to 65)
     // -------------------------------------------------------------
+    const REMOVED_BUTTONS = new Set([45, 46, 47, 48, 49, 51, 52, 56, 57, 59, 60, 62, 63]);
     const SETS_COUNT = 8;
     const ROW_COLOR = '#ef4444'; // Red for ALL row connections
     const COL_COLOR = '#22c55e'; // Bright Green for ALL column connections
@@ -723,18 +723,30 @@
       { left: 'M', right: 'O', center: 'N' }, // Button Col 2 (Cols M..O: 3 holes wide)
       { left: 'R', right: 'T', center: 'S' }  // Button Col 3 (Cols R..T: 3 holes wide)
     ];
+    // D-Pad / Nav Cluster: Offset Buttons 50, 53, 54, 55, 58 by 2 holes right (50 @ J52..L53; 53, 54, 55 @ Rows 56–57)
+    const BUTTON_COL_OVERRIDES = {
+      50: { left: 'J', right: 'L', center: 'K', top: 52, bottom: 53 }, // Offset 2 holes right & 2 rows up (J52..L53) [Up]
+      53: { left: 'E', right: 'G', center: 'F', top: 56, bottom: 57 }, // Offset 2 holes right & 1 row up (E56..G57) [Left]
+      54: { left: 'J', right: 'L', center: 'K', top: 56, bottom: 57 }, // Offset 2 holes right & 1 row up (J56..L57) [OK / Center]
+      55: { left: 'O', right: 'Q', center: 'P', top: 56, bottom: 57 }, // Offset 2 holes right & 1 row up (O56..Q57) [Right]
+      58: { left: 'J', right: 'L', center: 'K' }                        // Offset 2 holes right (H..J ➔ J..L) [Down]
+    };
+
+    function getButtonColPair(btnIdx, defaultColPair) {
+      return BUTTON_COL_OVERRIDES[btnIdx] || defaultColPair;
+    }
     const BUTTON_ROW_PAIRS = [];
 
     const b1_backSolderLines = [
       // 8 Backside Column Bus Rails (GREEN: Rows 17 to 65):
-      { fromCol: 'B', fromRow: 18, toCol: 'B', toRow: 65, from: 'B18', to: 'B65', net: 'Col B', color: COL_COLOR, desc: 'Column B Rail (B18 ➔ B65) [Backside - Green]' },
+      { fromCol: 'B', fromRow: 18, toCol: 'B', toRow: 48, from: 'B18', to: 'B48', net: 'Col B', color: COL_COLOR, desc: 'Column B Rail (B18 ➔ B48) [Backside - Green]' },
       { fromCol: 'D', fromRow: 17, toCol: 'D', toRow: 65, from: 'D17', to: 'D65', net: 'Col D', color: COL_COLOR, desc: 'Column D Rail (D17 ➔ D65) [Backside - Green]' },
-      { fromCol: 'G', fromRow: 18, toCol: 'G', toRow: 65, from: 'G18', to: 'G65', net: 'Col G', color: COL_COLOR, desc: 'Column G Rail (G18 ➔ G65) [Backside - Green]' },
-      { fromCol: 'I', fromRow: 17, toCol: 'I', toRow: 65, from: 'I17', to: 'I65', net: 'Col I', color: COL_COLOR, desc: 'Column I Rail (I17 ➔ I65) [Backside - Green]' },
-      { fromCol: 'N', fromRow: 17, toCol: 'N', toRow: 65, from: 'N17', to: 'N65', net: 'Col N', color: COL_COLOR, desc: 'Column N Rail (N17 ➔ N65) [Backside - Green]' },
+      { fromCol: 'G', fromRow: 18, toCol: 'G', toRow: 48, from: 'G18', to: 'G48', net: 'Col G', color: COL_COLOR, desc: 'Column G Rail (G18 ➔ G48) [Backside - Green]' },
+      { fromCol: 'I', fromRow: 17, toCol: 'I', toRow: 60, from: 'I17', to: 'I60', net: 'Col I', color: COL_COLOR, desc: 'Column I Rail (I17 ➔ I60) [Backside - Green]' },
+      { fromCol: 'N', fromRow: 17, toCol: 'N', toRow: 48, from: 'N17', to: 'N48', net: 'Col N', color: COL_COLOR, desc: 'Column N Rail (N17 ➔ N48) [Backside - Green]' },
       { fromCol: 'P', fromRow: 18, toCol: 'P', toRow: 65, from: 'P18', to: 'P65', net: 'Col P', color: COL_COLOR, desc: 'Column P Rail (P18 ➔ P65) [Backside - Green]' },
-      { fromCol: 'S', fromRow: 17, toCol: 'S', toRow: 65, from: 'S17', to: 'S65', net: 'Col S', color: COL_COLOR, desc: 'Column S Rail (S17 ➔ S65) [Backside - Green]' },
-      { fromCol: 'U', fromRow: 17, toCol: 'U', toRow: 65, from: 'U17', to: 'U65', net: 'Col U', color: COL_COLOR, desc: 'Column U Rail (U17 ➔ U65) [Backside - Green]' },
+      { fromCol: 'S', fromRow: 17, toCol: 'S', toRow: 48, from: 'S17', to: 'S48', net: 'Col S', color: COL_COLOR, desc: 'Column S Rail (S17 ➔ S48) [Backside - Green]' },
+      { fromCol: 'U', fromRow: 17, toCol: 'U', toRow: 46, from: 'U17', to: 'U46', net: 'Col U', color: COL_COLOR, desc: 'Column U Rail (U17 ➔ U46) [Backside - Green]' },
 
       // Pico GPIO Column Leads & Jogs into Rails (GREEN):
       { fromCol: 'C', fromRow: 14, toCol: 'C', toRow: 18, from: 'C14', to: 'C18', net: 'Col B', color: COL_COLOR, desc: 'Pico Pin 2 GP1 Lead (C14 ➔ C18)' },
@@ -755,12 +767,12 @@
       { fromCol: 'T', fromRow: 17, toCol: 'U', toRow: 17, from: 'T17', to: 'U17', net: 'Col U', color: COL_COLOR, desc: 'Column U Jog (T17 ➔ U17 into Rail U)' },
 
       // Pico GPIO Row Leads running through backside corridors (RED):
-      { fromCol: 'F', fromRow: 14, toCol: 'F', toRow: 56, from: 'F14', to: 'F56', net: 'Row 56', color: ROW_COLOR, desc: 'Pico Pin 5 GP3 Lead ➔ Row 56 (F14 ➔ F56) [Backside - Red]' },
+      { fromCol: 'F', fromRow: 14, toCol: 'F', toRow: 62, from: 'F14', to: 'F62', net: 'Row 62', color: ROW_COLOR, desc: 'Pico Pin 5 GP3 Lead ➔ Row 62 (F14 ➔ F62) [Backside - Red]' },
       { fromCol: 'L', fromRow: 14, toCol: 'L', toRow: 44, from: 'L14', to: 'L44', net: 'Row 44', color: ROW_COLOR, desc: 'Pico Pin 11 GP8 Lead ➔ Row 44 (L14 ➔ L44) [Backside - Red]' },
       { fromCol: 'K', fromRow: 14, toCol: 'K', toRow: 50, from: 'K14', to: 'K50', net: 'Row 50', color: ROW_COLOR, desc: 'Pico Pin 10 GP7 Lead ➔ Row 50 (K14 ➔ K50) [Backside - Red]' },
-      { fromCol: 'P', fromRow: 14, toCol: 'P', toRow: 17, from: 'P14', to: 'P17', net: 'Row 62', color: ROW_COLOR, desc: 'Pico Pin 15 GP11 Lead (P14 ➔ P17) [Backside - Red]' },
-      { fromCol: 'P', fromRow: 17, toCol: 'Q', toRow: 17, from: 'P17', to: 'Q17', net: 'Row 62', color: ROW_COLOR, desc: 'Row 62 Jog (P17 ➔ Q17) [Backside - Red]' },
-      { fromCol: 'Q', fromRow: 17, toCol: 'Q', toRow: 62, from: 'Q17', to: 'Q62', net: 'Row 62', color: ROW_COLOR, desc: 'Row 62 Corridor Lead (Q17 ➔ Q62) [Backside - Red]' }
+      { fromCol: 'P', fromRow: 14, toCol: 'P', toRow: 17, from: 'P14', to: 'P17', net: 'Row 26', color: ROW_COLOR, desc: 'Pico Pin 15 GP11 Lead (P14 ➔ P17) [Backside - Red]' },
+      { fromCol: 'P', fromRow: 17, toCol: 'Q', toRow: 17, from: 'P17', to: 'Q17', net: 'Row 26', color: ROW_COLOR, desc: 'Row 26 Jog (P17 ➔ Q17) [Backside - Red]' },
+      { fromCol: 'Q', fromRow: 17, toCol: 'Q', toRow: 26, from: 'Q17', to: 'Q26', net: 'Row 26', color: ROW_COLOR, desc: 'Row 26 Corridor Lead (Q17 ➔ Q26 from Pico Pin 15 GP11) [Backside - Red]' }
     ];
 
     // Unified Direct Traces (Top Power & Keypad Matrix Row Leads)
@@ -786,15 +798,12 @@
 
       // Keypad Matrix Row Leads & Feed Links (Top-Side - RED):
       { route: ['Q14', 'Q20'], net: 'Row 20', color: ROW_COLOR, desc: 'Row 20 Rail (Q14 ➔ Q20 from Pico Pin 16 GP12) [Top-Side - Red]' },
-      { route: ['G14', 'G17', 'F17', 'F26'], net: 'Row 26', color: ROW_COLOR, desc: 'Row 26 Rail (G14 ➔ G17 ➔ F17 ➔ [F20 Jumper] ➔ F26 from Pico Pin 6 GP4) [Top-Side - Red]' },
       { route: ['B14', 'B32', 'C32'], net: 'Row 32', color: ROW_COLOR, desc: 'Row 32 Rail (B14 ➔ B32 ➔ C32 from Pico Pin 1 GP0) [Top-Side - Red]' },
       { route: ['U14', 'U38', 'T38'], net: 'Row 38', color: ROW_COLOR, desc: 'Row 38 Rail (U14 ➔ U38 ➔ T38 from Pico Pin 20 GP15) [Top-Side - Red]' }
     ];
 
     // Crossover Insulated Jumper Bridges:
-    const crossoverBridges = [
-      { col: 'F', row: 20, netOver: 'Row 26', netUnder: 'Row 20', color: ROW_COLOR, desc: 'F20 Insulated Crossover Jumper: GP4 lead hops over Row 20 bus [Red Jumper Wire]' }
-    ];
+    const crossoverBridges = [];
 
     const b1_frontRowWires = [];
 
@@ -807,67 +816,146 @@
       BUTTON_ROW_PAIRS.push({ top: lTop, bottom: lBot, center: lTop });
 
       // Upper button taps into Rail 1 (at row uTop - GREEN):
-      b1_backSolderLines.push(
-        { fromCol: 'B', fromRow: uTop, toCol: 'C', toRow: uTop, from: `B${uTop}`, to: `C${uTop}`, net: 'Col B', color: COL_COLOR, desc: `Set ${s + 1} Col 0 Upper Tap (B${uTop} ➔ C${uTop}) [Backside - Green]` },
-        { fromCol: 'G', fromRow: uTop, toCol: 'H', toRow: uTop, from: `G${uTop}`, to: `H${uTop}`, net: 'Col G', color: COL_COLOR, desc: `Set ${s + 1} Col 1 Upper Tap (G${uTop} ➔ H${uTop}) [Backside - Green]` },
-        { fromCol: 'S', fromRow: uTop, toCol: 'T', toRow: uTop, from: `S${uTop}`, to: `T${uTop}`, net: 'Col S', color: COL_COLOR, desc: `Set ${s + 1} Col 3 Upper Tap (S${uTop} ➔ T${uTop}) [Backside - Green]` }
-      );
-      if (s > 0) {
-        // Sets 2-8: Moved from M->N to N->O by request:
+      if (s < 6) {
         b1_backSolderLines.push(
-          { fromCol: 'N', fromRow: uTop, toCol: 'O', toRow: uTop, from: `N${uTop}`, to: `O${uTop}`, net: 'Col N', color: COL_COLOR, desc: `Set ${s + 1} Col 2 Upper Tap (N${uTop} ➔ O${uTop}) [Backside - Green]` }
+          { fromCol: 'B', fromRow: uTop, toCol: 'C', toRow: uTop, from: `B${uTop}`, to: `C${uTop}`, net: 'Col B', color: COL_COLOR, desc: `Set ${s + 1} Col 0 Upper Tap (B${uTop} ➔ C${uTop}) [Backside - Green]` },
+          { fromCol: 'G', fromRow: uTop, toCol: 'H', toRow: uTop, from: `G${uTop}`, to: `H${uTop}`, net: 'Col G', color: COL_COLOR, desc: `Set ${s + 1} Col 1 Upper Tap (G${uTop} ➔ H${uTop}) [Backside - Green]` },
+          { fromCol: 'S', fromRow: uTop, toCol: 'T', toRow: uTop, from: `S${uTop}`, to: `T${uTop}`, net: 'Col S', color: COL_COLOR, desc: `Set ${s + 1} Col 3 Upper Tap (S${uTop} ➔ T${uTop}) [Backside - Green]` }
         );
+        if (s > 0) {
+          // Sets 2-6: Moved from M->N to N->O by request:
+          b1_backSolderLines.push(
+            { fromCol: 'N', fromRow: uTop, toCol: 'O', toRow: uTop, from: `N${uTop}`, to: `O${uTop}`, net: 'Col N', color: COL_COLOR, desc: `Set ${s + 1} Col 2 Upper Tap (N${uTop} ➔ O${uTop}) [Backside - Green]` }
+          );
+        }
       }
 
       // Lower button taps from Rail 2 (at row lBot - GREEN):
-      b1_backSolderLines.push(
-        { fromCol: 'C', fromRow: lBot, toCol: 'D', toRow: lBot, from: `C${lBot}`, to: `D${lBot}`, net: 'Col D', color: COL_COLOR, desc: `Set ${s + 1} Col 0 Lower Tap (C${lBot} ➔ D${lBot}) [Backside - Green]` },
-        { fromCol: 'H', fromRow: lBot, toCol: 'I', toRow: lBot, from: `H${lBot}`, to: `I${lBot}`, net: 'Col I', color: COL_COLOR, desc: `Set ${s + 1} Col 1 Lower Tap (H${lBot} ➔ I${lBot}) [Backside - Green]` },
-        { fromCol: 'T', fromRow: lBot, toCol: 'U', toRow: lBot, from: `T${lBot}`, to: `U${lBot}`, net: 'Col U', color: COL_COLOR, desc: `Set ${s + 1} Col 3 Lower Tap (T${lBot} ➔ U${lBot}) [Backside - Green]` }
-      );
-      if (s === 0) {
-        // Set 1: Moved from M20-N20 to N20-O20 by request:
+      if (s < 5) {
         b1_backSolderLines.push(
-          { fromCol: 'N', fromRow: lBot, toCol: 'O', toRow: lBot, from: `N${lBot}`, to: `O${lBot}`, net: 'Col N', color: COL_COLOR, desc: 'Set 1 Col 2 Lower Tap (N20 ➔ O20) [Backside - Green]' }
+          { fromCol: 'C', fromRow: lBot, toCol: 'D', toRow: lBot, from: `C${lBot}`, to: `D${lBot}`, net: 'Col D', color: COL_COLOR, desc: `Set ${s + 1} Col 0 Lower Tap (C${lBot} ➔ D${lBot}) [Backside - Green]` },
+          { fromCol: 'H', fromRow: lBot, toCol: 'I', toRow: lBot, from: `H${lBot}`, to: `I${lBot}`, net: 'Col I', color: COL_COLOR, desc: `Set ${s + 1} Col 1 Lower Tap (H${lBot} ➔ I${lBot}) [Backside - Green]` },
+          { fromCol: 'T', fromRow: lBot, toCol: 'U', toRow: lBot, from: `T${lBot}`, to: `U${lBot}`, net: 'Col U', color: COL_COLOR, desc: `Set ${s + 1} Col 3 Lower Tap (T${lBot} ➔ U${lBot}) [Backside - Green]` }
         );
-      } else {
-        b1_backSolderLines.push(
-          { fromCol: 'O', fromRow: lBot, toCol: 'P', toRow: lBot, from: `O${lBot}`, to: `P${lBot}`, net: 'Col P', color: COL_COLOR, desc: `Set ${s + 1} Col 2 Lower Tap (O${lBot} ➔ P${lBot}) [Backside - Green]` }
-        );
+        if (s === 0) {
+          // Set 1: Moved from M20-N20 to N20-O20 by request:
+          b1_backSolderLines.push(
+            { fromCol: 'N', fromRow: lBot, toCol: 'O', toRow: lBot, from: `N${lBot}`, to: `O${lBot}`, net: 'Col N', color: COL_COLOR, desc: 'Set 1 Col 2 Lower Tap (N20 ➔ O20) [Backside - Green]' }
+          );
+        } else {
+          b1_backSolderLines.push(
+            { fromCol: 'O', fromRow: lBot, toCol: 'P', toRow: lBot, from: `O${lBot}`, to: `P${lBot}`, net: 'Col P', color: COL_COLOR, desc: `Set ${s + 1} Col 2 Lower Tap (O${lBot} ➔ P${lBot}) [Backside - Green]` }
+          );
+        }
       }
 
       // Front Row Wire spanning Col E to Col T (on top of board):
       const rowFeedPads = {
         20: ['Q20'],
-        26: ['F26'],
+        26: ['Q26'],
         32: ['B32', 'C32'],
         38: ['U38', 'T38'],
         44: ['L44'],
         50: ['K50'],
-        56: ['F56'],
-        62: ['Q62']
+        56: [],
+        62: ['F62']
       };
       const extraPad = rowFeedPads[busRow] || [];
       const allRowPads = Array.from(new Set([`C${busRow}`, `H${busRow}`, `O${busRow}`, `T${busRow}`, ...extraPad]));
 
-      b1_frontRowWires.push({
-        setIdx: s + 1,
-        net: `Row ${busRow}`,
-        row: busRow,
-        color: ROW_COLORS[s],
-        fromCol: 'C',
-        toCol: 'T',
-        pads: allRowPads,
-        desc: `Set ${s + 1} Front Row Wire (Row ${busRow}: C${busRow} ➔ T${busRow}) [Top-Side - Red]`
-      });
+      if (s !== 6) {
+        b1_frontRowWires.push({
+          setIdx: s + 1,
+          net: `Row ${busRow}`,
+          row: busRow,
+          color: ROW_COLORS[s],
+          fromCol: 'C',
+          toCol: 'T',
+          pads: allRowPads,
+          desc: `Set ${s + 1} Front Row Wire (Row ${busRow}: C${busRow} ➔ T${busRow}) [Top-Side - Red]`
+        });
+      }
 
-      // Backside Vertical Inter-button Jumpers (Cols C, H, O, T connecting uBot ➔ lTop - RED):
-      b1_backSolderLines.push(
-        { fromCol: 'C', fromRow: uBot, toCol: 'C', toRow: lTop, from: `C${uBot}`, to: `C${lTop}`, net: `Row ${busRow}`, color: ROW_COLOR, desc: `Set ${s + 1} Col 0 Jumper (C${uBot} ➔ C${lTop}) [Backside - Red]` },
-        { fromCol: 'H', fromRow: uBot, toCol: 'H', toRow: lTop, from: `H${uBot}`, to: `H${lTop}`, net: `Row ${busRow}`, color: ROW_COLOR, desc: `Set ${s + 1} Col 1 Jumper (H${uBot} ➔ H${lTop}) [Backside - Red]` },
-        { fromCol: 'O', fromRow: uBot, toCol: 'O', toRow: lTop, from: `O${uBot}`, to: `O${lTop}`, net: `Row ${busRow}`, color: ROW_COLOR, desc: `Set ${s + 1} Col 2 Jumper (O${uBot} ➔ O${lTop}) [Backside - Red]` },
-        { fromCol: 'T', fromRow: uBot, toCol: 'T', toRow: lTop, from: `T${uBot}`, to: `T${lTop}`, net: `Row ${busRow}`, color: ROW_COLOR, desc: `Set ${s + 1} Col 3 Jumper (T${uBot} ➔ T${lTop}) [Backside - Red]` }
-      );
+      if (s < 5) {
+        // Sets 1 to 5 (Buttons 1 to 40): Standard matrix layout
+        b1_backSolderLines.push(
+          { fromCol: 'C', fromRow: uBot, toCol: 'C', toRow: lTop, from: `C${uBot}`, to: `C${lTop}`, net: `Row ${busRow}`, color: ROW_COLOR, desc: `Set ${s + 1} Col 0 Jumper (C${uBot} ➔ C${lTop}) [Backside - Red]` },
+          { fromCol: 'H', fromRow: uBot, toCol: 'H', toRow: lTop, from: `H${uBot}`, to: `H${lTop}`, net: `Row ${busRow}`, color: ROW_COLOR, desc: `Set ${s + 1} Col 1 Jumper (H${uBot} ➔ H${lTop}) [Backside - Red]` },
+          { fromCol: 'O', fromRow: uBot, toCol: 'O', toRow: lTop, from: `O${uBot}`, to: `O${lTop}`, net: `Row ${busRow}`, color: ROW_COLOR, desc: `Set ${s + 1} Col 2 Jumper (O${uBot} ➔ O${lTop}) [Backside - Red]` },
+          { fromCol: 'T', fromRow: uBot, toCol: 'T', toRow: lTop, from: `T${uBot}`, to: `T${lTop}`, net: `Row ${busRow}`, color: ROW_COLOR, desc: `Set ${s + 1} Col 3 Jumper (T${uBot} ➔ T${lTop}) [Backside - Red]` }
+        );
+      } else if (s === 5) {
+        // Set 6 (Buttons 41–44 upper active @ Row 48–49, Buttons 45–48 removed to create D-Pad margin)
+        // Vertical jumpers connecting Row 50 bus to upper buttons:
+        b1_backSolderLines.push(
+          { fromCol: 'C', fromRow: 49, toCol: 'C', toRow: 50, from: 'C49', to: 'C50', net: 'Row 50', color: ROW_COLOR, desc: 'Set 6 Button 41 Row Jumper (C49 ➔ C50) [Backside - Red]' },
+          { fromCol: 'H', fromRow: 49, toCol: 'H', toRow: 50, from: 'H49', to: 'H50', net: 'Row 50', color: ROW_COLOR, desc: 'Set 6 Button 42 Row Jumper (H49 ➔ H50) [Backside - Red]' },
+          { fromCol: 'O', fromRow: 49, toCol: 'O', toRow: 50, from: 'O49', to: 'O50', net: 'Row 50', color: ROW_COLOR, desc: 'Set 6 Button 43 Row Jumper (O49 ➔ O50) [Backside - Red]' },
+          { fromCol: 'T', fromRow: 49, toCol: 'T', toRow: 50, from: 'T49', to: 'T50', net: 'Row 50', color: ROW_COLOR, desc: 'Set 6 Button 44 Row Jumper (T49 ➔ T50) [Backside - Red]' }
+        );
+      } else if (s === 6) {
+        // Set 7 (D-Pad Nav Cluster: Button 50 [Up @ J52..L53]; Buttons 53, 54, 55 [Left, OK, Right @ Rows 56–57])
+        // Lower taps (at Row 57):
+        // Button 53 (@ E56..G57): Rail D (GP2) ➔ E57
+        // Button 54 (@ J56..L57): Rail I (GP6) ➔ J57
+        // Button 55 (@ O56..Q57): Terminal O57 ➔ Rail P (GP10 @ P57)
+        b1_backSolderLines.push(
+          { fromCol: 'D', fromRow: 57, toCol: 'E', toRow: 57, from: 'D57', to: 'E57', net: 'Col D', color: COL_COLOR, desc: 'Set 7 Button 53 Lower Tap (D57 ➔ E57) [Backside - Green]' },
+          { fromCol: 'I', fromRow: 57, toCol: 'J', toRow: 57, from: 'I57', to: 'J57', net: 'Col I', color: COL_COLOR, desc: 'Set 7 Button 54 Lower Tap (I57 ➔ J57) [Backside - Green]' },
+          { fromCol: 'O', fromRow: 57, toCol: 'P', toRow: 57, from: 'O57', to: 'P57', net: 'Col P', color: COL_COLOR, desc: 'Set 7 Button 55 Lower Tap (O57 ➔ P57) [Backside - Green]' }
+        );
+
+        // Vertical jumper connecting Button 50 to Row 56 bus:
+        // Buttons 53, 54, 55 have top terminals directly seated on Row 56 (E56, J56, O56).
+        // Button 50 bottom terminal (J53) connects to Row 56 bus & Button 54 @ J56.
+        b1_backSolderLines.push(
+          { fromCol: 'J', fromRow: 53, toCol: 'J', toRow: 56, from: 'J53', to: 'J56', net: 'Row 56', color: ROW_COLOR, desc: 'Set 7 Button 50 to Row 56 Bus Jumper (J53 ➔ J56) [Backside - Red]' },
+          { fromCol: 'K', fromRow: 50, toCol: 'K', toRow: 54, from: 'K50', to: 'K54', net: 'Row 50', color: ROW_COLOR, desc: 'Row 50 to Row 54 Connection (K50 ➔ K54) [Backside - Red]' },
+          { fromCol: 'G', fromRow: 54, toCol: 'G', toRow: 56, from: 'G54', to: 'G56', net: 'Row 54', color: ROW_COLOR, desc: 'Button 53 to Row 54 Bus Jumper (G54 ➔ G56) [Backside - Red]' },
+          { fromCol: 'O', fromRow: 54, toCol: 'O', toRow: 56, from: 'O54', to: 'O56', net: 'Row 54', color: ROW_COLOR, desc: 'Button 55 to Row 54 Bus Jumper (O54 ➔ O56) [Backside - Red]' }
+        );
+
+        b1_frontRowWires.push({
+          setIdx: 7,
+          net: 'Row 54',
+          row: 54,
+          color: ROW_COLORS[6],
+          fromCol: 'G',
+          toCol: 'O',
+          pads: ['G54', 'J54', 'K54', 'O54'],
+          desc: 'Front Wire (Row 54: G54 ➔ O54) [Top-Side - Red]'
+        });
+      } else if (s === 7) {
+        // Set 7 (D-Pad Down: Button 58 @ J60..L61; Bottom Nav: Button 61 @ C63..E64, Button 64 @ R63..T64)
+        // Upper tap (Button 58): Rail I (GP6) ➔ J60
+        b1_backSolderLines.push(
+          { fromCol: 'I', fromRow: 60, toCol: 'J', toRow: 60, from: 'I60', to: 'J60', net: 'Col I', color: COL_COLOR, desc: 'Set 7 Button 58 Upper Tap (I60 ➔ J60) [Backside - Green]' }
+        );
+
+        // Lower taps:
+        b1_backSolderLines.push(
+          { fromCol: 'C', fromRow: 64, toCol: 'D', toRow: 64, from: 'C64', to: 'D64', net: 'Col D', color: COL_COLOR, desc: 'Set 7 Button 61 Lower Tap (C64 ➔ D64) [Backside - Green]' },
+          { fromCol: 'P', fromRow: 64, toCol: 'R', toRow: 64, from: 'P64', to: 'R64', net: 'Col P', color: COL_COLOR, desc: 'Set 7 Button 64 Lower Tap (P64 ➔ R64) [Backside - Green]' }
+        );
+
+        // Vertical jumpers connecting Row 62 bus:
+        b1_backSolderLines.push(
+          { fromCol: 'J', fromRow: 61, toCol: 'J', toRow: 62, from: 'J61', to: 'J62', net: 'Row 62', color: ROW_COLOR, desc: 'Set 7 Button 58 Row Jumper (J61 ➔ J62) [Backside - Red]' },
+          { fromCol: 'C', fromRow: 62, toCol: 'C', toRow: 63, from: 'C62', to: 'C63', net: 'Row 62', color: ROW_COLOR, desc: 'Set 7 Button 61 Row Jumper (C62 ➔ C63) [Backside - Red]' },
+          { fromCol: 'T', fromRow: 62, toCol: 'T', toRow: 63, from: 'T62', to: 'T63', net: 'Row 62', color: ROW_COLOR, desc: 'Set 7 Button 64 Row Jumper (T62 ➔ T63) [Backside - Red]' }
+        );
+
+        b1_frontRowWires.push({
+          setIdx: 7,
+          net: 'Row 62',
+          row: 62,
+          color: ROW_COLORS[6],
+          fromCol: 'C',
+          toCol: 'T',
+          pads: ['C62', 'F62', 'J62', 'T62'],
+          desc: 'Set 7 Front Row Wire (Row 62: C62 ➔ T62) [Top-Side - Red]'
+        });
+      }
     }
     const b1_i2cTraces = unifiedTraces; // alias for compatibility
     const b2_controllerTraces = [];
@@ -884,7 +972,7 @@
         <!-- Gold outer perimeter silkscreen rule -->
         <rect x="${BOARD_X + 6}" y="${BOARD_Y + 6}" width="${BOARD_W - 12}" height="${BOARD_H - 12}" rx="10" fill="none" stroke="#ca8a04" stroke-width="1.2" stroke-opacity="0.65" />
         <rect x="${BOARD_X}" y="${BOARD_Y}" width="${BOARD_W}" height="${BOARD_H}" rx="14" fill="url(#fiberglassPattern)" opacity="0.3" />
-        <text id="b1_titleText" x="${BOARD_X + BOARD_W / 2}" y="${BOARD_Y - 16}" fill="#38bdf8" font-size="13" font-weight="800" text-anchor="middle" font-family="monospace">UNIVERSAL IR REMOTE: SINGLE-BOARD DIRECT PICO (22×67)</text>
+        <text id="b1_titleText" x="${BOARD_X + BOARD_W / 2}" y="${BOARD_Y - 16}" fill="#38bdf8" font-size="13" font-weight="800" text-anchor="middle" font-family="monospace">UNIVERSAL IR REMOTE: SINGLE-BOARD DIRECT PICO (22×65)</text>
       `;
     }
 
@@ -911,16 +999,23 @@
         html += `<text x="${BOARD_X + BOARD_W - 24}" y="${y}" fill="${color}" font-size="8.5" font-weight="${fw}" font-family="monospace" text-anchor="start">${r}</text>`;
       }
 
-      // Subtle horizontal divider guides between the 8 keypad sets
-      for (let s = 1; s < SETS_COUNT; s++) {
-        const splitRow = 17 + s * 6; // rows 23, 29, 35, 41, 47, 53, 59
-        const y = BOARD_Y + MARGIN_Y + (splitRow - 1) * PITCH + PITCH / 2;
+      // Subtle horizontal divider guides between the 7 keypad sets
+      const setDividers = [
+        { row: 23, label: 'SET 2 ▼' },
+        { row: 29, label: 'SET 3 ▼' },
+        { row: 35, label: 'SET 4 ▼' },
+        { row: 41, label: 'SET 5 ▼' },
+        { row: 47, label: 'SET 6 ▼' },
+        { row: 59, label: 'SET 7 ▼' }
+      ];
+      setDividers.forEach(d => {
+        const y = BOARD_Y + MARGIN_Y + (d.row - 1) * PITCH + PITCH / 2;
         html += `
           <line x1="${BOARD_X + 32}" y1="${y}" x2="${BOARD_X + BOARD_W - 32}" y2="${y}" stroke="rgba(148, 163, 184, 0.22)" stroke-width="1" stroke-dasharray="4 4" />
           <rect x="${BOARD_X + BOARD_W - 84}" y="${y - 7}" width="54" height="14" rx="3" fill="#0f172a" stroke="#334155" stroke-width="0.8" />
-          <text x="${BOARD_X + BOARD_W - 57}" y="${y + 3.5}" fill="#94a3b8" font-size="7.5" font-weight="700" font-family="monospace" text-anchor="middle">SET ${s + 1} ▼</text>
+          <text x="${BOARD_X + BOARD_W - 57}" y="${y + 3.5}" fill="#94a3b8" font-size="7.5" font-weight="700" font-family="monospace" text-anchor="middle">${d.label}</text>
         `;
-      }
+      });
 
       // Silkscreen for Top Components:
       // Power Input Terminals: A1 (+VSYS IN from switch), V1 (-BAT GND IN from TP4056 OUT-)
@@ -981,7 +1076,7 @@
       const pMidY = getCoordPos('A', 16).y + PITCH / 2;
       html += `
         <rect x="${pMidX - 180}" y="${pMidY - 11}" width="360" height="22" rx="5" fill="#0f172a" stroke="#0284c7" stroke-width="1.2" />
-        <text x="${pMidX}" y="${pMidY + 4}" fill="#38bdf8" font-size="10.5" font-weight="800" font-family="monospace" text-anchor="middle">▼ 64-BUTTON KEYPAD MATRIX (DIRECT GPIO) ▼</text>
+        <text x="${pMidX}" y="${pMidY + 4}" fill="#38bdf8" font-size="10.5" font-weight="800" font-family="monospace" text-anchor="middle">▼ 51-BUTTON KEYPAD MATRIX (7 SETS) ▼</text>
       `;
 
       g.innerHTML = html;
@@ -1032,50 +1127,48 @@
         }
       }
 
-      // 2. All 4 Terminal Solder Joints on Backside for ALL 64 Buttons (256 solder mounds)
+      // 2. All 4 Terminal Solder Joints on Backside for ACTIVE Buttons
       for (let s = 0; s < SETS_COUNT; s++) {
         const o = 18 + s * 6;
         const uTop = o, uBot = o + 1;
-        const busRow = o + 2;
         const lTop = o + 3, lBot = o + 4;
 
-        BUTTON_COL_PAIRS.forEach((colPair) => {
-          // 4 corner terminals for upper button (3 cols x 2 rows)
-          addSolder(colPair.left, uTop);
-          addSolder(colPair.right, uTop);
-          addSolder(colPair.left, uBot);
-          addSolder(colPair.right, uBot);
+        BUTTON_COL_PAIRS.forEach((colPair, cIdx) => {
+          const uBtnIdx = 8 * s + cIdx + 1;
+          const lBtnIdx = 8 * s + cIdx + 5;
 
-          // 4 corner terminals for lower button (3 cols x 2 rows)
-          addSolder(colPair.left, lTop);
-          addSolder(colPair.right, lTop);
-          addSolder(colPair.left, lBot);
-          addSolder(colPair.right, lBot);
+          if (!REMOVED_BUTTONS.has(uBtnIdx)) {
+            const pair = getButtonColPair(uBtnIdx, colPair);
+            const rTop = pair.top !== undefined ? pair.top : uTop;
+            const rBot = pair.bottom !== undefined ? pair.bottom : uBot;
+            addSolder(pair.left, rTop);
+            addSolder(pair.right, rTop);
+            addSolder(pair.left, rBot);
+            addSolder(pair.right, rBot);
+          }
+
+          if (!REMOVED_BUTTONS.has(lBtnIdx)) {
+            const pair = getButtonColPair(lBtnIdx, colPair);
+            const rTop = pair.top !== undefined ? pair.top : lTop;
+            const rBot = pair.bottom !== undefined ? pair.bottom : lBot;
+            addSolder(pair.left, rTop);
+            addSolder(pair.right, rTop);
+            addSolder(pair.left, rBot);
+            addSolder(pair.right, rBot);
+          }
         });
-
-        // 3. Backside Tap-to-Rail Solder Joints (64 T-junctions)
-        // Upper taps into Rails B, G, L, S
-        addSolder('B', uTop, 6.2);
-        addSolder('G', uTop, 6.2);
-        if (s > 0) addSolder('N', uTop, 6.2);
-        addSolder('S', uTop, 6.2);
-
-        // Lower taps into Rails D, I, N, U
-        addSolder('D', lBot, 6.2);
-        addSolder('I', lBot, 6.2);
-        if (s === 0) {
-          addSolder('N', lBot, 6.2);
-        } else {
-          addSolder('P', lBot, 6.2);
-        }
-        addSolder('U', lBot, 6.2);
-
-        // Row bus through-hole solder joints (Cols C, H, O, T at busRow)
-        addSolder('C', busRow, 6.2);
-        addSolder('H', busRow, 6.2);
-        addSolder('O', busRow, 6.2);
-        addSolder('T', busRow, 6.2);
       }
+
+      // 3. Solder mounds for all backside traces and jumpers
+      b1_backSolderLines.forEach(l => {
+        addSolder(l.fromCol, l.fromRow, 6.2);
+        addSolder(l.toCol, l.toRow, 6.2);
+      });
+
+      // Solder mounds for front wire pads
+      b1_frontRowWires.forEach(w => {
+        (w.pads || []).forEach(coord => addSolder(coord[0], parseInt(coord.slice(1)), 6.2));
+      });
 
       // 4. Pico Header Pins Solder Joints on Backside (Pins 1..40)
       PICO_BOTTOM_PINS.forEach(p => addSolder(p.col, p.row, 6.6));
@@ -1088,7 +1181,7 @@
         'M14', 'M17', 'N17', 'O14', 'O18', 'P18',
         'R14', 'R17', 'S17', 'T14', 'T17', 'U17',
         // Corridor lead through-hole connection pads:
-        'F26', 'F56', 'Q20', 'L44', 'K50', 'P17', 'Q17', 'Q62'
+        'Q20', 'L44', 'K50', 'P17', 'Q17', 'Q26', 'F62'
       ];
       extraJoints.forEach(c => addSolder(c[0], parseInt(c.slice(1)), 6.2));
 
@@ -1561,25 +1654,35 @@
           const uBtnIdx = 8 * s + cIdx + 1; // 1, 2, 3, 4 across upper row
           const lBtnIdx = 8 * s + cIdx + 5; // 5, 6, 7, 8 across lower row
 
-          // Upper button (Covers 3x2 holes from colPair.left..colPair.right and uTop..uBot)
-          const pL_u = getCoordPos(colPair.left, uTop);
-          const pR_u = getCoordPos(colPair.right, uTop);
-          const pTop_u = getCoordPos(colPair.left, uTop);
-          const pBot_u = getCoordPos(colPair.left, uBot);
-          const midX_u = (pL_u.x + pR_u.x) / 2;
-          const midY_u = (pTop_u.y + pBot_u.y) / 2;
+          // Upper button
+          if (!REMOVED_BUTTONS.has(uBtnIdx)) {
+            const pair = getButtonColPair(uBtnIdx, colPair);
+            const rTop = pair.top !== undefined ? pair.top : uTop;
+            const rBot = pair.bottom !== undefined ? pair.bottom : uBot;
+            const pL_u = getCoordPos(pair.left, rTop);
+            const pR_u = getCoordPos(pair.right, rTop);
+            const pTop_u = getCoordPos(pair.left, rTop);
+            const pBot_u = getCoordPos(pair.left, rBot);
+            const midX_u = (pL_u.x + pR_u.x) / 2;
+            const midY_u = (pTop_u.y + pBot_u.y) / 2;
 
-          html += renderSingleBtn(uBtnIdx, midX_u, midY_u, pL_u, pR_u, pTop_u, pBot_u);
+            html += renderSingleBtn(uBtnIdx, midX_u, midY_u, pL_u, pR_u, pTop_u, pBot_u);
+          }
 
-          // Lower button (Covers 3x2 holes from colPair.left..colPair.right and lTop..lBot)
-          const pL_l = getCoordPos(colPair.left, lTop);
-          const pR_l = getCoordPos(colPair.right, lTop);
-          const pTop_l = getCoordPos(colPair.left, lTop);
-          const pBot_l = getCoordPos(colPair.left, lBot);
-          const midX_l = (pL_l.x + pR_l.x) / 2;
-          const midY_l = (pTop_l.y + pBot_l.y) / 2;
+          // Lower button
+          if (!REMOVED_BUTTONS.has(lBtnIdx)) {
+            const pair = getButtonColPair(lBtnIdx, colPair);
+            const rTop = pair.top !== undefined ? pair.top : lTop;
+            const rBot = pair.bottom !== undefined ? pair.bottom : lBot;
+            const pL_l = getCoordPos(pair.left, rTop);
+            const pR_l = getCoordPos(pair.right, rTop);
+            const pTop_l = getCoordPos(pair.left, rTop);
+            const pBot_l = getCoordPos(pair.left, rBot);
+            const midX_l = (pL_l.x + pR_l.x) / 2;
+            const midY_l = (pTop_l.y + pBot_l.y) / 2;
 
-          html += renderSingleBtn(lBtnIdx, midX_l, midY_l, pL_l, pR_l, pTop_l, pBot_l);
+            html += renderSingleBtn(lBtnIdx, midX_l, midY_l, pL_l, pR_l, pTop_l, pBot_l);
+          }
         });
       }
 
@@ -2203,6 +2306,11 @@
           let extra = '';
           if (btnNum === '2') extra = ' [LEARN Button: Record/Store IR Signal]';
           if (btnNum === '3') extra = ' [MODE Button: Switch Target Appliance]';
+          if (btnNum === '50') extra = ' [D-Pad: UP @ J52 (Offset 2 holes right, 2 rows up)]';
+          if (btnNum === '53') extra = ' [D-Pad: LEFT @ E56 (Offset 2 holes right, 1 row up)]';
+          if (btnNum === '54') extra = ' [D-Pad: OK / SELECT @ J56 (Offset 2 holes right, 1 row up)]';
+          if (btnNum === '55') extra = ' [D-Pad: RIGHT @ O56 (Offset 2 holes right, 1 row up)]';
+          if (btnNum === '58') extra = ' [D-Pad: DOWN (Offset 2 holes right)]';
           tooltip.style.display = 'block';
           tooltip.style.left = (e.clientX + 14) + 'px';
           tooltip.style.top = (e.clientY + 14) + 'px';
@@ -2228,7 +2336,6 @@
         if (target && target.classList && target.classList.contains('pad')) {
           const coord = target.getAttribute('data-coord');
           let extra = '';
-          if (coord === 'F20') extra = ' (Crossover Jumper: GP4 wire hops over Row 20 bus)';
           tooltip.style.display = 'block';
           tooltip.style.left = (e.clientX + 14) + 'px';
           tooltip.style.top = (e.clientY + 14) + 'px';
@@ -2259,11 +2366,11 @@
         id: 2,
         component: "Tactile Pushbuttons",
         spec: "4.5x4.5mm 4-pin through-hole tactile pushbuttons (5.08x2.54mm pitch: 3x2 holes)",
-        qty: 64,
-        designator: "SW1–SW64",
+        qty: 51,
+        designator: "SW1–SW64 (51 active)",
         price: "₹50",
         link: "",
-        role: "Full 64-button matrix (Buttons 1 to 64)"
+        role: "51-button matrix (Buttons 1 to 64 with 45–49, 51, 52, 56, 57, 59, 60, 62, 63 removed)"
       },
       {
         id: 3,
@@ -2328,9 +2435,9 @@
       {
         id: 9,
         component: "Double-Sided FR4 Perfboard",
-        spec: "2.54mm (0.1\") pitch protoboard (≥ 22x67 holes)",
+        spec: "2.54mm (0.1\") pitch protoboard (≥ 22x65 holes)",
         qty: 1,
-        designator: "PCB (22×67)",
+        designator: "PCB (22×65)",
         price: "₹260",
         link: "",
         role: "Main dual-sided chassis board holding Pico, matrix, optics, and RGB strip"
