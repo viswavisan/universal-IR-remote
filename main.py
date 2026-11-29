@@ -1,7 +1,8 @@
 """
 main.py - Universal IR Remote Controller for Raspberry Pi Pico (RP2040)
-Direct 8x8 Keypad Matrix (64 Buttons, 4.5mm 3x2 Holes) + Dedicated IR TX/RX Optics + RGB Strip
-3.7V 18650 2000mAh Rechargeable Battery + TP4056 Type-C USB Charger Subsystem
+Direct 8x8 Keypad Matrix (51 Buttons, 4.5mm 3x2 Holes) + Dedicated IR TX/RX Optics
+3.7V 500mAh Rechargeable Battery (Direct Motherboard Connection, No Switch)
+Internal Pico LED Status Feedback (Zero External RGB Dependencies)
 Finalized V2 22x65 Perfboard Architecture (pcb_design_v2.html).
 
 Hardware Pin Assignment Summary:
@@ -27,49 +28,46 @@ Hardware Pin Assignment Summary:
            * Col 7 (Rail U) -> GP14 (Physical Pin 19 @ T12 ➔ T15 ➔ U15 ➔ U63)
 
   3. Dedicated IR Optical Transceivers (Pico Top Header, Physical Pins 21 to 40):
-       - IR Transmitter Module:
-           * SIG -> GP18 (Physical Pin 24 @ R7, 38kHz Hardware PWM)
-           * GND -> Pico Pin 38 (GND @ D5)
-           * VCC -> Pico Pin 36 (3.3V System Rail @ F5)
-       - IR Demodulating Receiver (VS1838B / TSOP):
-           * DAT -> GP17 (Physical Pin 22 @ T7, Active-LOW from R2)
-           * GND -> Pico Pin 28 (GND @ M5)
-           * VCC -> Pico Pin 36 (3.3V System Rail @ F5)
+       - IR Transmitter (Dual 940nm LEDs + 2N2222 Q1 + R1 220Ω @ M4–M5):
+           * SIG -> GP22 (Physical Pin 29 @ M7 ➔ M5 ➔ R1 ➔ M4 ➔ Q1 Base @ M2, 38kHz PWM)
+           * GND -> Pico Pin 28 (GND @ N7 ➔ Q1 Emitter @ N2)
+           * VSYS -> Battery 3.7V via Pad A1/A2, limited by R2 (B1–C1) & R3 (F2–G2)
+       - IR Demodulating Receiver (VS1838B / TSOP @ R2, S2, T2):
+           * DAT -> GP18 (Physical Pin 24 @ R7, Active-LOW from RX1 OUT @ R2)
+           * GND -> Pico Pin 23 (GND @ S7) & Battery GND via S3 ➔ V3 ➔ V1
+           * VCC -> Pico Pin 36 (3.3V System Rail @ F7 ➔ F6 ➔ K1 ➔ T1 ➔ T2)
 
-  4. WS2812B / NeoPixel RGB Addressable LED Strip (Indicator & Keypad Backlight):
-       - DIN -> GP16 (Physical Pin 21 @ Perfboard U5)
-       - VCC -> Pico Pin 36 (3V3 @ F5) or Pin 39 (VSYS @ C5)
-       - GND -> Pico Pin 23 (GND @ S5)
-
-  5. Power Supply (18650 3.7V 2000mAh Battery + TP4056 Type-C Charger):
-       - TP4056 OUT+ (via Power Switch) -> Pico Pin 39 (VSYS @ C5)
-       - TP4056 OUT- -> Pico Pin 38 (GND @ D5)
+  4. Power Supply (3x 3.7V 500mAh Li-Po / Li-ion Battery, Direct Connection):
+       - Battery (+) Red Lead -> Motherboard Pad A1 (+VSYS IN) ➔ Pico Pin 39 (VSYS @ C7 via C2 ➔ C7)
+       - Battery (-) Black Lead -> Motherboard Pad V1 (-BAT GND IN) ➔ V3 ➔ S3 ➔ Pico Pin 23 (GND @ S7)
+       - External Bench Charging with standalone 3.7V 0.5A charger (Zero onboard switches/ports)
        - Battery Monitoring -> GP29 / ADC3 (Internal VSYS/3 divider)
+
+  5. Status Feedback:
+       - Pico Onboard LED ("LED" on Pico W / GP25 on standard Pico).
+       - Zero external RGB strip required.
 
   6. Fixed System Buttons (Hardware-locked & Immutable):
        - Button 2 = LEARN (Amber Cap): Fixed Trigger for Handheld IR Learning
        - Button 3 = MODE  (Emerald Cap): Fixed Appliance Profile Switcher
        * Buttons 2 & 3 CANNOT be changed or overwritten!
-       * All other 62 buttons (Button 1, and Buttons 4 to 64) can be programmed/learned freely.
+       * All other 49 buttons (Button 1, and Buttons 4 to 64) can be programmed/learned freely.
 """
 
-import machine
+try:
+    import machine
+except ImportError:
+    machine = None
 import time
 import sys
 from universal_ir import UniversalIR
 from keypad import KeypadMatrix8x8, create_keypad, DEFAULT_KEYMAP_8X8
-from rgb_strip import RGBIndicator
 
 # =============================================================================
 # PIN CONFIGURATION (V2 Layout)
 # =============================================================================
-PIN_IR_TX = 18       # GP18 (Physical Pin 24 @ R7) -> 38kHz PWM Transmitter
-PIN_IR_RX = 17       # GP17 (Physical Pin 22 @ T7) -> Demodulated Data IN (Active-LOW from R2)
-
-# WS2812B NeoPixel RGB Addressable LED Strip
-PIN_RGB_LED = 16     # GP16 (Physical Pin 21 @ Perfboard U5) -> WS2812B DIN
-NUM_RGB_LEDS = 8     # Number of RGB LEDs on the indicator/backlight strip
-rgb = RGBIndicator(pin=PIN_RGB_LED, num_leds=NUM_RGB_LEDS, brightness=0.25)
+PIN_IR_TX = 22       # GP22 (Physical Pin 29 @ M7) -> 38kHz PWM Transmitter
+PIN_IR_RX = 18       # GP18 (Physical Pin 24 @ R7) -> Demodulated Data IN (Active-LOW from R2)
 
 # Direct Keypad Matrix (7 Rows × 8 Cols, 51 active buttons)
 KEYPAD_ROWS = (12, 11, 0, 15, 8, 7, 3)
@@ -89,7 +87,6 @@ FIXED_SYSTEM_BUTTONS = {
 }
 
 # Optional Friendly Aliases for standard remote functions.
-# All 62 remaining buttons (Button 1, and Buttons 4 to 64) are fully learnable!
 BUTTON_ALIASES = {
     "1": "power",
     "4": "mute",
@@ -107,16 +104,19 @@ BUTTON_ALIASES = {
     "16": "menu",
 }
 
-# On-board LED indicator
-try:
-    status_led = machine.Pin("LED", machine.Pin.OUT)
-except Exception:
+# On-board LED indicator (Pico W uses "LED", standard Pico uses GP25)
+status_led = None
+if machine is not None:
     try:
-        status_led = machine.Pin(25, machine.Pin.OUT)
+        status_led = machine.Pin("LED", machine.Pin.OUT)
     except Exception:
-        status_led = None
+        try:
+            status_led = machine.Pin(25, machine.Pin.OUT)
+        except Exception:
+            status_led = None
 
 def led_blink(times=1, delay_ms=50):
+    """Blink the Pico onboard LED to provide crisp tactile feedback."""
     if status_led:
         for _ in range(times):
             status_led.value(1)
@@ -131,8 +131,89 @@ def wait_for_key_press(keypad, timeout_ms=8000):
         k = keypad.scan()
         if k:
             return k
-        time.sleep_ms(15)
+        low_power_sleep(15)
     return None
+
+
+# =============================================================================
+# ULTRA-LOW-POWER BATTERY OPTIMIZATIONS (RP2040 Eco Engine)
+# =============================================================================
+FREQ_TURBO = 125_000_000   # 125 MHz: Full clock for microsecond-precise IR TX/RX
+FREQ_IDLE = 24_000_000     # 24 MHz: Ultra-low power idle scanning (~4.5mA)
+STANDBY_TIMEOUT_MS = 15000 # 15 seconds: Inactivity threshold before deep standby
+
+def set_cpu_freq(hz):
+    """Dynamically scale CPU clock speed to minimize battery drain."""
+    if machine is not None and hasattr(machine, 'freq'):
+        try:
+            machine.freq(hz)
+        except Exception:
+            try:
+                machine.freq(48_000_000)  # Safe 48MHz fallback
+            except Exception:
+                pass
+
+def disable_wifi_power():
+    """Explicitly shut down CYW43 Wi-Fi radio on Pico W to eliminate 15-25mA idle draw."""
+    try:
+        import network
+        for if_mode in (network.STA_IF, network.AP_IF):
+            wlan = network.WLAN(if_mode)
+            if wlan.active():
+                wlan.active(False)
+    except Exception:
+        pass
+
+def low_power_sleep(ms=20):
+    """Pause CPU execution using hardware lightsleep instead of busy-wait."""
+    if machine is not None and hasattr(machine, 'lightsleep'):
+        try:
+            machine.lightsleep(ms)
+            return
+        except Exception:
+            pass
+    time.sleep_ms(ms)
+
+def standby_sleep_until_key(keypad):
+    """
+    Ultra-low-power standby mode when remote is unused:
+    - Drops CPU clock to 24 MHz.
+    - Sets all matrix rows LOW.
+    - Enters lightsleep(100) loop until any button contacts.
+    - Standby power draw drops to ~1.0 - 1.5 mA (weeks of battery life!).
+    """
+    if machine is None or not hasattr(keypad, 'rows') or not hasattr(keypad, 'cols'):
+        time.sleep_ms(100)
+        return
+
+    set_cpu_freq(FREQ_IDLE)
+
+    # Drive all rows LOW so any switch contact pulls its column LOW
+    for r in keypad.rows:
+        r.value(0)
+
+    # Low-power loop: sleep in 100ms chunks until any button is pressed
+    while True:
+        button_pressed = False
+        for c in keypad.cols:
+            if c.value() == 0:
+                button_pressed = True
+                break
+
+        if button_pressed:
+            break
+
+        try:
+            machine.lightsleep(100)
+        except Exception:
+            time.sleep_ms(100)
+
+    # Restore rows to idle HIGH
+    for r in keypad.rows:
+        r.value(1)
+
+    # Boost back to 125 MHz for active operation
+    set_cpu_freq(FREQ_TURBO)
 
 
 # =============================================================================
@@ -140,43 +221,49 @@ def wait_for_key_press(keypad, timeout_ms=8000):
 # =============================================================================
 def handle_keypad_matrix(ir):
     """
-    Monitor direct 8x8 Keypad Matrix (64 buttons).
+    Monitor direct 8x8 Keypad Matrix (51 buttons).
     - Button 2 (LEARN): Fixed system key to record new codes into flash.
     - Button 3 (MODE):  Fixed system key to cycle target appliances.
-    - All other 62 buttons (Buttons 1, and 4 to 64): Transmit learned signal or learn a new one.
+    - All other buttons: Transmit learned signal or learn a new one.
     """
     global current_device_index
     keypad = create_keypad(row_pins=KEYPAD_ROWS, col_pins=KEYPAD_COLS)
 
     print("\n" + "=" * 70)
-    print("      RASPBERRY PI PICO UNIVERSAL IR REMOTE (8x8 MATRIX / 64 KEYS)")
+    print("      RASPBERRY PI PICO UNIVERSAL IR REMOTE (51 BUTTON MATRIX)")
     print("=" * 70)
     print("Hardware Configuration (Finalized V2 Perfboard):")
-    print(f"  Rows (8x) -> GP12, GP4, GP0, GP15, GP8, GP7, GP3, GP11")
+    print(f"  Rows (7x) -> GP12, GP11, GP0, GP15, GP8, GP7, GP3")
     print(f"  Cols (8x) -> GP1, GP2, GP5, GP6, GP9, GP10, GP13, GP14")
-    print(f"  Optics    -> IR RX @ GP17 (Pin 22) | IR TX @ GP18 (Pin 24)")
-    print(f"  RGB Strip -> WS2812B DIN @ GP16 (Pin 21) [{NUM_RGB_LEDS} LEDs Backlight]")
+    print(f"  Optics    -> IR RX @ GP18 (Pin 24) | IR TX @ GP22 (Pin 29)")
+    print(f"  Indicator -> Onboard Pico LED")
     print("-" * 70)
     print("Fixed System Buttons (IMMUTABLE - CANNOT BE OVERWRITTEN):")
     print("  [ Btn 02: LEARN (Amber Cap) ]  -->  Fixed Handheld IR Learning Trigger")
     print("  [ Btn 03: MODE  (Green Cap) ]  -->  Fixed Appliance Switcher")
     print("-" * 70)
-    print("Programmable Buttons (62 Total):")
-    print("  Buttons 01, and 04 through 64 are ALL available for IR learning.")
+    print("Programmable Buttons (49 Total):")
+    print("  Button 01, and Buttons 04 through 64 are ALL available for IR learning.")
     print("=" * 70)
     active_dev = SUPPORTED_DEVICES[current_device_index]
-    rgb.set_mode(active_dev)
-    print(f"Active Device: [{active_dev.upper()}] (RGB Backlight Activated)")
+    print(f"Active Device: [{active_dev.upper()}] (Profile #{current_device_index + 1})")
+    led_blink(current_device_index + 1, 80)
     print(">>> REMOTE IS READY! Press any button on the remote... <<<")
     print(">>> Press Button 2 anytime to LEARN a remote button. <<<\n")
 
+    last_activity_time = time.ticks_ms()
+
     try:
         while True:
+            # If idle for >15s, drop to 24MHz and sleep in ultra-low power mode until a key is touched
+            if time.ticks_diff(time.ticks_ms(), last_activity_time) > STANDBY_TIMEOUT_MS:
+                standby_sleep_until_key(keypad)
+                last_activity_time = time.ticks_ms()
+
             key = keypad.scan()
             if key:
-                if status_led:
-                    status_led.value(1)
-
+                last_activity_time = time.ticks_ms()
+                set_cpu_freq(FREQ_TURBO)  # 125 MHz boost for instant IR TX/RX execution
                 # =============================================================
                 # FIXED BUTTON 2: HANDHELD LEARN TRIGGER (IMMUTABLE)
                 # =============================================================
@@ -187,7 +274,6 @@ def handle_keypad_matrix(ir):
                     print("  STEP 1: Press the button (1, 4..64) where you want to store the signal.")
                     print("  * Note: Button 2 (LEARN) and Button 3 (MODE) are fixed and cannot be changed.")
                     print("=" * 65)
-                    rgb.show_learn_step1()
                     led_blink(2, 60)
 
                     # Step 1: Wait for destination key to store
@@ -197,9 +283,7 @@ def handle_keypad_matrix(ir):
                     if not target_key:
                         print("[-] Canceled: Timed out waiting for destination key.")
                         print("    Returning to normal remote mode.\n")
-                        rgb.restore_mode()
-                        if status_led:
-                            status_led.value(0)
+                        led_blink(1, 150)
                         continue
 
                     # STRICT IMMUTABILITY CHECK: Reject Button 2 or Button 3
@@ -210,10 +294,7 @@ def handle_keypad_matrix(ir):
                         print(f"      Button {target_key} is permanently locked and CANNOT be overwritten.")
                         print("      Please pick any other button: Button 1, or Buttons 4 through 64.")
                         print("!" * 65 + "\n")
-                        rgb.flash_warning()
                         led_blink(4, 40)
-                        if status_led:
-                            status_led.value(0)
                         continue
 
                     # Determine naming for the learnable button
@@ -224,12 +305,11 @@ def handle_keypad_matrix(ir):
                     print("\n" + "=" * 65)
                     print(f"  STEP 2: SIGNAL MATCHING FOR {label}")
                     print(f"  Target Device: [{active_dev.upper()}]")
-                    print("  Instructions : Point original remote at the TSOP IR sensor (GP17)")
+                    print("  Instructions : Point original remote at the TSOP IR sensor (GP18)")
                     print("                 and press the button NOW!")
                     print("  Waiting for 38kHz infrared pulses (timeout in 7 seconds)...")
                     print("=" * 65)
 
-                    rgb.show_learn_step2()
                     if status_led:
                         status_led.value(1)
 
@@ -254,16 +334,15 @@ def handle_keypad_matrix(ir):
                         print("*" * 65)
                         print(f"  --> Press Button [{target_key}] anytime to transmit this signal!\n")
 
-                        rgb.flash_success()
                         led_blink(3, 80)
-                        time.sleep_ms(400)
+                        time.sleep_ms(300)
                     else:
                         print("\n[-] SIGNAL MATCHING TIMEOUT: No valid IR signal detected.")
                         print("    Tips:")
-                        print("      - Point remote 2-5 cm directly in front of the GP17 receiver.")
+                        print("      - Point remote 2-5 cm directly in front of the GP18 receiver.")
                         print("      - Press Button 2 anytime to try again.\n")
-                        rgb.flash_error()
-                        time.sleep_ms(400)
+                        led_blink(2, 200)
+                        time.sleep_ms(300)
 
                 # =============================================================
                 # FIXED BUTTON 3: APPLIANCE MODE SWITCHER (IMMUTABLE)
@@ -272,11 +351,11 @@ def handle_keypad_matrix(ir):
                     current_device_index = (current_device_index + 1) % len(SUPPORTED_DEVICES)
                     active_dev = SUPPORTED_DEVICES[current_device_index]
                     print(f"\n[MODE BUTTON 3] Target Device Switched to: ---> [{active_dev.upper()}] <---")
-                    rgb.set_mode(active_dev)
-                    led_blink(current_device_index + 1, 60)
+                    # Blink onboard LED: 1x for TV, 2x for AC, 3x for Soundbar, 4x for Projector
+                    led_blink(current_device_index + 1, 80)
 
                 # =============================================================
-                # ALL OTHER 62 BUTTONS (1, and 4 to 64): TRANSMIT LEARNED SIGNAL
+                # ALL OTHER BUTTONS: TRANSMIT LEARNED SIGNAL
                 # =============================================================
                 else:
                     active_dev = SUPPORTED_DEVICES[current_device_index]
@@ -293,17 +372,20 @@ def handle_keypad_matrix(ir):
 
                     if action_to_send:
                         print(f"[*] Pressed {label} ➜ Transmitting '{active_dev}.{action_to_send}'...")
-                        rgb.flash_tx()
-                        ir.send(active_dev, action_to_send, repeat=2)
+                        if status_led:
+                            status_led.value(1)
+                        ir.send(active_dev, action_to_send, repeat=1)
+                        if status_led:
+                            status_led.value(0)
                         print(f"    [+] Transmitted 38kHz signal for {label} successfully!")
                     else:
                         print(f"[*] Pressed {label}")
                         print(f"    [-] NOTICE: Button [{key}] has not been programmed for '{active_dev}' yet.")
                         print(f"        -> Press Button 2 (LEARN) on the remote to program it now!")
+                        led_blink(2, 40)
 
-                if status_led:
-                    status_led.value(0)
-            time.sleep_ms(15)
+            # Low-power hardware lightsleep between matrix scans (saves CPU energy)
+            low_power_sleep(20)
     except KeyboardInterrupt:
         print("\n[!] Exited Keypad Remote Mode. Entering Serial CLI Loop...")
         cli_loop(ir)
@@ -322,9 +404,8 @@ def print_banner():
     print("  repeat <dev> <btn> <n>    - Send command n times (e.g. vol_up 5)")
     print("  list                      - View all learned devices & buttons")
     print("  delete <device> [button]  - Remove a button or entire device")
-    print("  rgb <subcmd>              - RGB strip control (mode, rainbow, on, off)")
     print("  test-ir                   - Test IR LED connection & loopback")
-    print("  keypad                    - Start 8x8 Keypad Remote (64 buttons)")
+    print("  keypad                    - Start 51-Button Keypad Remote")
     print("  help                      - Show this command list")
     print("=" * 60)
     print("System Rules:")
@@ -370,17 +451,15 @@ def cli_loop(ir):
             if button.isdigit():
                 storage_key = f"btn_{button}"
 
-            rgb.show_learn_step2()
             if status_led:
                 status_led.value(1)
             success = ir.learn(device, storage_key)
             if status_led:
                 status_led.value(0)
             if success:
-                rgb.flash_success()
                 led_blink(3, 60)
             else:
-                rgb.flash_error()
+                led_blink(2, 150)
 
         elif cmd == "send":
             if len(parts) < 3:
@@ -400,43 +479,17 @@ def cli_loop(ir):
                 else:
                     action = btn_id
 
-            rgb.flash_tx()
             if status_led:
                 status_led.value(1)
-            ir.send(device, action, repeat=2)
+            ir.send(device, action, repeat=1)
             if status_led:
                 status_led.value(0)
 
-        elif cmd == "rgb":
-            subcmd = parts[1].lower() if len(parts) >= 2 else "status"
-            if subcmd in ("on", "enable"):
-                rgb.backlight_on = True
-                rgb.restore_mode()
-                print("[+] RGB Backlight enabled.")
-            elif subcmd in ("off", "disable"):
-                rgb.backlight_on = False
-                rgb.clear()
-                print("[+] RGB Backlight turned off.")
-            elif subcmd in ("rainbow", "cycle"):
-                print("[*] Running RGB Rainbow Cycle...")
-                rgb.rainbow_cycle(loops=2, speed_ms=8)
-                print("[+] Done.")
-            elif subcmd in SUPPORTED_DEVICES:
-                rgb.set_mode(subcmd)
-                print(f"[+] RGB set to '{subcmd.upper()}' mode color.")
-            elif subcmd.replace(".", "", 1).isdigit():
-                lvl = float(subcmd)
-                rgb.set_brightness(lvl)
-                print(f"[+] RGB brightness set to {int(lvl * 100)}%.")
-            else:
-                print("Usage: rgb [tv | ac | soundbar | projector | on | off | rainbow | <brightness 0.1-1.0>]")
-
         elif cmd in ("test", "test-ir"):
-            print(f"\n[*] Testing IR LED connection on GP{PIN_IR_TX} (Pin 25)...")
+            print(f"\n[*] Testing IR LED connection on GP{PIN_IR_TX} (Pin 29)...")
             detected_count = 0
             for i in range(5):
                 ir.tx_pwm.duty_u16(ir.duty_on)
-                rgb.flash_tx(20)
                 if status_led:
                     status_led.value(1)
                 time.sleep_ms(8)
@@ -480,7 +533,6 @@ def cli_loop(ir):
                 else:
                     action = btn_id
 
-            rgb.flash_tx()
             if status_led:
                 status_led.value(1)
             ir.send(device, action, repeat=count)
@@ -529,12 +581,17 @@ def cli_loop(ir):
             print(f"[-] Unknown command '{cmd}'. Type 'help' for available commands.")
 
 def main():
-    led_blink(2, 100)
-    # Boot sequence: Smooth rainbow wipe, then establish default device ambient color
-    rgb.rainbow_cycle(loops=1, speed_ms=4)
-    rgb.set_mode(SUPPORTED_DEVICES[0])
+    # 1. Shut down Wi-Fi radio immediately to eliminate 15-25mA parasitic draw
+    disable_wifi_power()
+
+    # 2. Establish full 125MHz turbo clock during startup initialization
+    set_cpu_freq(FREQ_TURBO)
+
+    # 3. 3 quick blinks on boot using Pico onboard LED
+    led_blink(3, 70)
     ir = UniversalIR(rx_pin=PIN_IR_RX, tx_pin=PIN_IR_TX, carrier_freq=38000, duty_percent=33)
-    # Launch direct Keypad Remote mode immediately on boot
+
+    # 4. Launch direct Keypad Remote mode immediately on boot
     handle_keypad_matrix(ir)
 
 if __name__ == "__main__":

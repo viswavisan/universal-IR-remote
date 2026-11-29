@@ -279,7 +279,6 @@
         <span class="badge" style="background:#7c3aed; color:#fff;">V2 Iteration</span>
         <span class="badge single">Pico 90° Direct GPIO</span>
         <span class="badge" style="background:#0284c7; color:#fff; font-weight:700;">3×2 Buttons (4.5mm)</span>
-        <span class="badge" style="background:#c084fc; color:#3b0764; font-weight:700;">WS2812B RGB</span>
       </div>
 
       <div class="btn-group">
@@ -310,6 +309,7 @@
         <div class="btn-group">
           <button id="btnFront" class="active" title="Top / Component Side">Front (Top)</button>
           <button id="btnBack" title="Back / Solder Side (Columns)">Back (Solder)</button>
+          <button id="btnToggleMirror" title="Toggle Horizontal Mirror View (V ➔ A / A ➔ V)">🪞 Mirror (V ➔ A)</button>
           <button id="btnXray" title="Composite X-Ray View">X-Ray</button>
         </div>
 
@@ -318,9 +318,9 @@
           <button id="btnJumpTop" title="Scroll to Pico & Optics">🔭 Top (Pico & Optics)</button>
           <button id="btnJumpKeys1" title="Scroll to Keys 1–32 (Sets 1–4)">🔢 Keys 1–32</button>
           <button id="btnJumpKeys2" title="Scroll to Keys 33–64 (Sets 5–8)">🔢 Keys 33–64</button>
-          <button id="btnJumpBattery" title="Zoom to 14500 (AA Size) Battery & TP4056 Charger"
+          <button id="btnJumpBattery" title="Zoom to 500mAh Battery"
             style="background:rgba(16, 185, 129, 0.15); color:#6ee7b7; border-color:#059669; font-weight:700;">🔋
-            Battery & Charger</button>
+            500mAh Battery</button>
         </div>
       </div>
 
@@ -389,6 +389,34 @@
             <stop offset="0%" stop-color="#065f46" />
             <stop offset="60%" stop-color="#047857" />
             <stop offset="100%" stop-color="#022c22" />
+          </linearGradient>
+
+          <!-- 500mAh 3.7V Li-Po / Li-ion Battery Metallic Foil Wrap Gradient -->
+          <linearGradient id="battery500Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1e293b" />
+            <stop offset="15%" stop-color="#334155" />
+            <stop offset="35%" stop-color="#64748b" />
+            <stop offset="55%" stop-color="#475569" />
+            <stop offset="85%" stop-color="#1e293b" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </linearGradient>
+
+          <!-- Golden Kapton Tape Sealing Collar Gradient -->
+          <linearGradient id="kaptonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#b45309" />
+            <stop offset="30%" stop-color="#f59e0b" />
+            <stop offset="70%" stop-color="#fbbf24" />
+            <stop offset="100%" stop-color="#92400e" />
+          </linearGradient>
+
+          <!-- 18650 3D Horizontal Cylindrical Li-ion Gradient (Vertical curvature) -->
+          <linearGradient id="battery18650Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#0e7490" />
+            <stop offset="12%" stop-color="#06b6d4" />
+            <stop offset="30%" stop-color="#a5f3fc" />
+            <stop offset="50%" stop-color="#22d3ee" />
+            <stop offset="85%" stop-color="#0891b2" />
+            <stop offset="100%" stop-color="#164e63" />
           </linearGradient>
 
           <!-- 14500 (AA Size) 3D Horizontal Cylindrical Li-ion Gradient (Vertical curvature) -->
@@ -514,8 +542,7 @@
             <div>• <strong>Orthogonal Wiring:</strong> Direct dual-sided routing with complete electrical isolation.</div>
             <div>• <strong>Dedicated System Keys:</strong> Button 2 = <strong>LEARN</strong> (Amber), Button 3 =
               <strong>MODE</strong> (Emerald).</div>
-            <div>• <strong>Rechargeable Power Architecture:</strong> 3.7V 14500 Li-ion cell (AA Size) + TP4056 USB-C
-              charger module directly powering Pico VSYS with DW01A protection.</div>
+            <div>• <strong>Swappable Direct Battery Power:</strong> 3.7V 500mAh Li-Po / Li-ion battery (3 swappable packs, bench-charged with 0.5A) directly wires into Motherboard Pad A1 (+VSYS) and Pad V1 (GND). Zero onboard switches or ports.</div>
           </div>
         </div>
 
@@ -523,18 +550,16 @@
         <div class="card" style="border-left: 3px solid #0284c7; background: #0b1329;">
           <div class="card-title" style="color:#38bdf8;">
             <span>BILL OF MATERIALS (BOM)</span>
-            <span class="badge single">13 Components</span>
+            <span class="badge single">11 Components</span>
           </div>
           <div style="font-size:11px; line-height:1.5; color:#cbd5e1;">
             <div>Hardware components required for the 64-button Universal IR Remote:</div>
             <div style="margin-top:6px; display:flex; flex-direction:column; gap:3px; font-size:10.5px; color:#94a3b8;">
               <div>• 1× Raspberry Pi Pico (RP2040)</div>
-              <div>• 1× 14500 3.7V 1000mAh Li-ion Battery (AA Size)</div>
-              <div>• 1× TP4056 Type-C Charger + Protection Module</div>
-              <div>• 1× SPST Miniature Power Slide Switch</div>
+              <div>• 1× 3.7V 500mAh Li-Po / Li-ion Battery (3 packs swappable)</div>
+              <div>• 1× External 3.7V 0.5A Charger (Off-Board)</div>
               <div>• 51× 4.5×4.5mm Tactile Buttons (13 buttons removed)</div>
-              <div>• 1× WS2812B RGB Strip (8 LEDs)</div>
-              <div>• 2× 940nm IR LEDs & 1× VS1838B IR RX</div>
+              <div>• 2× 940nm IR LEDs (Salvaged) & 1× VS1838B IR RX</div>
               <div>• 1× 2N2222 NPN Transistor & Limiting Resistors</div>
               <div>• 1× 22x65 Perfboard (≥ 17.0cm)</div>
               <div>• 1× 30 AWG Insulated Jumper Wire</div>
@@ -606,8 +631,8 @@
       <div
         style="padding:14px 24px; background:#1e293b; border-top:1px solid #334155; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
         <div style="color:#94a3b8;">
-          Total: <strong style="color:#f8fafc;">7 Components (70 Parts)</strong> • Total Estimated Cost: <strong
-            id="bomTotalCost" style="color:#10b981;">₹965.00</strong>
+          Total: <strong style="color:#f8fafc;">12 Components</strong> • Total Estimated Cost: <strong
+            id="bomTotalCost" style="color:#10b981;">₹702.99</strong>
         </div>
         <div style="display:flex; gap:10px;">
           <button id="btnCloseBomFooter"
@@ -635,8 +660,13 @@
     const BOARD_X = 80;
     const BOARD_Y = 60;
 
+    let isMirrored = false;
+
     function getCoordPos(colLetter, rowNum) {
-      const c = COL_NAMES.indexOf(colLetter);
+      let c = COL_NAMES.indexOf(colLetter);
+      if (isMirrored) {
+        c = (COLS - 1) - c; // Horizontal mirror: Col V (index 21) -> 0 (leftmost), Col A (index 0) -> 21 (rightmost)
+      }
       const r = rowNum - 1;
       return {
         x: BOARD_X + MARGIN_X + c * PITCH,
@@ -654,21 +684,21 @@
       { pin: 39, col: 'C', row: 7, name: 'VSYS', net: 'VSYS_BAT', desc: 'Pin 39: Battery Input (VSYS @ C7 via C2 ➔ C7 straight drop)' },
       { pin: 38, col: 'D', row: 7, name: 'GND', net: 'GND', desc: 'Pin 38: Ground (GND @ D7 - Unconnected; Common System Ground returns via Pin 23 @ S7)' },
       { pin: 37, col: 'E', row: 7, name: '3V3_EN', net: 'NC', desc: 'Pin 37: 3.3V Regulator Enable' },
-      { pin: 36, col: 'F', row: 7, name: '3V3', net: 'VCC_3V3', desc: 'Pin 36: 3.3V Power to RX1 VCC via F3 ➔ Q3 ➔ [Jumper] ➔ R2' },
+      { pin: 36, col: 'F', row: 7, name: '3V3', net: 'VCC_3V3', desc: 'Pin 36: 3.3V Power to RX1 VCC via F6 ➔ K1 ➔ T1 ➔ T2 [Direct Cross]' },
       { pin: 35, col: 'G', row: 7, name: 'ADC_REF', net: 'NC', desc: 'Pin 35: ADC Reference' },
       { pin: 34, col: 'H', row: 7, name: 'GP28', net: 'NC', desc: 'Pin 34: GP28' },
       { pin: 33, col: 'I', row: 7, name: 'GND', net: 'NC', desc: 'Pin 33: Ground (IR Driver Q1 Emitter @ I5 ➔ I7)' },
       { pin: 32, col: 'J', row: 7, name: 'GP27', net: 'NC', desc: 'Pin 32: GP27' },
       { pin: 31, col: 'K', row: 7, name: 'GP26', net: 'NC', desc: 'Pin 31: GP26' },
       { pin: 30, col: 'L', row: 7, name: 'RUN', net: 'NC', desc: 'Pin 30: Run / Reset' },
-      { pin: 29, col: 'M', row: 7, name: 'GP22', net: 'NC', desc: 'Pin 29: GP22' },
-      { pin: 28, col: 'N', row: 7, name: 'GND', net: 'NC', desc: 'Pin 28: Ground' },
+      { pin: 29, col: 'M', row: 7, name: 'GP22', net: 'IR_TX', desc: 'Pin 29: GP22 (IR TX 38kHz PWM up Col M ➔ M5 ➔ R1 [220Ω] ➔ M4 ➔ Q1 Base @ M2)' },
+      { pin: 28, col: 'N', row: 7, name: 'GND', net: 'GND', desc: 'Pin 28: Ground (Q1 Emitter straight up Column N to N2)' },
       { pin: 27, col: 'O', row: 7, name: 'GP21', net: 'NC', desc: 'Pin 27: GP21' },
       { pin: 26, col: 'P', row: 7, name: 'GP20', net: 'NC', desc: 'Pin 26: GP20' },
       { pin: 25, col: 'Q', row: 7, name: 'GP19', net: 'NC', desc: 'Pin 25: GP19' },
-      { pin: 24, col: 'R', row: 7, name: 'GP18', net: 'IR_TX', desc: 'Pin 24: GP18 (IR TX 38kHz PWM straight up Column R to R3 ➔ Q2 ➔ O2)' },
-      { pin: 23, col: 'S', row: 7, name: 'GND', net: 'GND', desc: 'Pin 23: Ground (Ties RX1 GND @ S2 & Row 1 Ground Bus S1)' },
-      { pin: 22, col: 'T', row: 7, name: 'GP17', net: 'IR_RX', desc: 'Pin 22: GP17 (IR RX Data straight from T2)' },
+      { pin: 24, col: 'R', row: 7, name: 'GP18', net: 'IR_RX', desc: 'Pin 24: GP18 (IR RX Demodulated Data straight up Column R from RX1 OUT @ R2)' },
+      { pin: 23, col: 'S', row: 7, name: 'GND', net: 'GND', desc: 'Pin 23: Ground (Ties Battery GND via S3 ➔ V3 ➔ V1 & RX1 GND @ S2)' },
+      { pin: 22, col: 'T', row: 7, name: 'GP17', net: 'NC', desc: 'Pin 22: GP17 (Unassigned / Free)' },
       { pin: 21, col: 'U', row: 7, name: 'GP16', net: 'NC', desc: 'Pin 21: GP16' }
     ];
 
@@ -676,7 +706,7 @@
       { pin: 1, col: 'B', row: 14, name: 'GP0', net: 'Row 32', desc: 'Pin 1: GP0 ➔ Keypad Row 32 (B14 ➔ B32 ➔ C32) [Top-Side Rail]' },
       { pin: 2, col: 'C', row: 14, name: 'GP1', net: 'Col B', desc: 'Pin 2: GP1 ➔ Column B Rail (C14 ➔ C18 ➔ B18 ➔ B48)' },
       { pin: 3, col: 'D', row: 14, name: 'GND', net: 'NC', desc: 'Pin 3: Ground' },
-      { pin: 4, col: 'E', row: 14, name: 'GP2', net: 'Col D', desc: 'Pin 4: GP2 ➔ Column D Rail (E14 ➔ E17 ➔ D17 ➔ D65)' },
+      { pin: 4, col: 'E', row: 14, name: 'GP2', net: 'Col D', desc: 'Pin 4: GP2 ➔ Column D Rail (E14 ➔ E17 ➔ D17 ➔ D64)' },
       { pin: 5, col: 'F', row: 14, name: 'GP3', net: 'Row 62', desc: 'Pin 5: GP3 ➔ Keypad Row 62 (F14 ➔ F62) [Backside - Red]' },
       { pin: 6, col: 'G', row: 14, name: 'GP4', net: 'NC', desc: 'Pin 6: GP4 (Unassigned / Free)' },
       { pin: 7, col: 'H', row: 14, name: 'GP5', net: 'Col G', desc: 'Pin 7: GP5 ➔ Column G Rail (H14 ➔ H18 ➔ G18 ➔ G48)' },
@@ -740,13 +770,17 @@
     const b1_backSolderLines = [
       // 8 Backside Column Bus Rails (GREEN: Rows 17 to 65):
       { fromCol: 'B', fromRow: 18, toCol: 'B', toRow: 48, from: 'B18', to: 'B48', net: 'Col B', color: COL_COLOR, desc: 'Column B Rail (B18 ➔ B48) [Backside - Green]' },
-      { fromCol: 'D', fromRow: 17, toCol: 'D', toRow: 65, from: 'D17', to: 'D65', net: 'Col D', color: COL_COLOR, desc: 'Column D Rail (D17 ➔ D65) [Backside - Green]' },
+      { fromCol: 'D', fromRow: 17, toCol: 'D', toRow: 64, from: 'D17', to: 'D64', net: 'Col D', color: COL_COLOR, desc: 'Column D Rail (D17 ➔ D64) [Backside - Green]' },
       { fromCol: 'G', fromRow: 18, toCol: 'G', toRow: 48, from: 'G18', to: 'G48', net: 'Col G', color: COL_COLOR, desc: 'Column G Rail (G18 ➔ G48) [Backside - Green]' },
       { fromCol: 'I', fromRow: 17, toCol: 'I', toRow: 60, from: 'I17', to: 'I60', net: 'Col I', color: COL_COLOR, desc: 'Column I Rail (I17 ➔ I60) [Backside - Green]' },
       { fromCol: 'N', fromRow: 17, toCol: 'N', toRow: 48, from: 'N17', to: 'N48', net: 'Col N', color: COL_COLOR, desc: 'Column N Rail (N17 ➔ N48) [Backside - Green]' },
-      { fromCol: 'P', fromRow: 18, toCol: 'P', toRow: 65, from: 'P18', to: 'P65', net: 'Col P', color: COL_COLOR, desc: 'Column P Rail (P18 ➔ P65) [Backside - Green]' },
-      { fromCol: 'S', fromRow: 17, toCol: 'S', toRow: 48, from: 'S17', to: 'S48', net: 'Col S', color: COL_COLOR, desc: 'Column S Rail (S17 ➔ S48) [Backside - Green]' },
-      { fromCol: 'U', fromRow: 17, toCol: 'U', toRow: 46, from: 'U17', to: 'U46', net: 'Col U', color: COL_COLOR, desc: 'Column U Rail (U17 ➔ U46) [Backside - Green]' },
+      { fromCol: 'P', fromRow: 18, toCol: 'P', toRow: 48, from: 'P18', to: 'P48', net: 'Col P', color: COL_COLOR, desc: 'Column P Rail (P18 ➔ P48) [Backside - Green]' },
+      { fromCol: 'S', fromRow: 17, toCol: 'S', toRow: 46, from: 'S17', to: 'S46', net: 'Col S', color: COL_COLOR, desc: 'Column S Rail Upper (S17 ➔ S46) [Backside - Green]' },
+      { fromCol: 'S', fromRow: 46, toCol: 'S', toRow: 64, from: 'S46', to: 'S64', net: 'Col S', color: COL_COLOR, desc: 'Column S Rail (S46 ➔ S64) [Backside - Green]' },
+      { fromCol: 'U', fromRow: 17, toCol: 'U', toRow: 46, from: 'U17', to: 'U46', net: 'Col U', color: COL_COLOR, desc: 'Column U Rail Upper (U17 ➔ U46) [Backside - Green]' },
+      { fromCol: 'U', fromRow: 46, toCol: 'U', toRow: 48, from: 'U46', to: 'U48', net: 'Col U', color: COL_COLOR, desc: 'Column U Extension (U46 ➔ U48) [Backside - Green]' },
+      { fromCol: 'T', fromRow: 48, toCol: 'U', toRow: 48, from: 'T48', to: 'U48', net: 'Col U', color: COL_COLOR, desc: 'Set 6 Button 44 Col Tap (T48 ➔ U48) [Backside - Green]' },
+      { fromCol: 'O', fromRow: 48, toCol: 'P', toRow: 48, from: 'O48', to: 'P48', net: 'Col P', color: COL_COLOR, desc: 'Set 6 Button 43 Col Tap (O48 ➔ P48) [Backside - Green]' },
 
       // Pico GPIO Column Leads & Jogs into Rails (GREEN):
       { fromCol: 'C', fromRow: 14, toCol: 'C', toRow: 18, from: 'C14', to: 'C18', net: 'Col B', color: COL_COLOR, desc: 'Pico Pin 2 GP1 Lead (C14 ➔ C18)' },
@@ -786,15 +820,14 @@
       { route: ['G2', 'H2'], net: 'R3_LED2', color: '#f59e0b', desc: 'LED2 Anode Feed: G2 (R3 Limiter Output) ➔ H2 (LED2 Anode +) [Direct 1-Pitch Top-Side]' },
       { route: ['E1', 'I1'], net: 'IR_CATHODE', color: '#06b6d4', desc: 'LED1 Cathode Feed: E1 (LED1 Cathode) ➔ I1 [Straight Horizontal Top-Side]' },
       { route: ['I1', 'I2'], net: 'IR_CATHODE', color: '#06b6d4', desc: 'LED2 Cathode Feed: I1 ➔ I2 (LED2 Cathode Node) [Straight Vertical Top-Side]' },
-      { route: ['I1', 'K1'], net: 'IR_CATHODE', color: '#06b6d4', desc: 'Cathode Bus to Q1 Collector: I1 ➔ K1 (Q1 Collector Pin @ K1) [Straight Horizontal Top-Side]' },
-      { route: ['F7', 'F3', 'Q3'], net: 'VCC_3V3', color: '#fb923c', desc: '3.3V VCC Power Rail: Pico Pin 36 (3V3 @ F7) ➔ F3 ➔ Q3 (Receiver VCC Land Pad) [Top-Side]' },
-      { route: ['R7', 'R3'], net: 'IR_TX', color: '#f97316', desc: 'IR TX PWM Drive Line: Pico Pin 24 (GP18 @ R7) ➔ R3 [Straight Vertical Top-Side]' },
-      { route: ['R3', 'Q2'], net: 'IR_TX', color: '#f97316', desc: 'IR TX Cross Connection: R3 ➔ Q2 (Underneath Jumper) [Top-Side Trace]' },
-      { route: ['Q2', 'O2'], net: 'IR_TX', color: '#f97316', desc: 'R1 Base Resistor Feed: Q2 ➔ O2 (R1 Limiter Input) [Top-Side]' },
-      { route: ['N2', 'L2', 'L1'], net: 'Q1_BASE', color: '#f97316', desc: 'Q1 Base Drive Line: N2 (R1 Base Resistor Out) ➔ L2 ➔ L1 (Q1 Base Pin @ L1) [Orthogonal Top-Side]' },
-      { route: ['M1', 'V1'], net: 'GND', color: '#64748b', desc: 'Q1 Emitter & System Ground Rail: M1 (Q1 Emitter @ M1) ➔ V1 (Ground Bus on Row 1) [Top-Side]' },
-      { route: ['T2', 'T7'], net: 'IR_RX', color: '#06b6d4', desc: 'IR RX Signal Line: T2 (RX1 OUT) ➔ Pico Pin 22 (GP17 @ T7) [Straight Vertical Top-Side]' },
-      { route: ['S1', 'S2', 'S7'], net: 'GND', color: '#64748b', desc: 'IR RX & System Ground Line: S1 (Row 1 Ground Bus) ➔ S2 (RX1 GND) ➔ Pico Pin 23 (GND @ S7) [Straight Vertical Top-Side]' },
+      { route: ['I2', 'L2'], net: 'IR_CATHODE', color: '#06b6d4', desc: 'Cathode Bus to Q1 Collector: I2 ➔ L2 (Q1 Collector Pin @ L2) [Straight Horizontal Top-Side]' },
+      { route: ['F7', 'F6', 'K1', 'T1', 'T2'], net: 'VCC_3V3', color: '#fb923c', desc: '3.3V VCC Power Rail: Pico Pin 36 (3V3 @ F7) ➔ F6 ➔ K1 ➔ T1 ➔ T2 (RX1 VCC Pin) [Direct Diagonal Cross]' },
+      { route: ['M7', 'M5'], net: 'IR_TX', color: '#f97316', desc: 'IR TX PWM Drive Line: Pico Pin 29 (GP22 @ M7) ➔ M5 (R1 Base Resistor Input) [Straight Vertical Top-Side]' },
+      { route: ['M4', 'M2'], net: 'IR_TX', color: '#f97316', desc: 'IR TX Base Drive Line: M4 (R1 Base Resistor Output) ➔ Q1 Base (M2) [Straight Vertical Top-Side]' },
+      { route: ['N2', 'N7'], net: 'GND', color: '#64748b', desc: 'Q1 Emitter Ground Line: N2 (Q1 Emitter) ➔ Pico Pin 28 (GND @ N7) [Straight Vertical Top-Side]' },
+      { route: ['R2', 'R7'], net: 'IR_RX', color: '#06b6d4', desc: 'IR RX Signal Line: R2 (RX1 OUT) ➔ Pico Pin 24 (GP18 @ R7) [Straight Vertical Top-Side]' },
+      { route: ['S2', 'S7'], net: 'GND', color: '#64748b', desc: 'IR RX Ground Line: S2 (RX1 GND) ➔ S3 ➔ Pico Pin 23 (GND @ S7) [Straight Vertical Top-Side]' },
+      { route: ['S3', 'V3', 'V1'], net: 'GND', color: '#64748b', desc: 'Battery Ground Bus: S3 (Col S Ground) ➔ V3 ➔ V1 (Battery -BAT GND Input Terminal) [Straight Orthogonal Top-Side]' },
 
       // Keypad Matrix Row Leads & Feed Links (Top-Side - RED):
       { route: ['Q14', 'Q20'], net: 'Row 20', color: ROW_COLOR, desc: 'Row 20 Rail (Q14 ➔ Q20 from Pico Pin 16 GP12) [Top-Side - Red]' },
@@ -819,11 +852,16 @@
       if (s < 6) {
         b1_backSolderLines.push(
           { fromCol: 'B', fromRow: uTop, toCol: 'C', toRow: uTop, from: `B${uTop}`, to: `C${uTop}`, net: 'Col B', color: COL_COLOR, desc: `Set ${s + 1} Col 0 Upper Tap (B${uTop} ➔ C${uTop}) [Backside - Green]` },
-          { fromCol: 'G', fromRow: uTop, toCol: 'H', toRow: uTop, from: `G${uTop}`, to: `H${uTop}`, net: 'Col G', color: COL_COLOR, desc: `Set ${s + 1} Col 1 Upper Tap (G${uTop} ➔ H${uTop}) [Backside - Green]` },
-          { fromCol: 'S', fromRow: uTop, toCol: 'T', toRow: uTop, from: `S${uTop}`, to: `T${uTop}`, net: 'Col S', color: COL_COLOR, desc: `Set ${s + 1} Col 3 Upper Tap (S${uTop} ➔ T${uTop}) [Backside - Green]` }
+          { fromCol: 'G', fromRow: uTop, toCol: 'H', toRow: uTop, from: `G${uTop}`, to: `H${uTop}`, net: 'Col G', color: COL_COLOR, desc: `Set ${s + 1} Col 1 Upper Tap (G${uTop} ➔ H${uTop}) [Backside - Green]` }
         );
-        if (s > 0) {
-          // Sets 2-6: Moved from M->N to N->O by request:
+        // Sets 1 to 5: Upper Button in Col 3 taps from Rail S (S48-T48 removed for Set 6 in favor of U48-T48):
+        if (s < 5) {
+          b1_backSolderLines.push(
+            { fromCol: 'S', fromRow: uTop, toCol: 'T', toRow: uTop, from: `S${uTop}`, to: `T${uTop}`, net: 'Col S', color: COL_COLOR, desc: `Set ${s + 1} Col 3 Upper Tap (S${uTop} ➔ T${uTop}) [Backside - Green]` }
+          );
+        }
+        // Sets 2 to 5: Col 2 Upper Tap from Rail N (N48-O48 removed for Set 6 in favor of O48-P48 into Rail P):
+        if (s > 0 && s < 5) {
           b1_backSolderLines.push(
             { fromCol: 'N', fromRow: uTop, toCol: 'O', toRow: uTop, from: `N${uTop}`, to: `O${uTop}`, net: 'Col N', color: COL_COLOR, desc: `Set ${s + 1} Col 2 Upper Tap (N${uTop} ➔ O${uTop}) [Backside - Green]` }
           );
@@ -898,11 +936,14 @@
         // Lower taps (at Row 57):
         // Button 53 (@ E56..G57): Rail D (GP2) ➔ E57
         // Button 54 (@ J56..L57): Rail I (GP6) ➔ J57
-        // Button 55 (@ O56..Q57): Terminal O57 ➔ Rail P (GP10 @ P57)
+        // Button 55 (@ O56..Q57): Rail S (GP13) ➔ Q57 (Q57 ➔ S57)
+        // Button 50 (@ J52..L53): Rail N (GP9) ➔ L52 via N48 ➔ N52 ➔ L52
         b1_backSolderLines.push(
           { fromCol: 'D', fromRow: 57, toCol: 'E', toRow: 57, from: 'D57', to: 'E57', net: 'Col D', color: COL_COLOR, desc: 'Set 7 Button 53 Lower Tap (D57 ➔ E57) [Backside - Green]' },
           { fromCol: 'I', fromRow: 57, toCol: 'J', toRow: 57, from: 'I57', to: 'J57', net: 'Col I', color: COL_COLOR, desc: 'Set 7 Button 54 Lower Tap (I57 ➔ J57) [Backside - Green]' },
-          { fromCol: 'O', fromRow: 57, toCol: 'P', toRow: 57, from: 'O57', to: 'P57', net: 'Col P', color: COL_COLOR, desc: 'Set 7 Button 55 Lower Tap (O57 ➔ P57) [Backside - Green]' }
+          { fromCol: 'Q', fromRow: 57, toCol: 'S', toRow: 57, from: 'Q57', to: 'S57', net: 'Col S', color: COL_COLOR, desc: 'Set 7 Button 55 Lower Tap (Q57 ➔ S57) [Backside - Green]' },
+          { fromCol: 'N', fromRow: 48, toCol: 'N', toRow: 52, from: 'N48', to: 'N52', net: 'Col N', color: COL_COLOR, desc: 'Button 50 Lead from Rail N (N48 ➔ N52) [Backside - Green]' },
+          { fromCol: 'L', fromRow: 52, toCol: 'N', toRow: 52, from: 'L52', to: 'N52', net: 'Col N', color: COL_COLOR, desc: 'Set 7 Button 50 Column Tap (L52 ➔ N52 into Rail N) [Backside - Green]' }
         );
 
         // Vertical jumper connecting Button 50 to Row 56 bus:
@@ -935,7 +976,7 @@
         // Lower taps:
         b1_backSolderLines.push(
           { fromCol: 'C', fromRow: 64, toCol: 'D', toRow: 64, from: 'C64', to: 'D64', net: 'Col D', color: COL_COLOR, desc: 'Set 7 Button 61 Lower Tap (C64 ➔ D64) [Backside - Green]' },
-          { fromCol: 'P', fromRow: 64, toCol: 'R', toRow: 64, from: 'P64', to: 'R64', net: 'Col P', color: COL_COLOR, desc: 'Set 7 Button 64 Lower Tap (P64 ➔ R64) [Backside - Green]' }
+          { fromCol: 'S', fromRow: 64, toCol: 'T', toRow: 64, from: 'S64', to: 'T64', net: 'Col S', color: COL_COLOR, desc: 'Set 7 Button 64 Lower Tap (S64 ➔ T64) [Backside - Green]' }
         );
 
         // Vertical jumpers connecting Row 62 bus:
@@ -981,12 +1022,13 @@
       if (!g) return;
 
       let html = '';
-      // Column letters at top AND bottom (Cols A through V)
-      for (let c = 0; c < COLS; c++) {
-        const x = BOARD_X + MARGIN_X + c * PITCH;
-        html += `<text x="${x}" y="${BOARD_Y + 22}" fill="#38bdf8" font-size="11.5" font-weight="800" font-family="monospace" text-anchor="middle">${COL_NAMES[c]}</text>`;
-        html += `<text x="${x}" y="${BOARD_Y + BOARD_H - 12}" fill="#38bdf8" font-size="11.5" font-weight="800" font-family="monospace" text-anchor="middle">${COL_NAMES[c]}</text>`;
-      }
+      // Column letters at top AND bottom (A ➔ V for front view, V ➔ A for mirrored back view)
+      const colsToRender = isMirrored ? [...COL_NAMES].reverse() : COL_NAMES;
+      colsToRender.forEach(colLetter => {
+        const p = getCoordPos(colLetter, 1);
+        html += `<text x="${p.x}" y="${BOARD_Y + 22}" fill="#38bdf8" font-size="11.5" font-weight="800" font-family="monospace" text-anchor="middle">${colLetter}</text>`;
+        html += `<text x="${p.x}" y="${BOARD_Y + BOARD_H - 12}" fill="#38bdf8" font-size="11.5" font-weight="800" font-family="monospace" text-anchor="middle">${colLetter}</text>`;
+      });
 
       // Row numbers along left margin AND right margin
       const busRows = [20, 26, 32, 38, 44, 50, 56, 62];
@@ -1044,14 +1086,18 @@
         <rect x="${smdMidX1 - 18}" y="${pB1_s.y - 7}" width="36" height="14" rx="2" fill="none" stroke="#f43f5e" stroke-width="1.1" stroke-dasharray="2 2" />
         <text x="${smdMidX1}" y="${pB1_s.y - 9}" fill="#fda4af" font-size="6.5" font-weight="800" font-family="monospace" text-anchor="middle">R2 (22Ω 1206)</text>
 
-        
-        <!-- IR Receiver RX1 Silkscreen Outline (R2 VCC, S2 GND, T2 OUT facing North) -->
-        <rect x="${getCoordPos('R', 2).x - 10}" y="${getCoordPos('D', 1).y - 28}" width="${getCoordPos('T', 2).x - getCoordPos('R', 2).x + 20}" height="24" rx="4" fill="none" stroke="#10b981" stroke-width="1.1" stroke-dasharray="2 2" />
-        <text x="${getCoordPos('S', 2).x}" y="${getCoordPos('D', 1).y - 32}" fill="#34d399" font-size="6.5" font-weight="800" font-family="monospace" text-anchor="middle">RX1 (VS1838B)</text>
+        <!-- SMD 1206 Resistor R1 Silkscreen Outline (M4 - M5: 220Ω 1/4W Base Limiter) -->
+        <rect x="${getCoordPos('M', 4).x - 7}" y="${((getCoordPos('M', 4).y + getCoordPos('M', 5).y) / 2) - 18}" width="14" height="36" rx="2" fill="none" stroke="#f43f5e" stroke-width="1.1" stroke-dasharray="2 2" />
+        <text x="${getCoordPos('M', 4).x + 10}" y="${(getCoordPos('M', 4).y + getCoordPos('M', 5).y) / 2 + 3}" fill="#fda4af" font-size="6.5" font-weight="800" font-family="monospace" text-anchor="start">R1 (220Ω)</text>
 
-        <!-- Transistor Q1 Silkscreen Outline (Row 1: K1 Collector, L1 Base, M1 Emitter) -->
-        <path d="M ${getCoordPos('K', 1).x - 6} ${getCoordPos('L', 1).y - 7} L ${getCoordPos('M', 1).x + 6} ${getCoordPos('L', 1).y - 7} A 20 14 0 0 1 ${getCoordPos('K', 1).x - 6} ${getCoordPos('L', 1).y - 7} Z" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-dasharray="2 2" />
-        <text x="${getCoordPos('L', 1).x}" y="${getCoordPos('L', 1).y - 12}" fill="#7dd3fc" font-size="6.5" font-weight="800" font-family="monospace" text-anchor="middle">Q1 (2N2222: C=K1, B=L1, E=M1)</text>
+        
+        <!-- IR Receiver RX1 Silkscreen Outline (Row 2: R2 OUT, S2 GND, T2 VCC facing North) -->
+        <rect x="${getCoordPos('R', 2).x - 10}" y="${getCoordPos('S', 2).y - 22}" width="${getCoordPos('T', 2).x - getCoordPos('R', 2).x + 20}" height="24" rx="4" fill="none" stroke="#10b981" stroke-width="1.1" stroke-dasharray="2 2" />
+        <text x="${getCoordPos('S', 2).x}" y="${getCoordPos('S', 2).y - 26}" fill="#34d399" font-size="6.5" font-weight="800" font-family="monospace" text-anchor="middle">RX1 (VS1838B: OUT, GND, VCC)</text>
+
+        <!-- Transistor Q1 Silkscreen Outline (Row 2: L2 Collector, M2 Base, N2 Emitter) -->
+        <path d="M ${getCoordPos('L', 2).x - 6} ${getCoordPos('M', 2).y - 7} L ${getCoordPos('N', 2).x + 6} ${getCoordPos('M', 2).y - 7} A 20 14 0 0 1 ${getCoordPos('L', 2).x - 6} ${getCoordPos('M', 2).y - 7} Z" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-dasharray="2 2" />
+        <text x="${getCoordPos('M', 2).x}" y="${getCoordPos('M', 2).y - 12}" fill="#7dd3fc" font-size="6.5" font-weight="800" font-family="monospace" text-anchor="middle">Q1 (2N2222: C=L2, B=M2, E=N2)</text>
 
         <!-- LED2 Silkscreen Outline (H2 Anode +, I2 Cathode - facing North, Level Aligned with Row 1) -->
         <circle cx="${(getCoordPos('H', 2).x + getCoordPos('I', 2).x) / 2}" cy="${getCoordPos('D', 1).y - 12}" r="11" fill="none" stroke="#c084fc" stroke-width="1.1" stroke-dasharray="2 2" />
@@ -1063,9 +1109,6 @@
         <line x1="${getCoordPos('E', 1).x + 3}" y1="${getCoordPos('D', 1).y - 20}" x2="${getCoordPos('E', 1).x + 3}" y2="${getCoordPos('D', 1).y - 4}" stroke="#c084fc" stroke-width="1.3" />
         <text x="${(getCoordPos('D', 1).x + getCoordPos('E', 1).x) / 2}" y="${getCoordPos('D', 1).y - 25}" fill="#d8b4fe" font-size="6.5" font-weight="800" font-family="monospace" text-anchor="middle">LED1 (940nm)</text>
 
-        <!-- SMD 1206 Resistor R1 Silkscreen Outline (N2 - O2: 220Ω 1/4W) -->
-        <rect x="${((getCoordPos('N', 2).x + getCoordPos('O', 2).x) / 2) - 18}" y="${getCoordPos('N', 2).y - 7}" width="36" height="14" rx="2" fill="none" stroke="#f43f5e" stroke-width="1.1" stroke-dasharray="2 2" />
-        <text x="${(getCoordPos('N', 2).x + getCoordPos('O', 2).x) / 2}" y="${getCoordPos('N', 2).y - 9}" fill="#fda4af" font-size="6.5" font-weight="800" font-family="monospace" text-anchor="middle">R1 (220Ω 1206)</text>
         <!-- SMD 1206 Resistor 3 Silkscreen Outline (F2 - G2: 22Ω 1/4W) -->
         <rect x="${((getCoordPos('F', 2).x + getCoordPos('G', 2).x) / 2) - 18}" y="${getCoordPos('F', 2).y - 7}" width="36" height="14" rx="2" fill="none" stroke="#f43f5e" stroke-width="1.1" stroke-dasharray="2 2" />
         <text x="${(getCoordPos('F', 2).x + getCoordPos('G', 2).x) / 2}" y="${getCoordPos('F', 2).y - 9}" fill="#fda4af" font-size="6.5" font-weight="800" font-family="monospace" text-anchor="middle">R3 (22Ω 1206)</text>
@@ -1074,9 +1117,12 @@
       // 2. Banner for Keypad Matrix (Placed cleanly in Row 16/17 space)
       const pMidX = (getCoordPos('C', 17).x + getCoordPos('T', 17).x) / 2;
       const pMidY = getCoordPos('A', 16).y + PITCH / 2;
+      const bannerText = isMirrored
+        ? '▼ 51-BUTTON KEYPAD MATRIX (BACK / SOLDER SIDE • V ➔ A) ▼'
+        : '▼ 51-BUTTON KEYPAD MATRIX (7 SETS • A ➔ V) ▼';
       html += `
         <rect x="${pMidX - 180}" y="${pMidY - 11}" width="360" height="22" rx="5" fill="#0f172a" stroke="#0284c7" stroke-width="1.2" />
-        <text x="${pMidX}" y="${pMidY + 4}" fill="#38bdf8" font-size="10.5" font-weight="800" font-family="monospace" text-anchor="middle">▼ 51-BUTTON KEYPAD MATRIX (7 SETS) ▼</text>
+        <text x="${pMidX}" y="${pMidY + 4}" fill="#38bdf8" font-size="10" font-weight="800" font-family="monospace" text-anchor="middle">${bannerText}</text>
       `;
 
       g.innerHTML = html;
@@ -1249,27 +1295,7 @@
         });
       });
 
-      // 2B. Dedicated Insulated Crossover Jumper: Q3 ➔ R2 (Receiver VCC hopping over IR_TX track R3 ➔ Q2)
-      const pQ3_j = getCoordPos('Q', 3);
-      const pR2_j = getCoordPos('R', 2);
-      const midQR_x = (pQ3_j.x + pR2_j.x) / 2;
-      const midQR_y = (pQ3_j.y + pR2_j.y) / 2;
-      html += `
-        <g class="crossover-jumper-qr" data-net="VCC_3V3">
-          <title>Insulated Crossover Jumper: Q3 ➔ R2 (Receiver VCC hops over IR_TX track R3 ➔ Q2)</title>
-          <!-- Occlusion backing to visually clear under-trace R3 ➔ Q2 -->
-          <path d="M ${pQ3_j.x} ${pQ3_j.y} C ${pQ3_j.x + 4} ${pQ3_j.y - 12}, ${pR2_j.x - 4} ${pR2_j.y + 12}, ${pR2_j.x} ${pR2_j.y}" fill="none" stroke="#090d16" stroke-width="8" stroke-linecap="round" />
-          <!-- Insulated arch jumper wire -->
-          <path d="M ${pQ3_j.x} ${pQ3_j.y} C ${pQ3_j.x + 4} ${pQ3_j.y - 12}, ${pR2_j.x - 4} ${pR2_j.y + 12}, ${pR2_j.x} ${pR2_j.y}" fill="none" stroke="#fb923c" stroke-width="4.2" stroke-linecap="round" />
-          <path d="M ${pQ3_j.x} ${pQ3_j.y} C ${pQ3_j.x + 4} ${pQ3_j.y - 12}, ${pR2_j.x - 4} ${pR2_j.y + 12}, ${pR2_j.x} ${pR2_j.y}" fill="none" stroke="#fed7aa" stroke-width="1.2" stroke-linecap="round" opacity="0.85" />
-          <!-- Solder Joints at Q3 and R2 -->
-          <circle cx="${pQ3_j.x}" cy="${pQ3_j.y}" r="5.0" fill="url(#solderGrad)" stroke="#fb923c" stroke-width="1.6" />
-          <circle cx="${pR2_j.x}" cy="${pR2_j.y}" r="5.0" fill="url(#solderGrad)" stroke="#fb923c" stroke-width="1.6" />
-          <!-- Jumper Label Badge -->
-          <rect x="${midQR_x - 24}" y="${midQR_y - 7}" width="48" height="14" rx="3.5" fill="#1e1b4b" stroke="#fb923c" stroke-width="1.2" />
-          <text x="${midQR_x}" y="${midQR_y + 3}" fill="#ffedd5" font-size="6.5" font-weight="900" font-family="monospace" text-anchor="middle">JUMPER</text>
-        </g>
-      `;
+
 
       // 3. Insulated Crossover Bridge Jumpers (e.g. F19)
       crossoverBridges.forEach(br => {
@@ -1303,27 +1329,30 @@
 
       let html = '';
 
-      // 0. 22 Ω 1/4W 1206 Surface Mount Device (SMD) Chip Resistors on Motherboard:
-      // R2 at B1-C1 and R3 at B2-C2
+      // 0. Surface Mount Device (SMD) 1206 Chip Resistors on Motherboard:
+      // R1 (220Ω Base Limiter) at M4-M5 (Vertical)
+      // R2 (22Ω LED1 Limiter) at B1-C1 (Horizontal)
+      // R3 (22Ω LED2 Limiter) at F2-G2 (Horizontal)
+      const pM4 = getCoordPos('M', 4);
+      const pM5 = getCoordPos('M', 5);
       const pB1 = getCoordPos('B', 1);
       const pC1 = getCoordPos('C', 1);
       const pF2 = getCoordPos('F', 2);
       const pG2 = getCoordPos('G', 2);
-      const pN2 = getCoordPos('N', 2);
-      const pO2 = getCoordPos('O', 2);
-
       const smd1206 = [
+        { id: 'R1', val: '220Ω', code: '221', net: 'IR_TX', p1: pM4, p2: pM5, coord1: 'M4', coord2: 'M5', desc: 'IR TX Base Limiter: 220 Ω 1/4W 1206 SMD Chip Resistor across M4–M5' },
         { id: 'R2', val: '22Ω', code: '220', net: 'R2_LED1', p1: pB1, p2: pC1, coord1: 'B1', coord2: 'C1', desc: 'IR LED 1 Limiter: 22 Ω 1/4W 1206 SMD Chip Resistor across B1–C1' },
-        { id: 'R3', val: '22Ω', code: '220', net: 'R3_LED2', p1: pF2, p2: pG2, coord1: 'F2', coord2: 'G2', desc: 'IR LED 2 Limiter: 22 Ω 1/4W 1206 SMD Chip Resistor across F2–G2' },
-        { id: 'R1', val: '220Ω', code: '221', net: 'Q1_BASE', p1: pN2, p2: pO2, coord1: 'N2', coord2: 'O2', desc: 'Q1 Base Limiter: 220 Ω 1/4W 1206 SMD Chip Resistor across N2–O2' }
+        { id: 'R3', val: '22Ω', code: '220', net: 'R3_LED2', p1: pF2, p2: pG2, coord1: 'F2', coord2: 'G2', desc: 'IR LED 2 Limiter: 22 Ω 1/4W 1206 SMD Chip Resistor across F2–G2' }
       ];
 
       smd1206.forEach(r => {
+        const isVert = (r.p1.x === r.p2.x);
         const midX = (r.p1.x + r.p2.x) / 2;
-        const midY = r.p1.y;
-        const bodyW = 20; // 1206 ceramic body width
-        const bodyH = 12; // 1206 ceramic body height
-        const capW = 5;   // Tinned termination cap width
+        const midY = (r.p1.y + r.p2.y) / 2;
+        const bodyW = isVert ? 12 : 20; // 1206 ceramic body width
+        const bodyH = isVert ? 20 : 12; // 1206 ceramic body height
+        const capW = isVert ? 12 : 5;   // Tinned termination cap width
+        const capH = isVert ? 5 : 12;   // Tinned termination cap height
 
         html += `
           <g class="comp-smd-resistor" data-net="${r.net}">
@@ -1336,17 +1365,22 @@
             <circle cx="${r.p2.x}" cy="${r.p2.y}" r="1.6" fill="#090d16" />
 
             <!-- 1206 Metallic Solder Termination Caps Overlapping Pads -->
-            <rect x="${midX - bodyW / 2 - capW + 2}" y="${midY - bodyH / 2}" width="${capW}" height="${bodyH}" rx="1" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.8" />
-            <rect x="${midX + bodyW / 2 - 2}" y="${midY - bodyH / 2}" width="${capW}" height="${bodyH}" rx="1" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.8" />
+            ${isVert ? `
+              <rect x="${midX - bodyW / 2}" y="${midY - bodyH / 2 - capH + 2}" width="${capW}" height="${capH}" rx="1" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.8" />
+              <rect x="${midX - bodyW / 2}" y="${midY + bodyH / 2 - 2}" width="${capW}" height="${capH}" rx="1" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.8" />
+            ` : `
+              <rect x="${midX - bodyW / 2 - capW + 2}" y="${midY - bodyH / 2}" width="${capW}" height="${bodyH}" rx="1" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.8" />
+              <rect x="${midX + bodyW / 2 - 2}" y="${midY - bodyH / 2}" width="${capW}" height="${bodyH}" rx="1" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.8" />
+            `}
 
             <!-- 1206 Matte Black Ceramic Resistor Body -->
             <rect x="${midX - bodyW / 2}" y="${midY - bodyH / 2}" width="${bodyW}" height="${bodyH}" rx="1.5" fill="#0f172a" stroke="#334155" stroke-width="1" filter="url(#shadow)" />
 
-            <!-- Laser-Etched 3-Digit EIA Resistance Code: "220" (= 22 Ω) -->
-            <text x="${midX}" y="${midY + 3.2}" fill="#f8fafc" font-size="6.5" font-weight="900" font-family="monospace" text-anchor="middle">${r.code}</text>
+            <!-- Laser-Etched 3-Digit EIA Resistance Code -->
+            <text x="${midX}" y="${midY + (isVert ? 2.5 : 3.2)}" fill="#f8fafc" font-size="${isVert ? 5.5 : 6.5}" font-weight="900" font-family="monospace" text-anchor="middle">${r.code}</text>
 
             <!-- Silkscreen Designation Label -->
-            <text x="${midX}" y="${midY - 8}" fill="#fda4af" font-size="6" font-weight="900" font-family="monospace" text-anchor="middle">${r.id} (${r.val})</text>
+            <text x="${isVert ? midX + 10 : midX}" y="${isVert ? midY + 2.5 : midY - 8}" fill="#fda4af" font-size="6" font-weight="900" font-family="monospace" text-anchor="${isVert ? 'start' : 'middle'}">${r.id} (${r.val})</text>
           </g>
         `;
       });
@@ -1435,39 +1469,39 @@
         </g>
       `;
 
-      // 0d. Transistor Q1 on Motherboard (Row 1 Horizontal: K1=Collector, L1=Base, M1=Emitter):
-      const pK1_q = getCoordPos('K', 1);
-      const pL1_q = getCoordPos('L', 1);
-      const pM1_q = getCoordPos('M', 1);
-      const q1X = pL1_q.x;
-      const q1Y = pL1_q.y;
+      // 0d. Transistor Q1 on Motherboard (Row 2 Horizontal: L2=Collector, M2=Base, N2=Emitter):
+      const pL2_q = getCoordPos('L', 2);
+      const pM2_q = getCoordPos('M', 2);
+      const pN2_q = getCoordPos('N', 2);
+      const q1X = pM2_q.x;
+      const q1Y = pM2_q.y;
 
       html += `
         <g class="comp-q1-transistor" data-net="Q1_2N2222">
-          <title>Transistor Q1: 2N2222 TO-92 NPN (K1 = Collector [LED Cathodes], L1 = Base [Drive from R1], M1 = Emitter [Ground Rail])</title>
+          <title>Transistor Q1: 2N2222 TO-92 NPN (L2 = Collector [LED Cathodes], M2 = Base [GP22 @ M7], N2 = Emitter [Pico GND @ N7])</title>
 
-          <!-- Annular Solder Pads at K1, L1, M1 -->
-          <circle cx="${pK1_q.x}" cy="${pK1_q.y}" r="4.6" fill="url(#solderGrad)" stroke="#06b6d4" stroke-width="1.2" />
-          <circle cx="${pK1_q.x}" cy="${pK1_q.y}" r="1.6" fill="#090d16" />
-          <circle cx="${pL1_q.x}" cy="${pL1_q.y}" r="4.6" fill="url(#solderGrad)" stroke="#f97316" stroke-width="1.2" />
-          <circle cx="${pL1_q.x}" cy="${pL1_q.y}" r="1.6" fill="#090d16" />
-          <circle cx="${pM1_q.x}" cy="${pM1_q.y}" r="4.6" fill="url(#solderGrad)" stroke="#64748b" stroke-width="1.2" />
-          <circle cx="${pM1_q.x}" cy="${pM1_q.y}" r="1.6" fill="#090d16" />
+          <!-- Annular Solder Pads at L2, M2, N2 -->
+          <circle cx="${pL2_q.x}" cy="${pL2_q.y}" r="4.6" fill="url(#solderGrad)" stroke="#06b6d4" stroke-width="1.2" />
+          <circle cx="${pL2_q.x}" cy="${pL2_q.y}" r="1.6" fill="#090d16" />
+          <circle cx="${pM2_q.x}" cy="${pM2_q.y}" r="4.6" fill="url(#solderGrad)" stroke="#f97316" stroke-width="1.2" />
+          <circle cx="${pM2_q.x}" cy="${pM2_q.y}" r="1.6" fill="#090d16" />
+          <circle cx="${pN2_q.x}" cy="${pN2_q.y}" r="4.6" fill="url(#solderGrad)" stroke="#64748b" stroke-width="1.2" />
+          <circle cx="${pN2_q.x}" cy="${pN2_q.y}" r="1.6" fill="#090d16" />
 
-          <!-- Metallic Leads from K1, L1, M1 to TO-92 Body -->
-          <line x1="${pK1_q.x}" y1="${pK1_q.y}" x2="${pK1_q.x}" y2="${q1Y + 7}" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
-          <line x1="${pL1_q.x}" y1="${pL1_q.y}" x2="${pL1_q.x}" y2="${q1Y + 7}" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
-          <line x1="${pM1_q.x}" y1="${pM1_q.y}" x2="${pM1_q.x}" y2="${q1Y + 7}" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+          <!-- Metallic Leads from L2, M2, N2 to TO-92 Body -->
+          <line x1="${pL2_q.x}" y1="${pL2_q.y}" x2="${pL2_q.x}" y2="${q1Y + 7}" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="${pM2_q.x}" y1="${pM2_q.y}" x2="${pM2_q.x}" y2="${q1Y + 7}" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="${pN2_q.x}" y1="${pN2_q.y}" x2="${pN2_q.x}" y2="${q1Y + 7}" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
 
-          <!-- TO-92 Molded Body: Horizontal orientation along Row 1 (K1=C, L1=B, M1=E) -->
-          <path d="M ${pK1_q.x - 7} ${q1Y + 7} L ${pM1_q.x + 7} ${q1Y + 7} A 22 14 0 0 1 ${pK1_q.x - 7} ${q1Y + 7} Z" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" filter="url(#shadow)" />
+          <!-- TO-92 Molded Body: Horizontal orientation along Row 2 (L2=C, M2=B, N2=E) -->
+          <path d="M ${pL2_q.x - 7} ${q1Y + 7} L ${pN2_q.x + 7} ${q1Y + 7} A 22 14 0 0 1 ${pL2_q.x - 7} ${q1Y + 7} Z" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" filter="url(#shadow)" />
           <text x="${q1X}" y="${q1Y + 14}" fill="#e2e8f0" font-size="4.8" font-weight="900" font-family="monospace" text-anchor="middle">2N2222</text>
           <text x="${q1X}" y="${q1Y + 18.5}" fill="#38bdf8" font-size="3.8" font-weight="800" font-family="monospace" text-anchor="middle">NPN</text>
 
-          <!-- Pinout Badges: C (K1), B (L1), E (M1) -->
-          <text x="${pK1_q.x}" y="${pK1_q.y - 7}" fill="#67e8f9" font-size="6" font-weight="900" font-family="monospace" text-anchor="middle">C</text>
-          <text x="${pL1_q.x}" y="${pL1_q.y - 7}" fill="#fdba74" font-size="6" font-weight="900" font-family="monospace" text-anchor="middle">B</text>
-          <text x="${pM1_q.x}" y="${pM1_q.y - 7}" fill="#94a3b8" font-size="6" font-weight="900" font-family="monospace" text-anchor="middle">E</text>
+          <!-- Pinout Badges: C (L2), B (M2), E (N2) -->
+          <text x="${pL2_q.x}" y="${pL2_q.y - 7}" fill="#67e8f9" font-size="6" font-weight="900" font-family="monospace" text-anchor="middle">C</text>
+          <text x="${pM2_q.x}" y="${pM2_q.y - 7}" fill="#fdba74" font-size="6" font-weight="900" font-family="monospace" text-anchor="middle">B</text>
+          <text x="${pN2_q.x}" y="${pN2_q.y - 7}" fill="#94a3b8" font-size="6" font-weight="900" font-family="monospace" text-anchor="middle">E</text>
         </g>
       `;
 
@@ -1481,75 +1515,102 @@
 
       html += `
         <g class="comp-ir-rx1" data-net="IR_RX">
-          <title>IR Receiver Sensor RX1 (VS1838B / TSOP38238): R2 = VCC (3.3V), S2 = GND (Pico S7), T2 = OUT (GP17 @ T7)</title>
+          <title>IR Receiver Sensor RX1 (VS1838B / TSOP38238): R2 = OUT (GP18 @ R7), S2 = GND (Pico S7 & Battery GND via S3), T2 = VCC (3.3V via F6 ➔ K1 ➔ T1 ➔ T2)</title>
 
           <!-- Annular Solder Pads at R2, S2, T2 -->
-          <circle cx="${pR2.x}" cy="${pR2.y}" r="4.6" fill="url(#solderGrad)" stroke="#fb923c" stroke-width="1.2" />
+          <circle cx="${pR2.x}" cy="${pR2.y}" r="4.6" fill="url(#solderGrad)" stroke="#06b6d4" stroke-width="1.2" />
           <circle cx="${pR2.x}" cy="${pR2.y}" r="1.6" fill="#090d16" />
           <circle cx="${pS2.x}" cy="${pS2.y}" r="4.6" fill="url(#solderGrad)" stroke="#64748b" stroke-width="1.2" />
           <circle cx="${pS2.x}" cy="${pS2.y}" r="1.6" fill="#090d16" />
-          <circle cx="${pT2.x}" cy="${pT2.y}" r="4.6" fill="url(#solderGrad)" stroke="#06b6d4" stroke-width="1.2" />
+          <circle cx="${pT2.x}" cy="${pT2.y}" r="4.6" fill="url(#solderGrad)" stroke="#fb923c" stroke-width="1.2" />
           <circle cx="${pT2.x}" cy="${pT2.y}" r="1.6" fill="#090d16" />
 
           <!-- Metallic Leads from Row 2 solder pads to Sensor Body -->
-          <line x1="${pR2.x}" y1="${pR2.y}" x2="${pR2.x}" y2="${commonLedY - 8}" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
-          <line x1="${pS2.x}" y1="${pS2.y}" x2="${pS2.x}" y2="${commonLedY - 8}" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
-          <line x1="${pT2.x}" y1="${pT2.y}" x2="${pT2.x}" y2="${commonLedY - 8}" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="${pR2.x}" y1="${pR2.y}" x2="${pR2.x}" y2="${pS2.y - 4}" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="${pS2.x}" y1="${pS2.y}" x2="${pS2.x}" y2="${pS2.y - 4}" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="${pT2.x}" y1="${pT2.y}" x2="${pT2.x}" y2="${pS2.y - 4}" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
 
-          <!-- Cast Dark Epoxy Body with Metallic Shield -->
-          <rect x="${rxX - rxW / 2}" y="${commonLedY - 27}" width="${rxW}" height="${rxH}" rx="3.5" fill="#022c22" stroke="#10b981" stroke-width="1.5" filter="url(#shadow)" />
-          <rect x="${rxX - rxW / 2 + 4}" y="${commonLedY - 24}" width="${rxW - 8}" height="${rxH - 6}" rx="2" fill="#0f172a" stroke="#334155" stroke-width="0.9" />
+          <!-- Cast Dark Epoxy Body with Metallic Shield directly seated on Row 2 -->
+          <rect x="${rxX - rxW / 2}" y="${pS2.y - 20}" width="${rxW}" height="${rxH}" rx="3.5" fill="#022c22" stroke="#10b981" stroke-width="1.5" filter="url(#shadow)" />
+          <rect x="${rxX - rxW / 2 + 4}" y="${pS2.y - 17}" width="${rxW - 8}" height="${rxH - 6}" rx="2" fill="#0f172a" stroke="#334155" stroke-width="0.9" />
 
           <!-- Hemispherical Optical Sensor Pickup Bulb Pointing North -->
-          <circle cx="${rxX}" cy="${commonLedY - 27}" r="7" fill="#1e1b4b" stroke="#38bdf8" stroke-width="1.3" />
-          <circle cx="${rxX}" cy="${commonLedY - 27}" r="4.6" fill="#0369a1" />
-          <circle cx="${rxX - 1.6}" cy="${commonLedY - 28.5}" r="1.6" fill="#ffffff" opacity="0.85" />
+          <circle cx="${rxX}" cy="${pS2.y - 20}" r="7" fill="#1e1b4b" stroke="#38bdf8" stroke-width="1.3" />
+          <circle cx="${rxX}" cy="${pS2.y - 20}" r="4.6" fill="#0369a1" />
+          <circle cx="${rxX - 1.6}" cy="${pS2.y - 21.5}" r="1.6" fill="#ffffff" opacity="0.85" />
 
-          <!-- Terminal Badges: VCC, GND, OUT (R2 = VCC, S2 = GND, T2 = OUT) -->
-          <text x="${pR2.x}" y="${pR2.y + 11}" fill="#fb923c" font-size="5" font-weight="900" font-family="monospace" text-anchor="middle">VCC</text>
+          <!-- Terminal Badges: OUT, GND, VCC (R2 = OUT, S2 = GND, T2 = VCC) -->
+          <text x="${pR2.x}" y="${pR2.y + 11}" fill="#06b6d4" font-size="5" font-weight="900" font-family="monospace" text-anchor="middle">OUT</text>
           <text x="${pS2.x}" y="${pS2.y + 11}" fill="#94a3b8" font-size="5" font-weight="900" font-family="monospace" text-anchor="middle">GND</text>
-          <text x="${pT2.x}" y="${pT2.y + 11}" fill="#06b6d4" font-size="5" font-weight="900" font-family="monospace" text-anchor="middle">OUT</text>
+          <text x="${pT2.x}" y="${pT2.y + 11}" fill="#fb923c" font-size="5" font-weight="900" font-family="monospace" text-anchor="middle">VCC</text>
 
           <!-- Component Label -->
-          <text x="${rxX}" y="${commonLedY - 32}" fill="#34d399" font-size="6.5" font-weight="900" font-family="monospace" text-anchor="middle">RX1 (VS1838B)</text>
+          <text x="${rxX}" y="${pS2.y - 25}" fill="#34d399" font-size="6.5" font-weight="900" font-family="monospace" text-anchor="middle">RX1 (VS1838B)</text>
         </g>
       `;
 
       function generatePicoSvg(isBack = false) {
         const pB7 = getCoordPos('B', 7);
         const pU14 = getCoordPos('U', 14);
-        const picoW = pU14.x - pB7.x + 40;
-        const picoH = pU14.y - pB7.y + 40;
+        const picoW = Math.abs(pU14.x - pB7.x) + 40;
+        const picoH = Math.abs(pU14.y - pB7.y) + 40;
         const picoCX = (pB7.x + pU14.x) / 2;
         const picoCY = (pB7.y + pU14.y) / 2;
 
-        let pHtml = `
-          <g class="pico-comp" transform="translate(${picoCX}, ${picoCY})">
-            <!-- Green PCB body with gradient and drop shadow -->
-            <rect x="${-picoW / 2}" y="${-picoH / 2}" width="${picoW}" height="${picoH}" rx="8" fill="url(#picoGrad)" stroke="#10b981" stroke-width="2" filter="url(#shadow)" opacity="${isBack ? '0.92' : '1'}" />
-            
-            <!-- Inner silkscreen border -->
-            <rect x="${-picoW / 2 + 10}" y="${-picoH / 2 + 8}" width="${picoW - 20}" height="${picoH - 16}" rx="5" fill="#022c22" stroke="#059669" stroke-width="1" />
-            
-            <!-- Realistic Metallic RP2040 Chip at Center -->
-            <rect x="-24" y="-24" width="48" height="48" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
-            <rect x="-20" y="-20" width="40" height="40" rx="3" fill="#0f172a" />
-            <circle cx="-14" cy="-14" r="2.5" fill="#94a3b8" />
-            <text x="0" y="4" fill="#f8fafc" font-size="10.5" font-weight="900" font-family="monospace" text-anchor="middle">RP2040</text>
-            
-            <!-- USB-C Port on Left Edge -->
-            <rect x="${-picoW / 2 - 12}" y="-16" width="16" height="32" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" />
-            <rect x="${-picoW / 2 - 8}" y="-11" width="8" height="22" rx="2" fill="#0f172a" />
+        const usbX = isMirrored ? (picoW / 2 - 4) : (-picoW / 2 - 12);
+        const usbInnerX = isMirrored ? (picoW / 2) : (-picoW / 2 - 8);
+        const bootX = isMirrored ? -80 : 80;
+        const brandX = isMirrored ? 95 : -95;
+        const brandSub = isBack
+          ? (isMirrored ? 'ROTATED 90° • BACKSIDE PINS (MIRRORED V ➔ A)' : 'ROTATED 90° • DIRECT GPIO [BACKSIDE]')
+          : 'ROTATED 90° • DIRECT GPIO';
 
-            <!-- Boot Switch Button -->
-            <circle cx="80" cy="0" r="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" />
-            <text x="80" y="-10" fill="#94a3b8" font-size="7.5" font-weight="700" font-family="monospace" text-anchor="middle">BOOT</text>
+        let pHtml = '';
+        if (isBack) {
+          pHtml = `
+            <g class="pico-comp-back" transform="translate(${picoCX}, ${picoCY})">
+              <!-- Dotted Footprint Outline (Component mounted on Front Side) -->
+              <rect x="${-picoW / 2}" y="${-picoH / 2}" width="${picoW}" height="${picoH}" rx="8" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="5 3" opacity="0.65" />
+              <text x="0" y="4" fill="#059669" font-size="10" font-weight="700" font-family="monospace" text-anchor="middle" opacity="0.65">[ PICO W FOOTPRINT - TOP SIDE ]</text>
+            </g>
+          `;
+        } else {
+          pHtml = `
+            <g class="pico-comp" transform="translate(${picoCX}, ${picoCY})">
+              <!-- Green PCB body with gradient and drop shadow -->
+              <rect x="${-picoW / 2}" y="${-picoH / 2}" width="${picoW}" height="${picoH}" rx="8" fill="url(#picoGrad)" stroke="#10b981" stroke-width="2" filter="url(#shadow)" />
+              
+              <!-- Inner silkscreen border -->
+              <rect x="${-picoW / 2 + 10}" y="${-picoH / 2 + 8}" width="${picoW - 20}" height="${picoH - 16}" rx="5" fill="#022c22" stroke="#059669" stroke-width="1" />
+              
+              <!-- Realistic Metallic RP2040 Chip at Center -->
+              <rect x="-24" y="-24" width="48" height="48" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+              <rect x="-20" y="-20" width="40" height="40" rx="3" fill="#0f172a" />
+              <circle cx="${isMirrored ? 14 : -14}" cy="-14" r="2.5" fill="#94a3b8" />
+              <text x="0" y="4" fill="#f8fafc" font-size="10.5" font-weight="900" font-family="monospace" text-anchor="middle">RP2040</text>
 
-            <!-- Pico Branding Silkscreen -->
-            <text x="-95" y="-3" fill="#6ee7b7" font-size="13.5" font-weight="900" font-family="monospace" text-anchor="middle">Raspberry Pi Pico</text>
-            <text x="-95" y="12" fill="#a7f3d0" font-size="8.5" font-weight="700" font-family="monospace" text-anchor="middle">ROTATED 90° • DIRECT GPIO${isBack ? ' [BACKSIDE]' : ''}</text>
-          </g>
-        `;
+              <!-- Raspberry Pi Pico W Silver Wi-Fi Metal Shield Can (CYW43439) -->
+              <g transform="translate(${isMirrored ? -140 : 140}, 0)">
+                <rect x="-38" y="-25" width="76" height="50" rx="4" fill="url(#metallicCapGrad)" stroke="#64748b" stroke-width="1.4" />
+                <rect x="-34" y="-21" width="68" height="42" rx="2" fill="#0f172a" opacity="0.35" />
+                <text x="0" y="-3" fill="#0f172a" font-size="8.5" font-weight="900" font-family="monospace" text-anchor="middle">CYW43439</text>
+                <text x="0" y="10" fill="#334155" font-size="6.5" font-weight="800" font-family="monospace" text-anchor="middle">Wi-Fi METAL SHIELD</text>
+              </g>
+              
+              <!-- USB-C Port -->
+              <rect x="${usbX}" y="-16" width="16" height="32" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" />
+              <rect x="${usbInnerX}" y="-11" width="8" height="22" rx="2" fill="#0f172a" />
+
+              <!-- Boot Switch Button -->
+              <circle cx="${bootX}" cy="0" r="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" />
+              <text x="${bootX}" y="-10" fill="#94a3b8" font-size="7.5" font-weight="700" font-family="monospace" text-anchor="middle">BOOT</text>
+
+              <!-- Pico Branding Silkscreen -->
+              <text x="${brandX}" y="-3" fill="#6ee7b7" font-size="13.5" font-weight="900" font-family="monospace" text-anchor="middle">Raspberry Pi Pico</text>
+              <text x="${brandX}" y="12" fill="#a7f3d0" font-size="8.5" font-weight="700" font-family="monospace" text-anchor="middle">${brandSub}</text>
+            </g>
+          `;
+        }
 
         // Draw Top Pins of Horizontal Pico (Labels Placed Inside Green Body Below Row 7)
         PICO_TOP_PINS.forEach(p => {
@@ -1690,289 +1751,107 @@
     }
 
     // -------------------------------------------------------------
-    // 5B. REAL-SCALE HORIZONTAL AA / 14500 LI-ION POWER SUBSYSTEM
-    // 1:1 PHYSICAL SIZE: AA CELL (50.5 × 14.5 mm) ALIGNED HORIZONTALLY WITH 22-COL WIDTH (53.3 mm)
+    // 5B. REAL-SCALE 3.7V 500mAh SWAPPABLE LI-PO / LI-ION POWER ARCHITECTURE
+    // 500mAh Cell mounted horizontally between Optics (Row 2) & Pico (Row 7)
+    // External 3.7V 0.5A Charging (Onboard charging module removed for zero weight/clutter)
     // -------------------------------------------------------------
     function renderPowerModule() {
       const g = document.getElementById('powerModuleGroup');
       if (!g) return;
 
       const pBat = getCoordPos('A', 1); // A1: +VSYS Battery Wire Input
-      const pV1 = getCoordPos('V', 1);  // V1: Battery GND Input Rail
+      const pV1_batGnd = getCoordPos('V', 1);  // V1: Battery GND Input (System Ground via V3 ➔ S3)
 
-      // Bottom Power Subsystem Tray: sits directly below Row 67
-      // Matches EXACT width of perfboard (BOARD_W = 584 px)
-      const pwrX = BOARD_X;                         // 80
-      const pwrY = BOARD_Y + BOARD_H + 20;          // 60 + 1664 + 20 = 1744
-      const pwrW = BOARD_W;                         // 584
-      const pwrH = 430;                             // 1744 to 2174
+      // 1. 500mAh 3.7V LI-PO / LI-ION BATTERY (Horizontal: Rows 3 to 6)
+      // Between Optics Horizon (Row 2, y=108) and Pico Top Pins (Row 7, y=228)
+      // Spans from Column C (x=168) to Column T (x=576)
+      const batY = 168; // Centered at Row 4.5
+      const batH = 68;  // Height: 134 to 202 (clearing Row 2 @ 108 and Row 7 @ 228)
+      const batX = 158; // x = 158 to 598 (440px length)
+      const batW = 440;
+
+      // Positive terminal on Col A side (unless mirrored), Negative on Col V side
+      const posOnRight = isMirrored;
+      const posTerminalX = posOnRight ? (batX + batW - 12) : (batX + 12);
+      const negTerminalX = posOnRight ? (batX + 12) : (batX + batW - 12);
+
+      if (isMirrored) {
+        // BACK / SOLDER SIDE VIEW: Battery is mounted on Front side, only show dotted footprint outline
+        g.innerHTML = `
+          <g class="power-subsystem-back">
+            <!-- 500mAh Battery Footprint (Dotted Lines Only) -->
+            <rect x="${batX}" y="${batY - batH / 2}" width="${batW}" height="${batH}" rx="7" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3" opacity="0.6" />
+            <text x="${batX + batW / 2}" y="${batY + 3.5}" fill="#64748b" font-size="8.5" font-weight="700" font-family="monospace" text-anchor="middle" opacity="0.6">[ 500mAh BATTERY FOOTPRINT - TOP SIDE ]</text>
+          </g>
+        `;
+        return;
+      }
 
       let html = `
-        <!-- Power Subsystem Chassis Plate -->
         <g class="power-subsystem">
-          <rect x="${pwrX}" y="${pwrY}" width="${pwrW}" height="${pwrH}" rx="14" fill="#090e17" stroke="#1e293b" stroke-width="4" filter="url(#shadow)" />
-          <rect x="${pwrX + 6}" y="${pwrY + 6}" width="${pwrW - 12}" height="${pwrH - 12}" rx="10" fill="none" stroke="#059669" stroke-width="1.2" stroke-opacity="0.65" />
-          <rect x="${pwrX}" y="${pwrY}" width="${pwrW}" height="${pwrH}" rx="14" fill="url(#fiberglassPattern)" opacity="0.25" />
+          <!-- ========================================================= -->
+          <!-- 1. 3.7V 500mAh LI-PO / LI-ION RECHARGEABLE BATTERY        -->
+          <!-- ========================================================= -->
+          <g class="comp-500mah-real" data-net="VSYS_BAT">
+            <title>3.7V 500mAh Li-Po / Li-ion Battery: Swappable Cell (1 of 3), Direct Motherboard Connection</title>
 
-          <!-- Header Title & Physical Scale Notes -->
-          <text x="${pwrX + pwrW / 2}" y="${pwrY + 24}" fill="#10b981" font-size="12" font-weight="900" text-anchor="middle" font-family="monospace">RECHARGEABLE POWER SUBSYSTEM (AA / 14500 HORIZONTAL)</text>
-          
-          <rect x="${pwrX + 24}" y="${pwrY + 34}" width="${pwrW - 48}" height="28" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1" />
-          <text x="${pwrX + pwrW / 2}" y="${pwrY + 52}" fill="#38bdf8" font-size="8.5" font-weight="800" font-family="monospace" text-anchor="middle">1× AA / 14500 Li-ion (50.5 × 14.5 mm) • 1:1 Matched Across 22 Cols (53.3 mm Width)</text>
+            <!-- Battery Mount / Cradle Border Guide -->
+            <rect x="${batX - 4}" y="${batY - batH / 2 - 4}" width="${batW + 8}" height="${batH + 8}" rx="8" fill="rgba(15, 23, 42, 0.65)" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 2" />
+
+            <!-- 500mAh Metallic Aluminum Foil Wrap Body -->
+            <rect x="${batX}" y="${batY - batH / 2}" width="${batW}" height="${batH}" rx="7" fill="url(#battery500Grad)" stroke="#64748b" stroke-width="2" filter="url(#shadow)" />
+            <!-- 3D Cylindrical Highlight Reflection -->
+            <line x1="${batX + 24}" y1="${batY - batH * 0.22}" x2="${batX + batW - 24}" y2="${batY - batH * 0.22}" stroke="#ffffff" stroke-width="5" opacity="0.25" stroke-linecap="round" />
+
+            <!-- Golden Kapton Tape Sealing Collars at both ends -->
+            <rect x="${batX}" y="${batY - batH / 2}" width="20" height="${batH}" rx="4" fill="url(#kaptonGrad)" stroke="#b45309" stroke-width="1" opacity="0.85" />
+            <rect x="${batX + batW - 20}" y="${batY - batH / 2}" width="20" height="${batH}" rx="4" fill="url(#kaptonGrad)" stroke="#b45309" stroke-width="1" opacity="0.85" />
+
+            <!-- 500mAh Specification Label Badge -->
+            <g transform="translate(${batX + batW / 2}, ${batY})">
+              <rect x="-145" y="-27" width="290" height="54" rx="6" fill="rgba(15, 23, 42, 0.94)" stroke="#38bdf8" stroke-width="1.2" />
+              <text x="0" y="-12" fill="#38bdf8" font-size="10.5" font-weight="900" font-family="monospace" text-anchor="middle">3.7V 500mAh Li-Po / Li-ion (1.85 Wh)</text>
+              <rect x="-120" y="-7" width="240" height="1" fill="#0284c7" />
+              <text x="0" y="7" fill="#ffffff" font-size="8" font-weight="800" font-family="monospace" text-anchor="middle">DIRECT BATTERY CONNECTION • SWAPPABLE 1S PACK</text>
+              <text x="0" y="19" fill="#a7f3d0" font-size="7" font-weight="700" font-family="monospace" text-anchor="middle">Eco Engine Standby ~1.0mA • Bench-Charged with 0.5A</text>
+              
+              <!-- Polarity indicators on label -->
+              <text x="${posOnRight ? 124 : -124}" y="6" fill="#ef4444" font-size="10" font-weight="900" font-family="monospace" text-anchor="middle">[+]</text>
+              <text x="${posOnRight ? -124 : 124}" y="6" fill="#38bdf8" font-size="10" font-weight="900" font-family="monospace" text-anchor="middle">[-]</text>
+            </g>
+
+            <!-- Positive Lead Wire Terminal Eyelet -->
+            <circle cx="${posTerminalX}" cy="${batY}" r="5.5" fill="url(#solderGrad)" stroke="#ef4444" stroke-width="1.8" />
+            <circle cx="${posTerminalX}" cy="${batY}" r="2" fill="#090d16" />
+            <text x="${posTerminalX + (posOnRight ? -12 : 12)}" y="${batY + 3.5}" fill="#fca5a5" font-size="7" font-weight="900" font-family="monospace" text-anchor="${posOnRight ? 'end' : 'start'}">[+] 3.7V</text>
+
+            <!-- Negative Lead Wire Terminal Eyelet -->
+            <circle cx="${negTerminalX}" cy="${batY}" r="5.5" fill="url(#solderGrad)" stroke="#38bdf8" stroke-width="1.8" />
+            <circle cx="${negTerminalX}" cy="${batY}" r="2" fill="#090d16" />
+            <text x="${negTerminalX + (posOnRight ? 12 : -12)}" y="${batY + 3.5}" fill="#7dd3fc" font-size="7" font-weight="900" font-family="monospace" text-anchor="${posOnRight ? 'start' : 'end'}">[-] GND</text>
+          </g>
 
           <!-- ========================================================= -->
-          <!-- 1. 14500 AA BATTERY HOLDER TRAY (HORIZONTAL: 54mm × 16.5mm) -->
-          <!-- 54.0 mm * 9.45 = 510 px, 16.5 mm * 9.45 = 156 px          -->
-          <!-- Aligns from Col A (x=120) to Col V (x=624)                 -->
+          <!-- 2. DIRECT BATTERY POWER WIRING HARNESS                    -->
           <!-- ========================================================= -->
-          ${(() => {
-            const hW = 510;
-            const hH = 156;
-            const hX = pwrX + (pwrW - hW) / 2; // 80 + (584 - 510)/2 = 117 px (Col A=120, Col V=624)
-            const hY = pwrY + 74;
+          <g class="power-wiring-harness">
+            <!-- Wire 1 (Red): Battery Positive (+) Terminal -> Motherboard Pad A1 (+VSYS IN @ Row 1) -->
+            <path d="M ${posTerminalX} ${batY} C ${posTerminalX + (posOnRight ? 20 : -20)} ${batY - 30}, ${pBat.x + (posOnRight ? 15 : -15)} ${pBat.y + 30}, ${pBat.x} ${pBat.y}" fill="none" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round" data-net="VSYS_BAT">
+              <title>Direct Battery Positive (+) Lead: Connects directly to Pad A1 (+VSYS IN @ Row 1) -> Pico Pin 39 (VSYS @ C7)</title>
+            </path>
+            <path d="M ${posTerminalX} ${batY} C ${posTerminalX + (posOnRight ? 20 : -20)} ${batY - 30}, ${pBat.x + (posOnRight ? 15 : -15)} ${pBat.y + 30}, ${pBat.x} ${pBat.y}" fill="none" stroke="#fca5a5" stroke-width="1.2" stroke-linecap="round" opacity="0.75" pointer-events="none" />
 
-            // 14500 Cell dimensions: 50.5 mm * 9.45 = 477 px, 14.5 mm * 9.45 = 137 px
-            const cW = 477;
-            const cH = 137;
-            const cX = hX + (hW - cW) / 2;     // 117 + 16.5 = 133.5 px
-            const cY = hY + (hH - cH) / 2;     // seated inside holder
-
-            return `
-              <g class="comp-14500-real" data-net="VSYS_BAT">
-                <title>14500 3.7V 1000mAh Li-ion Cell (AA Size: 50.5mm × 14.5mm) in Horizontal AA Battery Holder</title>
-
-                <!-- Holder Dimension Callout -->
-                <rect x="${hX + hW / 2 - 120}" y="${hY - 14}" width="240" height="13" rx="3" fill="#1e293b" stroke="#10b981" stroke-width="0.8" />
-                <text x="${hX + hW / 2}" y="${hY - 4.5}" fill="#a7f3d0" font-size="7" font-weight="800" font-family="monospace" text-anchor="middle">Horizontal AA Holder: 54.0 × 16.5 mm (Span Col A ➔ Col V)</text>
-
-                <!-- Injection-Molded ABS Battery Holder Tray (Horizontal) -->
-                <rect x="${hX}" y="${hY}" width="${hW}" height="${hH}" rx="10" fill="#090d16" stroke="#334155" stroke-width="2.5" filter="url(#shadow)" />
-                <rect x="${hX + 9}" y="${hY + 9}" width="${hW - 18}" height="${hH - 18}" rx="7" fill="#030712" />
-
-                <!-- Left Positive Nickel-Plated Leaf Contact Button -->
-                <rect x="${hX + 6}" y="${hY + hH / 2 - 24}" width="14" height="48" rx="3" fill="url(#metallicCapGrad)" stroke="#94a3b8" stroke-width="1" />
-                <circle id="holder_pos_eyelet" cx="${hX + 13}" cy="${hY + 16}" r="5" fill="url(#solderGrad)" stroke="#ef4444" stroke-width="1.2" />
-                <text x="${hX + 24}" y="${hY + 20}" fill="#fca5a5" font-size="7.5" font-weight="900" font-family="monospace">[+]</text>
-
-                <!-- Right Negative Conical Spring Contact -->
-                <g transform="translate(${hX + hW - 16}, ${hY + hH / 2}) rotate(90)">
-                  <path d="M -24 0 C -16 -12, 16 -12, 24 0 C 16 8, -16 8, -12 0 C -8 -4, 8 -4, 12 0" fill="none" stroke="#cbd5e1" stroke-width="2.5" />
-                </g>
-                <circle id="holder_neg_eyelet" cx="${hX + hW - 13}" cy="${hY + 16}" r="5" fill="url(#solderGrad)" stroke="#38bdf8" stroke-width="1.2" />
-                <text x="${hX + hW - 36}" y="${hY + 20}" fill="#7dd3fc" font-size="7.5" font-weight="900" font-family="monospace">[-]</text>
-
-                <!-- ===================================================== -->
-                <!-- 14500 (AA SIZE) LI-ION BATTERY CELL (50.5 × 14.5 mm)  -->
-                <!-- ===================================================== -->
-                <!-- Positive Raised Metallic Nipple (Left Cathode +) -->
-                <rect x="${cX - 14}" y="${cY + (cH - 40) / 2}" width="14" height="40" rx="3" fill="url(#metallicCapGrad)" stroke="#94a3b8" stroke-width="1.2" />
-                <!-- Insulator Ring underneath nipple -->
-                <rect x="${cX - 3}" y="${cY + (cH - 54) / 2}" width="3" height="54" rx="1" fill="#ffffff" />
-
-                <!-- 14500 Horizontal Cylindrical Battery Body -->
-                <rect x="${cX}" y="${cY}" width="${cW}" height="${cH}" rx="10" fill="url(#battery14500Grad)" stroke="#16a34a" stroke-width="2" filter="url(#shadow)" />
-                <!-- 3D Cylindrical Highlight Bar (Horizontal) -->
-                <line x1="${cX + 12}" y1="${cY + cH * 0.28}" x2="${cX + cW - 12}" y2="${cY + cH * 0.28}" stroke="#ffffff" stroke-width="7" opacity="0.38" stroke-linecap="round" />
-
-                <!-- Negative Metallic Base Plate (Right Anode -) -->
-                <rect x="${cX + cW - 6}" y="${cY + 8}" width="10" height="${cH - 16}" rx="3" fill="url(#metallicCapGrad)" stroke="#64748b" stroke-width="1.2" />
-
-                <!-- Realistic Metallic Battery Label Badge -->
-                <g transform="translate(${cX + cW / 2}, ${cY + cH / 2})">
-                  <rect x="-130" y="-48" width="260" height="96" rx="6" fill="rgba(15, 23, 42, 0.94)" stroke="#eab308" stroke-width="1.2" />
-                  
-                  <text x="0" y="-28" fill="#fef08a" font-size="9.5" font-weight="900" font-family="monospace" text-anchor="middle">ORANGE / PKCELL 14500</text>
-                  <text x="0" y="-13" fill="#38bdf8" font-size="11.5" font-weight="900" font-family="monospace" text-anchor="middle">3.7V Li-ion (AA Size)</text>
-                  <rect x="-90" y="-6" width="180" height="1.5" fill="#eab308" />
-
-                  <text x="0" y="11" fill="#ffffff" font-size="12" font-weight="900" font-family="monospace" text-anchor="middle">1000 mAh • 3.7 Wh</text>
-                  <text x="0" y="26" fill="#a7f3d0" font-size="7.5" font-weight="700" font-family="monospace" text-anchor="middle">Ø 14.5 mm × 50.5 mm • Aligned Across 22-Col Width</text>
-                  <text x="0" y="40" fill="#f59e0b" font-size="7" font-weight="800" font-family="monospace" text-anchor="middle">4.2V CUTOFF • PROTECTED VIA TP4056</text>
-
-                  <!-- Polarity Badges -->
-                  <text x="-112" y="3" fill="#ef4444" font-size="9" font-weight="900" font-family="monospace" text-anchor="middle">◀ [+]</text>
-                  <text x="112" y="3" fill="#38bdf8" font-size="9" font-weight="900" font-family="monospace" text-anchor="middle">[-] ▶</text>
-                </g>
-              </g>
-            `;
-          })()}
-
-          <!-- ========================================================= -->
-          <!-- 2. SPST MINIATURE SLIDE SWITCH (POWER ON/OFF)             -->
-          <!-- 8.5 mm * 9.45 = 80 px, 4.0 mm * 9.45 = 38 px              -->
-          <!-- ========================================================= -->
-          ${(() => {
-            const swW = 84;
-            const swH = 38;
-            const swX = pwrX + 40;             // 120 (aligned with Column A)
-            const swY = pwrY + 258;
-
-            return `
-              <g class="comp-switch" data-net="VSYS_BAT">
-                <title>Master Power Slide Switch (SPST Miniature, Real Size: 8.5mm × 4.0mm)</title>
-                <!-- Switch Label -->
-                <text x="${swX + swW / 2}" y="${swY - 8}" fill="#cbd5e1" font-size="7.5" font-weight="800" font-family="monospace" text-anchor="middle">POWER SWITCH</text>
-                
-                <!-- Metallic Switch Casing -->
-                <rect x="${swX}" y="${swY}" width="${swW}" height="${swH}" rx="4" fill="url(#metallicCapGrad)" stroke="#334155" stroke-width="1.6" filter="url(#shadow)" />
-                <rect x="${swX + 4}" y="${swY + 4}" width="${swW - 8}" height="${swH - 8}" rx="2" fill="#0f172a" />
-                
-                <!-- Slider Knob in ON position (slid to left) -->
-                <rect x="${swX + 8}" y="${swY + 6}" width="30" height="${swH - 12}" rx="3" fill="#10b981" stroke="#059669" stroke-width="1.2" />
-                <text x="${swX + 23}" y="${swY + 23}" fill="#ffffff" font-size="8.5" font-weight="900" font-family="monospace" text-anchor="middle">ON</text>
-                <text x="${swX + 58}" y="${swY + 23}" fill="#64748b" font-size="8" font-weight="700" font-family="monospace" text-anchor="middle">OFF</text>
-
-                <!-- Terminals underneath -->
-                <circle id="sw_pin_in" cx="${swX + 16}" cy="${swY + swH + 8}" r="5" fill="url(#solderGrad)" stroke="#f59e0b" stroke-width="1.2" />
-                <circle id="sw_pin_out" cx="${swX + 38}" cy="${swY + swH + 8}" r="5" fill="url(#solderGrad)" stroke="#f59e0b" stroke-width="1.2" />
-              </g>
-            `;
-          })()}
-
-          <!-- ========================================================= -->
-          <!-- 3. TP4056 USB-C CHARGING MODULE (28.0 mm × 17.3 mm)       -->
-          <!-- 28.0 mm * 9.45 = 265 px, 17.3 mm * 9.45 = 164 px          -->
-          <!-- Facing DOWNWARDS: USB-C port at bottom of remote chassis  -->
-          <!-- ========================================================= -->
-          ${(() => {
-            const tpW = 265;
-            const tpH = 135;
-            const tpX = pwrX + pwrW - tpW - 40; // 80 + 584 - 265 - 40 = 359 px
-            const tpY = pwrY + 245;
-
-            return `
-              <g class="comp-tp4056-real" data-net="VSYS_BAT">
-                <title>TP4056 1A Linear Li-ion Charger with DW01A/8205A Protection (Real Size: 28.0mm × 17.3mm)</title>
-                
-                <!-- Dimension Tag above module -->
-                <rect x="${tpX}" y="${tpY - 18}" width="124" height="14" rx="3" fill="#1e293b" stroke="#3b82f6" stroke-width="0.8" />
-                <text x="${tpX + 62}" y="${tpY - 8}" fill="#93c5fd" font-size="7" font-weight="800" font-family="monospace" text-anchor="middle">TP4056: 28.0 × 17.3 mm</text>
-
-                <!-- Deep Blue FR4 PCB Body with rounded corners -->
-                <rect x="${tpX}" y="${tpY}" width="${tpW}" height="${tpH}" rx="8" fill="url(#tp4056PcbGrad)" stroke="#3b82f6" stroke-width="2.2" filter="url(#shadow)" />
-                <rect x="${tpX + 6}" y="${tpY + 6}" width="${tpW - 12}" height="${tpH - 12}" rx="5" fill="none" stroke="#60a5fa" stroke-width="0.8" opacity="0.6" />
-                
-                <!-- 4 Corner Mounting Holes (d = 3.0mm ~ 28px) -->
-                <circle cx="${tpX + 16}" cy="${tpY + 16}" r="5" fill="#090e17" stroke="#3b82f6" stroke-width="1" />
-                <circle cx="${tpX + tpW - 16}" cy="${tpY + 16}" r="5" fill="#090e17" stroke="#3b82f6" stroke-width="1" />
-                <circle cx="${tpX + 16}" cy="${tpY + tpH - 16}" r="5" fill="#090e17" stroke="#3b82f6" stroke-width="1" />
-                <circle cx="${tpX + tpW - 16}" cy="${tpY + tpH - 16}" r="5" fill="#090e17" stroke="#3b82f6" stroke-width="1" />
-
-                <!-- Bottom Accessible Type-C Receptacle (pointing down at base) -->
-                <rect x="${tpX + tpW / 2 - 40}" y="${tpY + tpH - 10}" width="80" height="28" rx="6" fill="url(#metallicCapGrad)" stroke="#475569" stroke-width="1.8" />
-                <rect x="${tpX + tpW / 2 - 34}" y="${tpY + tpH - 5}" width="68" height="16" rx="4" fill="#090d16" />
-                <rect x="${tpX + tpW / 2 - 20}" y="${tpY + tpH + 2}" width="40" height="2" fill="#fbbf24" opacity="0.8" />
-                <text x="${tpX + tpW / 2}" y="${tpY + tpH + 30}" fill="#94a3b8" font-size="7" font-weight="800" font-family="monospace" text-anchor="middle">5V TYPE-C (BOTTOM ACCESSIBLE)</text>
-
-                <!-- TP4056 Controller IC -->
-                <rect x="${tpX + 54}" y="${tpY + 36}" width="50" height="42" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1.2" />
-                <text x="${tpX + 79}" y="${tpY + 56}" fill="#f8fafc" font-size="8" font-weight="900" font-family="monospace" text-anchor="middle">TP4056</text>
-                <text x="${tpX + 79}" y="${tpY + 68}" fill="#64748b" font-size="6" font-family="monospace" text-anchor="middle">1.0A CC/CV</text>
-
-                <!-- DW01A + 8205A Protection Chips -->
-                <rect x="${tpX + 124}" y="${tpY + 34}" width="28" height="22" rx="2" fill="#0f172a" stroke="#334155" stroke-width="1" />
-                <text x="${tpX + 138}" y="${tpY + 48}" fill="#cbd5e1" font-size="6" font-weight="900" font-family="monospace" text-anchor="middle">DW01</text>
-                <rect x="${tpX + 122}" y="${tpY + 62}" width="32" height="24" rx="2" fill="#0f172a" stroke="#334155" stroke-width="1" />
-                <text x="${tpX + 138}" y="${tpY + 77}" fill="#cbd5e1" font-size="6" font-weight="900" font-family="monospace" text-anchor="middle">8205A</text>
-
-                <!-- Status LEDs -->
-                <circle cx="${tpX + 30}" cy="${tpY + 46}" r="4" fill="#ef4444" stroke="#f87171" stroke-width="1" />
-                <text x="${tpX + 30}" y="${tpY + 60}" fill="#fca5a5" font-size="5.5" font-weight="800" font-family="monospace" text-anchor="middle">CHG</text>
-                <circle cx="${tpX + 30}" cy="${tpY + 74}" r="4" fill="#3b82f6" stroke="#93c5fd" stroke-width="1" />
-                <text x="${tpX + 30}" y="${tpY + 88}" fill="#93c5fd" font-size="5.5" font-weight="800" font-family="monospace" text-anchor="middle">FULL</text>
-
-                <!-- Solder Eyelet Pads -->
-                <!-- B+ Pad (to 14500 positive terminal) -->
-                <circle id="tp_pad_bplus" cx="${tpX + 16}" cy="${tpY + 20}" r="8" fill="url(#solderGrad)" stroke="#ef4444" stroke-width="1.8" />
-                <text x="${tpX + 16}" y="${tpY + 12}" fill="#fca5a5" font-size="7" font-weight="900" font-family="monospace" text-anchor="middle">B+</text>
-
-                <!-- B- Pad (to 14500 negative terminal) -->
-                <circle id="tp_pad_bminus" cx="${tpX + tpW - 16}" cy="${tpY + 20}" r="8" fill="url(#solderGrad)" stroke="#38bdf8" stroke-width="1.8" />
-                <text x="${tpX + tpW - 16}" y="${tpY + 12}" fill="#7dd3fc" font-size="7" font-weight="900" font-family="monospace" text-anchor="middle">B-</text>
-
-                <!-- OUT+ Pad (to Switch -> Motherboard A1 VSYS) -->
-                <circle id="tp_pad_outplus" cx="${tpX + 16}" cy="${tpY + tpH - 24}" r="8" fill="url(#solderGrad)" stroke="#f59e0b" stroke-width="1.8" />
-                <text x="${tpX + 32}" y="${tpY + tpH - 22}" fill="#fde047" font-size="7" font-weight="900" font-family="monospace" text-anchor="start">OUT+</text>
-
-                <!-- OUT- Pad (to Motherboard Pad V1 GND) -->
-                <circle id="tp_pad_outminus" cx="${tpX + tpW - 16}" cy="${tpY + tpH - 24}" r="8" fill="url(#solderGrad)" stroke="#64748b" stroke-width="1.8" />
-                <text x="${tpX + tpW - 32}" y="${tpY + tpH - 22}" fill="#cbd5e1" font-size="7" font-weight="900" font-family="monospace" text-anchor="end">OUT-</text>
-              </g>
-            `;
-          })()}
-
-          <!-- ========================================================= -->
-          <!-- 4. REAL INTERCONNECTING SILICONE WIRING HARNESS           -->
-          <!-- ========================================================= -->
-          ${(() => {
-            const hW = 510;
-            const hH = 156;
-            const hX = pwrX + (pwrW - hW) / 2; // 117 px
-            const hY = pwrY + 74;
-
-            const tpW = 265, tpH = 135;
-            const tpX = pwrX + pwrW - tpW - 40; // 359 px
-            const tpY = pwrY + 245;
-
-            const swW = 84, swH = 38;
-            const swX = pwrX + 40;              // 120 px
-            const swY = pwrY + 258;
-
-            // Wire 1: 14500 (+) eyelet -> TP4056 B+
-            const w1_start = { x: hX + 13, y: hY + 16 };
-            const w1_end = { x: tpX + 16, y: tpY + 20 };
-
-            // Wire 2: 14500 (-) eyelet -> TP4056 B-
-            const w2_start = { x: hX + hW - 13, y: hY + 16 };
-            const w2_end = { x: tpX + tpW - 16, y: tpY + 20 };
-
-            // Wire 3: TP4056 OUT+ -> Switch In
-            const w3_start = { x: tpX + 16, y: tpY + tpH - 24 };
-            const w3_end = { x: swX + 16, y: swY + swH + 8 };
-
-            // Wire 4: Switch Out -> Up left chassis duct into Motherboard Pad A1 (+VSYS IN)
-            const w4_start = { x: swX + 38, y: swY + swH + 8 };
-            const w4_end = { x: pBat.x, y: pBat.y };
-
-            // Wire 5: TP4056 OUT- -> Up right chassis duct into Motherboard Pad V1 (GND)
-            const w5_start = { x: tpX + tpW - 16, y: tpY + tpH - 24 };
-            const w5_end = { x: pV1.x, y: pV1.y };
-
-            return `
-              <g class="power-wiring-harness">
-                <!-- Wire 1: 14500 (+) Red to TP4056 B+ -->
-                <path d="M ${w1_start.x} ${w1_start.y} C ${w1_start.x - 20} ${w1_start.y + 60}, ${w1_end.x - 40} ${w1_end.y - 40}, ${w1_end.x} ${w1_end.y}" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round" />
-                <path d="M ${w1_start.x} ${w1_start.y} C ${w1_start.x - 20} ${w1_start.y + 60}, ${w1_end.x - 40} ${w1_end.y - 40}, ${w1_end.x} ${w1_end.y}" fill="none" stroke="#fca5a5" stroke-width="1" stroke-linecap="round" opacity="0.6" />
-
-                <!-- Wire 2: 14500 (-) Black to TP4056 B- -->
-                <path d="M ${w2_start.x} ${w2_start.y} C ${w2_start.x + 20} ${w2_start.y + 60}, ${w2_end.x + 40} ${w2_end.y - 40}, ${w2_end.x} ${w2_end.y}" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round" />
-                <path d="M ${w2_start.x} ${w2_start.y} C ${w2_start.x + 20} ${w2_start.y + 60}, ${w2_end.x + 40} ${w2_end.y - 40}, ${w2_end.x} ${w2_end.y}" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round" opacity="0.7" />
-
-                <!-- Wire 3: TP4056 OUT+ to Switch In -->
-                <path d="M ${w3_start.x} ${w3_start.y} C ${w3_start.x - 40} ${w3_start.y + 50}, ${w3_end.x + 40} ${w3_end.y + 50}, ${w3_end.x} ${w3_end.y}" fill="none" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round" />
-
-                <!-- Wire 4: Switch Out -> Up left side duct to Motherboard Pad A1 (+VSYS IN) -->
-                <path d="M ${w4_start.x} ${w4_start.y} C ${w4_start.x - 40} ${w4_start.y + 40}, 50 ${pwrY + 100}, 50 ${BOARD_Y + BOARD_H} L 50 120 C 50 80, ${w4_end.x - 20} 80, ${w4_end.x} ${w4_end.y}" fill="none" stroke="#f59e0b" stroke-width="3.8" stroke-linecap="round" data-net="VSYS_BAT">
-                  <title>Switched Battery Power Rail: Runs up left chassis margin duct directly into Pad A1 (+VSYS IN)</title>
-                </path>
-                <path d="M ${w4_start.x} ${w4_start.y} C ${w4_start.x - 40} ${w4_start.y + 40}, 50 ${pwrY + 100}, 50 ${BOARD_Y + BOARD_H} L 50 120 C 50 80, ${w4_end.x - 20} 80, ${w4_end.x} ${w4_end.y}" fill="none" stroke="#fef08a" stroke-width="1.2" stroke-linecap="round" opacity="0.75" pointer-events="none" />
-
-                <!-- Wire 5: TP4056 OUT- -> Up right side duct to Motherboard Pad V1 (GND) -->
-                <path d="M ${w5_start.x} ${w5_start.y} C ${w5_start.x + 40} ${w5_start.y + 40}, ${BOARD_X + BOARD_W + 30} ${pwrY + 100}, ${BOARD_X + BOARD_W + 30} ${BOARD_Y + BOARD_H} L ${BOARD_X + BOARD_W + 30} 120 C ${BOARD_X + BOARD_W + 30} 80, ${w5_end.x + 20} 80, ${w5_end.x} ${w5_end.y}" fill="none" stroke="#475569" stroke-width="3.8" stroke-linecap="round" data-net="GND">
-                  <title>Battery Ground Rail: Runs up right chassis margin duct directly into Pad V1 (Row 1 Master Ground)</title>
-                </path>
-                <path d="M ${w5_start.x} ${w5_start.y} C ${w5_start.x + 40} ${w5_start.y + 40}, ${BOARD_X + BOARD_W + 30} ${pwrY + 100}, ${BOARD_X + BOARD_W + 30} ${BOARD_Y + BOARD_H} L ${BOARD_X + BOARD_W + 30} 120 C ${BOARD_X + BOARD_W + 30} 80, ${w5_end.x + 20} 80, ${w5_end.x} ${w5_end.y}" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" opacity="0.75" pointer-events="none" />
-              </g>
-            `;
-          })()}
+            <!-- Wire 2 (Slate/Blue): Battery Negative (-) Terminal -> Motherboard Pad V1 (GND @ Row 1) -->
+            <path d="M ${negTerminalX} ${batY} C ${negTerminalX + (posOnRight ? -25 : 25)} ${batY - 30}, ${pV1_batGnd.x + (posOnRight ? -15 : 15)} ${pV1_batGnd.y + 25}, ${pV1_batGnd.x} ${pV1_batGnd.y}" fill="none" stroke="#475569" stroke-width="3.2" stroke-linecap="round" data-net="GND">
+              <title>Direct Battery Negative (-) Ground Lead: Connects directly to Pad V1 (System Ground via V3 ➔ S3)</title>
+            </path>
+            <path d="M ${negTerminalX} ${batY} C ${negTerminalX + (posOnRight ? -25 : 25)} ${batY - 30}, ${pV1_batGnd.x + (posOnRight ? -15 : 15)} ${pV1_batGnd.y + 25}, ${pV1_batGnd.x} ${pV1_batGnd.y}" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" opacity="0.75" pointer-events="none" />
+          </g>
         </g>
       `;
 
       g.innerHTML = html;
     }
-
-
-
 
     // -------------------------------------------------------------
     // 6. NET INSPECTOR & LEGEND
@@ -1994,12 +1873,11 @@
         { name: 'Col U', color: '#22c55e', desc: 'Column U Rail (U15 ➔ U63) [Backside - Green]' },
 
         // Power & Peripheral Nets
-        { name: 'VSYS_BAT', color: '#f59e0b', desc: 'TP4056 OUT+ (3.7V 14500 AA) ➔ Switch ➔ Pad A1 (+VSYS IN) ➔ A2 ➔ Row 2 Bus (A2 ➔ F2) ➔ Pico Pin 39 (VSYS @ C7 via C2 ➔ C7)' },
-        { name: 'GND', color: '#64748b', desc: 'Common System Ground: TP4056 OUT- (Battery GND) ➔ Pad V1 (Row 1 Bus V1 ➔ K1), Q1 Emitter (K1), and Pico Pin 23 (S7) ➔ S2 (RX1 GND) ➔ S1' },
-        { name: 'VCC_3V3', color: '#fb923c', desc: 'Pico Pin 36 (3V3 @ F7) ➔ F3 ➔ Q3 ➔ [Insulated Crossover Jumper] ➔ R2 (RX1 VCC Pin)' },
-        { name: 'IR_TX', color: '#f97316', desc: 'Pico Pin 24 (GP18 @ R7) ➔ R3 ➔ Q2 ➔ O2 (R1 Base Resistor Input)' },
-        { name: 'IR_RX', color: '#06b6d4', desc: 'Pico Pin 22 (GP17 @ T7) ➔ T2 (RX1 OUT)' },
-        { name: 'RGB_DIN', color: '#c084fc', desc: 'Pico Pin 21 (GP16 @ U5) ➔ WS2812B RGB Strip (U1 DIN) [Indicator & Backlight]' }
+        { name: 'VSYS_BAT', color: '#f59e0b', desc: 'Direct Battery Positive: 3.7V 500mAh Battery (+) ➔ Pad A1 (+VSYS IN) ➔ Row 2 Bus (A2 ➔ F2) ➔ Pico Pin 39 (VSYS @ C7 via C2 ➔ C7)' },
+        { name: 'GND', color: '#64748b', desc: 'Common System Ground: 500mAh Battery (-) ➔ Pad V1 ➔ V3 ➔ S3 ➔ Pico Pin 23 (GND @ S7) & RX1 GND @ S2, plus Pico Pin 28 (GND @ N7)' },
+        { name: 'VCC_3V3', color: '#fb923c', desc: 'Pico Pin 36 (3V3 @ F7) ➔ F6 ➔ K1 ➔ T1 ➔ T2 (RX1 VCC Pin) [Direct Diagonal Cross]' },
+        { name: 'IR_TX', color: '#f97316', desc: 'Pico Pin 29 (GP22 @ M7) ➔ M5 ➔ [R1 220Ω Limiter @ M4–M5] ➔ M4 ➔ M2 (Q1 Base Drive Line straight down Col M)' },
+        { name: 'IR_RX', color: '#06b6d4', desc: 'Pico Pin 24 (GP18 @ R7) ➔ R2 (RX1 OUT straight down Col R)' }
       ];
 
       let html = `
@@ -2071,13 +1949,13 @@
     const tooltip = document.getElementById('tooltip');
 
     const BOARD_CX = BOARD_X + BOARD_W / 2; // 80 + 292 = 372
-    const BOARD_CY = BOARD_Y + BOARD_H / 2; // 60 + 808 = 868
+    const BOARD_CY = BOARD_Y + BOARD_H / 2; // 60 + 832 = 892
 
     const SCENE_MIN_X = 20;
-    const SCENE_MAX_X = 724; // Motherboard & Bottom Battery Compartment width: 584px (Cols A..V = 504px)
+    const SCENE_MAX_X = 724; // Motherboard width: 584px (Cols A..V = 504px)
     const SCENE_W = SCENE_MAX_X - SCENE_MIN_X; // 704px
     const SCENE_CX = BOARD_CX; // Centered at 372px
-    const SCENE_CY = (BOARD_Y + BOARD_H + 340) / 2; // ~1032px
+    const SCENE_CY = BOARD_CY; // Centered at 892px (Chassis height: 1664px)
 
     function updateTransform() {
       if (!world) return;
@@ -2148,9 +2026,7 @@
       } else if (section === 'battery') {
         if (currentScale < 0.75) currentScale = 0.95;
         currentX = cW / 2 - BOARD_CX * currentScale;
-        const pwrY = BOARD_Y + BOARD_H + 20;
-        currentY = 30 - pwrY * currentScale;
-
+        currentY = 25 - (BOARD_Y + 70) * currentScale; // Focus on 500mAh battery area (Rows 3–6)
       }
       updateTransform();
     }
@@ -2195,28 +2071,72 @@
     const b1_front = document.getElementById('b1_frontWireLayer');
     const b1_back = document.getElementById('b1_backSolderLayer');
 
+    function setMirrored(mirrored) {
+      if (isMirrored === mirrored) return;
+      isMirrored = mirrored;
+
+      const btnMirror = document.getElementById('btnToggleMirror');
+      if (btnMirror) {
+        if (isMirrored) {
+          btnMirror.classList.add('active');
+          btnMirror.textContent = '🪞 Mirrored (V ➔ A)';
+          btnMirror.style.borderColor = '#38bdf8';
+          btnMirror.style.color = '#38bdf8';
+        } else {
+          btnMirror.classList.remove('active');
+          btnMirror.textContent = '🪞 Mirror (V ➔ A)';
+          btnMirror.style.borderColor = '';
+          btnMirror.style.color = '';
+        }
+      }
+
+      const titleEl = document.getElementById('b1_titleText');
+      if (titleEl) {
+        titleEl.textContent = isMirrored
+          ? 'UNIVERSAL IR REMOTE: SOLDER SIDE / BACK VIEW (22×65 • MIRRORED V ➔ A)'
+          : 'UNIVERSAL IR REMOTE: SINGLE-BOARD DIRECT PICO (22×65 • A ➔ V)';
+      }
+
+      renderSilkscreen();
+      renderPads();
+      renderBackSolder();
+      renderFrontWires();
+      renderComponents();
+      renderPowerModule();
+    }
+
     function setLayerMode(mode) {
       [btnFront, btnBack, btnXray].forEach(b => b && b.classList.remove('active'));
 
       if (mode === 'front') {
         btnFront && btnFront.classList.add('active');
+        setMirrored(false);
         if (b1_comp) { b1_comp.style.display = ''; b1_comp.style.opacity = '1'; }
         if (b1_backComp) { b1_backComp.style.display = 'none'; }
         if (b1_front) { b1_front.style.display = ''; b1_front.style.opacity = '1'; }
         if (b1_back) { b1_back.style.display = 'none'; }
       } else if (mode === 'back') {
         btnBack && btnBack.classList.add('active');
+        setMirrored(true); // Automatically switch to true mirror image (V -> A) for backside soldering
         if (b1_comp) { b1_comp.style.display = 'none'; }
         if (b1_backComp) { b1_backComp.style.display = ''; b1_backComp.style.opacity = '1'; }
         if (b1_front) { b1_front.style.display = 'none'; }
         if (b1_back) { b1_back.style.display = ''; b1_back.style.opacity = '1'; }
       } else if (mode === 'xray') {
         btnXray && btnXray.classList.add('active');
+        setMirrored(false);
         if (b1_comp) { b1_comp.style.display = ''; b1_comp.style.opacity = '0.5'; }
         if (b1_backComp) { b1_backComp.style.display = ''; b1_backComp.style.opacity = '0.4'; }
         if (b1_front) { b1_front.style.display = ''; b1_front.style.opacity = '0.85'; }
         if (b1_back) { b1_back.style.display = ''; b1_back.style.opacity = '0.85'; }
       }
+    }
+
+    const btnToggleMirror = document.getElementById('btnToggleMirror');
+    if (btnToggleMirror) {
+      btnToggleMirror.addEventListener('click', () => {
+        setMirrored(!isMirrored);
+      });
     }
 
     if (btnFront) btnFront.addEventListener('click', () => setLayerMode('front'));
@@ -2358,54 +2278,44 @@
         spec: "Raspberry Pi Pico (RP2040, 2MB Flash, Dual-Core 133MHz)",
         qty: 1,
         designator: "U1",
-        price: "₹500",
+        price: "₹422",
         link: "https://robu.in/product/raspberry-pi-pico/",
         role: "Main controller: captures raw IR pulses, scans 8x8 matrix, drives 38kHz PWM"
       },
       {
         id: 2,
         component: "Tactile Pushbuttons",
-        spec: "4.5x4.5mm 4-pin through-hole tactile pushbuttons (5.08x2.54mm pitch: 3x2 holes)",
+        spec: "TSC016A07018A-BZCN 4.5×4.5mm (7mm H, 180gf) 4-pin tactile switches (5.08×2.54mm pitch: 3×2 holes)",
         qty: 51,
         designator: "SW1–SW64 (51 active)",
-        price: "₹50",
-        link: "",
-        role: "51-button matrix (Buttons 1 to 64 with 45–49, 51, 52, 56, 57, 59, 60, 62, 63 removed)"
+        price: "₹24",
+        link: "https://robu.in/product/tsc016a07018a-bzcn-4-5mm-7mm-50ma-round-button-direct-insert-4-5mm-180gf-12v-plugin-tactile-switches-rohs/",
+        role: "51-button matrix (Buttons 1 to 64 with 45–49, 51, 52, 56, 57, 59, 60, 62, 63 removed; ₹0.47/pc)"
       },
       {
         id: 3,
-        component: "Addressable RGB LED Strip",
-        spec: "WS2812B / NeoPixel 5050 RGB LED strip (8 LEDs)",
-        qty: 1,
-        designator: "RGB1",
-        price: "₹25",
-        link: "",
-        role: "Status indicator (TV, AC, Soundbar, Projector) and keypad backlight"
+        component: "High-Power IR LEDs (940nm)",
+        spec: "5mm Infrared Emitting Diodes / IR Transmitter (Motherboard Row 1 & 2: D1 @ D1–E1; D2 @ H2–I2)",
+        qty: 2,
+        designator: "LED1, LED2",
+        price: "₹8",
+        link: "https://hubtronics.in/5mm-ir-transmitter",
+        role: "Dual high-intensity infrared transmitters (₹4/pc) facing North for wide-angle 15m optical beam"
       },
       {
         id: 4,
-        component: "High-Power IR LEDs (940nm)",
-        spec: "5mm dark purple infrared emitting diodes (Mounted on Motherboard Row 1 & 2: D1 @ D1–E1; D2 @ H2–I2)",
-        qty: 2,
-        designator: "LED1, LED2",
-        price: "₹20",
-        link: "https://robu.in/product/5mm-940nm-ir-infrared-emitter-led/",
-        role: "Dual high-intensity infrared transmitters on motherboard facing North for wide-angle 15m optical beam"
-      },
-      {
-        id: 5,
         component: "NPN Switching Transistor",
-        spec: "2N2222 (or SS8050 / BC547) TO-92 NPN BJT (Motherboard Row 1: Collector @ K1, Base @ L1, Emitter @ M1)",
+        spec: "2N2222 TO-92 NPN BJT (Collector @ L2, Base @ M2, Emitter @ N2; Pack of 20 @ ₹1.99/pc)",
         qty: 1,
         designator: "Q1",
-        price: "₹5",
-        link: "https://robu.in/product/2n2222-npn-transistor-to-92/",
+        price: "₹1.99",
+        link: "https://robu.in/product/2n2222-npn-transistor-pack-of-20/",
         role: "Low-side power switch: amplifies RP2040 GP18 hardware PWM pulses to ground"
       },
       {
-        id: 6,
+        id: 5,
         component: "220 Ω 1/4W 1206 SMD Chip Resistor",
-        spec: "1206 Surface Mount Device (SMD) thick film chip resistor (R1 across N2–O2 on Motherboard)",
+        spec: "1206 Surface Mount Device (SMD) thick film chip resistor (R1 across M4–M5 on Motherboard)",
         qty: 1,
         designator: "R1",
         price: "₹2",
@@ -2413,7 +2323,7 @@
         role: "Protects Pico Pin 24 (GP18) and biases Q1 base with saturation drive; 1206 package bridges N2–O2"
       },
       {
-        id: 7,
+        id: 6,
         component: "22 Ω 1/4W 1206 SMD Chip Resistors",
         spec: "1206 Surface Mount Device (SMD) thick film chip resistors (R2 across B1–C1; R3 across F2–G2 on Motherboard)",
         qty: 2,
@@ -2423,64 +2333,54 @@
         role: "IR LED Current Limiters (~80-100mA peak pulse); 1206 SMD package bridges 2 adjacent 2.54mm perfboard pads directly"
       },
       {
-        id: 8,
+        id: 7,
         component: "IR Receiver Sensor",
-        spec: "VS1838B (or TSOP38238) 38kHz Demodulating IR Receiver (Motherboard Row 2: VCC @ R2, GND @ S2, OUT @ T2 facing North)",
+        spec: "VS1838B 38kHz IR Receiving Head / Sensor (Motherboard Row 2: OUT @ R2, GND @ S2, VCC @ T2 facing North)",
         qty: 1,
         designator: "RX1",
-        price: "₹30",
-        link: "https://robu.in/product/vs1838b-universal-infrared-receiving-sensor/",
-        role: "Demodulates incoming raw 38kHz codes from original remotes for learning; mounted at R2, S2, T2 facing North"
+        price: "₹11",
+        link: "https://robocraze.com/products/ir-receiving-head-vs1838b-remote-control-receiver",
+        role: "Demodulates incoming raw 38kHz codes from original remotes for learning; mounted at R2 (OUT), S2 (GND), T2 (VCC) facing North"
+      },
+      {
+        id: 8,
+        component: "Universal PCB Prototype Board",
+        spec: "9×15 cm Universal Single-Sided Protoboard (2.54mm hole pitch, cut to 22×65)",
+        qty: 1,
+        designator: "PCB (22×65)",
+        price: "₹79",
+        link: "https://robu.in/product/9-x-15-cm-universal-pcb-prototype-board-single-sided-2-54mm-hole-pitch/",
+        role: "Main prototype chassis board holding Pico, matrix, optics, and power components"
       },
       {
         id: 9,
-        component: "Double-Sided FR4 Perfboard",
-        spec: "2.54mm (0.1\") pitch protoboard (≥ 22x65 holes)",
-        qty: 1,
-        designator: "PCB (22×65)",
-        price: "₹260",
-        link: "",
-        role: "Main dual-sided chassis board holding Pico, matrix, optics, and RGB strip"
+        component: "Through-Hole Resistors (Leads for Wiring)",
+        spec: "470Ω 1/8W Through-Hole Resistors (100 nos pack, tinned leads used for bus rails, taps & jumpers)",
+        qty: 100,
+        designator: "W_LEAD",
+        price: "₹20",
+        link: "https://robu.in/product/470-ohm-1-8w-through-hole-resistor-pack-of-5000/",
+        role: "Tinned copper leads clipped from resistors used for point-to-point solder rails, button taps, and row jumpers"
       },
       {
         id: 10,
-        component: "Insulated Jumper Wire",
-        spec: "30 AWG Kynar / PTFE wire wrap spool (Red & Green)",
+        component: "3.7V 500mAh Li-Po / Li-ion Battery",
+        spec: "3.7V 500mAh 1S Rechargeable Li-Po / Li-ion Cell (1.85Wh, 3 swappable packs for remote)",
         qty: 1,
-        designator: "W_JUMP",
-        price: "₹50",
-        link: "",
-        role: "Red for Matrix Rows, Green for Matrix Columns, insulated crossover at F20"
+        designator: "BAT1",
+        price: "₹65",
+        link: "https://robocraze.com/",
+        role: "Lightweight 3.7V swappable power cell: connects directly to Pad A1 (+VSYS) and Pad V1 (GND)"
       },
       {
         id: 11,
-        component: "14500 3.7V Li-ion Battery (AA Size)",
-        spec: "3.7V 800–1200mAh Cylindrical 14500 Li-ion Rechargeable Cell (Ø14.5mm × 50.5mm, AA Form Factor) + 1× AA Horizontal Holder",
+        component: "External 3.7V 0.5A Battery Charger",
+        spec: "Standalone 3.7V 500mA (0.5A) 1S Li-Po/Li-ion smart charger (charges spare batteries externally)",
         qty: 1,
-        designator: "BAT1",
-        price: "₹160",
-        link: "https://robu.in/product/orange-icr14500-800mah-3-7v-lithium-ion-battery/",
-        role: "Main 3.7V rechargeable power cell (AA size, aligns horizontally across board width: 50.5mm matches 22 cols / 53.3mm)"
-      },
-      {
-        id: 12,
-        component: "TP4056 Charger & Protection Module",
-        spec: "5V 1A Li-ion linear battery charger board with Type-C USB port & DW01A protection",
-        qty: 1,
-        designator: "CHG1",
-        price: "₹35",
-        link: "https://robu.in/product/tp4056-1a-li-ion-lithium-battery-charging-module-with-current-protection-type-c/",
-        role: "Safe Type-C charging (4.2V cutoff, red/blue status LEDs) and over-discharge/short-circuit protection"
-      },
-      {
-        id: 13,
-        component: "Power Slide Switch",
-        spec: "Miniature SPST / SPDT 3-pin slide switch (breadboard / perfboard pitch)",
-        qty: 1,
-        designator: "SW_PWR",
-        price: "₹10",
+        designator: "CHG_EXT",
+        price: "₹45",
         link: "",
-        role: "Master hardware ON/OFF power switch between TP4056 OUT+ and Pico Pin 39 (VSYS)"
+        role: "External bench/wall charger for cycling the 3x 500mAh battery packs without adding weight to the remote"
       }
     ];
 

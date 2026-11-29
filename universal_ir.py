@@ -3,7 +3,10 @@ universal_ir.py - Universal IR Remote Engine for Raspberry Pi Pico (RP2040)
 Captures, stores, and transmits raw infrared pulse timings for universal protocol compatibility.
 """
 
-import machine
+try:
+    import machine
+except ImportError:
+    machine = None
 import time
 import json
 import gc
@@ -15,10 +18,10 @@ class UniversalIR:
     (NEC, Sony, Philips RC5/RC6, Samsung, LG, AC remotes, etc.).
     """
 
-    def __init__(self, rx_pin=17, tx_pin=18, carrier_freq=38000, duty_percent=33, storage_file="ir_codes.json"):
+    def __init__(self, rx_pin=18, tx_pin=22, carrier_freq=38000, duty_percent=33, storage_file="ir_codes.json"):
         """
-        :param rx_pin: GPIO pin connected to demodulating IR receiver (GP17 / Physical Pin 22 @ T7, Active-LOW).
-        :param tx_pin: GPIO pin connected to IR transmitter module (GP18 / Physical Pin 24 @ R7, 38kHz PWM).
+        :param rx_pin: GPIO pin connected to demodulating IR receiver (GP18 / Physical Pin 24 @ R7, Active-LOW).
+        :param tx_pin: GPIO pin connected to IR transmitter module (GP22 / Physical Pin 29 @ M7, 38kHz PWM).
         :param carrier_freq: Carrier frequency in Hz (typically 38000 Hz / 38 kHz).
         :param duty_percent: Carrier duty cycle percentage (33% is standard for IR LEDs).
         :param storage_file: Path to JSON database file on Pico flash filesystem.
@@ -33,13 +36,15 @@ class UniversalIR:
         self.duty_on = int(65535 * (duty_percent / 100.0))
         self.duty_off = 0
 
-        # Initialize IR Receiver pin with pull-up resistor (idle state is HIGH)
-        self.rx_pin = machine.Pin(self.rx_pin_num, machine.Pin.IN, machine.Pin.PULL_UP)
-
-        # Initialize IR Transmitter pin with hardware PWM (starts OFF)
-        self.tx_pwm = machine.PWM(machine.Pin(self.tx_pin_num))
-        self.tx_pwm.freq(self.carrier_freq)
-        self.tx_pwm.duty_u16(self.duty_off)
+        # Initialize IR Receiver and Transmitter pins if hardware machine module is available
+        if machine is not None:
+            self.rx_pin = machine.Pin(self.rx_pin_num, machine.Pin.IN, machine.Pin.PULL_UP)
+            self.tx_pwm = machine.PWM(machine.Pin(self.tx_pin_num))
+            self.tx_pwm.freq(self.carrier_freq)
+            self.tx_pwm.duty_u16(self.duty_off)
+        else:
+            self.rx_pin = None
+            self.tx_pwm = None
 
         # In-memory database of learned IR codes
         self.database = {}
@@ -132,6 +137,10 @@ class UniversalIR:
                  or None if timed out.
         """
         rx = self.rx_pin
+        if rx is None:
+            print("[-] Capture skipped: hardware RX pin not initialized.")
+            return None
+
         pulses = []
 
         gc.collect()  # Clean up RAM before time-critical capture
@@ -204,10 +213,14 @@ class UniversalIR:
             print("[-] Invalid pulse data to transmit.")
             return
 
+        if self.tx_pwm is None:
+            print("[-] Transmit skipped: hardware PWM pin not initialized.")
+            return
+
         duty_on = self.duty_on
         duty_off = self.duty_off
         duty_u16 = self.tx_pwm.duty_u16
-        sleep_us = time.sleep_us
+        sleep_us = getattr(time, 'sleep_us', lambda us: time.sleep(us / 1e6))
 
         # Clean up RAM before time-critical transmission to avoid GC pauses
         gc.collect()

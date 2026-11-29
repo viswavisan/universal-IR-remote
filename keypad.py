@@ -43,8 +43,8 @@ DEFAULT_KEYMAP = [
     ["17", "21", "18", "22", "19", "23", "20", "24"],  # Row 2: GP0  (Set 3) -> Upper: 17..20 | Lower: 21..24
     ["25", "29", "26", "30", "27", "31", "28", "32"],  # Row 3: GP15 (Set 4) -> Upper: 25..28 | Lower: 29..32
     ["33", "37", "34", "38", "35", "39", "36", "40"],  # Row 4: GP8  (Set 5) -> Upper: 33..36 | Lower: 37..40
-    ["41", "53", "42", "54", "43", "55", "44", None],  # Row 5: GP7  (Set 6) -> Upper: 41..44 | D-Pad: 53(L), 54(OK), 55(R)
-    [None, "61", None, "58", None, "64", None, None],  # Row 6: GP3  (Set 7) -> Nav: 61(Back), 58(Down), 64(Menu)
+    ["41", "53", "42", "54", "50", "43", "55", "44"],  # Row 5: GP7  (Set 6) -> 41, 53(L), 42, 54(OK), 50(U@Col N), 43(@Col P), 55(R@Col S), 44(@Col U)
+    [None, "61", None, "58", None, None, "64", None],  # Row 6: GP3  (Set 7) -> Nav: 61(Back@Col D), 58(Down@Col I), 64(Menu@Col S)
 ]
 
 DEFAULT_KEYMAP_8X8 = DEFAULT_KEYMAP
@@ -55,17 +55,21 @@ DEFAULT_COL_PINS = (1, 2, 5, 6, 9, 10, 13, 14)
 
 class KeypadMatrix8x8:
     """
-    Direct GPIO 8x8 Keypad Matrix Scanner (64 buttons).
+    Direct GPIO Keypad Matrix Scanner (51 buttons across 7 Sets, 7 Rows x 8 Cols).
     - Rows are driven LOW one at a time.
     - Cols are sampled with RP2040 internal pull-up resistors (Active-LOW).
+    - Stateful debouncing: triggers ONCE per physical button press (leading edge).
+    - Requires button release before the same key can trigger again, or
+      provides hold-to-repeat for long continuous presses (>550ms).
     """
 
     def __init__(self, row_pins=DEFAULT_ROW_PINS, col_pins=DEFAULT_COL_PINS,
-                 keymap=None, debounce_ms=160):
+                 keymap=None, debounce_ms=40, hold_repeat_ms=550):
         self.row_pin_nums = list(row_pins)
         self.col_pin_nums = list(col_pins)
         self.keymap = keymap if keymap is not None else DEFAULT_KEYMAP_8X8
         self.debounce_ms = debounce_ms
+        self.hold_repeat_ms = hold_repeat_ms
 
         self.rows = []
         self.cols = []
@@ -77,42 +81,72 @@ class KeypadMatrix8x8:
             self.cols = [machine.Pin(p, machine.Pin.IN, machine.Pin.PULL_UP) for p in self.col_pin_nums]
 
         self.last_press_time = 0
-        self.last_key = None
+        self.current_key = None
+        self.key_reported = False
+
+    def get_raw_key(self):
+        """Scan matrix immediately and return the raw key currently contacting, or None."""
+        if machine is None:
+            return None
+
+        for r_idx, row_pin in enumerate(self.rows):
+            row_pin.value(0)
+            time.sleep_us(5)
+
+            detected = None
+            for c_idx, col_pin in enumerate(self.cols):
+                if col_pin.value() == 0:
+                    detected = self.keymap[r_idx][c_idx]
+                    break
+
+            row_pin.value(1)
+            if detected is not None:
+                return detected
+
+        return None
+
+    def is_pressed(self):
+        """Return True if any button is currently physically held down."""
+        return self.get_raw_key() is not None
 
     def scan(self):
         """
-        Scan the 8x8 matrix and return the pressed button string (e.g. '1', '2', ..., '64'),
-        or None if no key is currently pressed.
+        Scan matrix and return the pressed button string (e.g. '1', '2', ..., '64').
+        Returns the key ONCE on initial press.
+        Ignores button hold until held > hold_repeat_ms (550ms), and filters release bounce.
+        Returns None when no new press event occurs.
         """
         if machine is None:
             return None
 
         now = time.ticks_ms()
-        if time.ticks_diff(now, self.last_press_time) < self.debounce_ms:
+        raw_key = self.get_raw_key()
+
+        # Case 1: No key is currently contacting (Button is RELEASED)
+        if raw_key is None:
+            if self.current_key is not None:
+                if time.ticks_diff(now, self.last_press_time) >= self.debounce_ms:
+                    self.current_key = None
+                    self.key_reported = False
             return None
 
-        detected_key = None
-
-        for r_idx, row_pin in enumerate(self.rows):
-            # Drive current row LOW
-            row_pin.value(0)
-            time.sleep_us(5)
-
-            # Check if any column is pulled LOW by a pressed button
-            for c_idx, col_pin in enumerate(self.cols):
-                if col_pin.value() == 0:
-                    detected_key = self.keymap[r_idx][c_idx]
-                    break
-
-            # Restore row back to HIGH
-            row_pin.value(1)
-            if detected_key is not None:
-                break
-
-        if detected_key is not None:
+        # Case 2: New key pressed (different from previous)
+        if raw_key != self.current_key:
+            self.current_key = raw_key
             self.last_press_time = now
-            self.last_key = detected_key
-            return detected_key
+            self.key_reported = True
+            return raw_key
+
+        # Case 3: Same key is still physically held down
+        if not self.key_reported:
+            if time.ticks_diff(now, self.last_press_time) >= self.debounce_ms:
+                self.key_reported = True
+                return self.current_key
+        else:
+            # Already reported this press. Only repeat if held continuously > hold_repeat_ms
+            if self.hold_repeat_ms and time.ticks_diff(now, self.last_press_time) >= self.hold_repeat_ms:
+                self.last_press_time = now - (self.hold_repeat_ms - 200)  # Subsequent repeats every 200ms
+                return self.current_key
 
         return None
 

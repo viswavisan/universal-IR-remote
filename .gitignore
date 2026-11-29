@@ -9,6 +9,7 @@ ir_codes.json
 # Local editor and environment files
 .vscode/
 .idea/
+scratch/
 *.swp
 *.bak
 
