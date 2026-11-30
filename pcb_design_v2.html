@@ -1004,10 +1004,7 @@
   <header>
     <div class="brand">
       <div class="brand-logo">⚡</div>
-      <div style="display: flex; align-items: center; gap: 6px;">
-        <span class="brand-title">PROTO-BOARD CAD</span>
-        <span class="brand-badge">Universal</span>
-      </div>
+      <span class="brand-title">PROTO-BOARD CAD</span>
     </div>
 
     <!-- CURSOR TOOL & 3-BUTTON LAYER VIEW GROUP -->
@@ -1089,8 +1086,8 @@
 
     <!-- ACTIONS: PROMINENT SAVE & LOAD + VIEW MODE + ROTATE + CLEAR -->
     <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-      <!-- SAVE & LOAD BUTTONS (Always High-Visibility) -->
-      <button class="btn-action btn-save" id="btnSaveJson" title="Save / Export Project as JSON">
+      <!-- SAVE & LOAD BUTTONS (Project Folder File Based) -->
+      <button class="btn-action btn-save" id="btnSaveJson" title="Save Project File (saves .json near this HTML file)">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
           <polyline points="17 21 17 13 7 13 7 21" />
@@ -1098,13 +1095,19 @@
         </svg>
         Save
       </button>
-      <button class="btn-action btn-load" id="btnLoadJson" title="Load Project JSON">
+      <button class="btn-action btn-load" id="btnLoadJson" title="Load Project File (.json from project folder)">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
           <polyline points="17 8 12 3 7 8" />
           <line x1="12" y1="3" x2="12" y2="15" />
         </svg>
         Load
+      </button>
+      <button class="btn-action" id="btnSaveDefault" title="Save as Browser Default (saves in browser only, auto-loads on refresh without downloading files)" style="background: rgba(14, 165, 233, 0.15); border-color: #0284c7; color: #38bdf8; font-weight: 700;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+        Save Default
       </button>
       <input type="file" id="fileInput" accept=".json" style="display:none;">
 
@@ -1306,6 +1309,45 @@
           </div>
         </div>
 
+        <!-- POWER & BATTERIES -->
+        <div class="palette-category">
+          <div class="category-title">Power & Batteries</div>
+          <div class="palette-grid">
+            <div class="component-card" data-comp-type="battery_18650">
+              <svg viewBox="0 0 44 24">
+                <!-- Bare 18650 Cylinder Cell (No Holder) -->
+                <rect x="6" y="5" width="31" height="14" rx="2.5" fill="#0284c7" stroke="#38bdf8" stroke-width="1" />
+                <!-- Anode Button (+) -->
+                <rect x="37" y="8.5" width="3" height="7" rx="1" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.8" />
+                <!-- Cathode Base (-) -->
+                <rect x="4" y="7" width="2" height="10" rx="0.5" fill="#94a3b8" />
+                <text x="20" y="14" fill="#ffffff" font-size="5.5" font-weight="900" font-family="monospace" text-anchor="middle">18650</text>
+                <text x="31" y="14" fill="#ef4444" font-size="6" font-weight="900" text-anchor="middle">+</text>
+                <text x="10" y="14" fill="#94a3b8" font-size="6" font-weight="900" text-anchor="middle">-</text>
+              </svg>
+              <div class="comp-card-name">18650 Cell</div>
+              <div class="comp-card-detail">3.7V Li-ion (Bare)</div>
+            </div>
+            <div class="component-card" data-comp-type="tp4056">
+              <svg viewBox="0 0 44 24">
+                <rect x="8" y="3" width="30" height="18" rx="2" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.2" />
+                <rect x="4" y="8" width="5" height="8" rx="1" fill="#94a3b8" stroke="#475569" stroke-width="0.8" />
+                <rect x="18" y="7" width="10" height="10" rx="1" fill="#090d16" />
+                <circle cx="10" cy="5" r="1.5" fill="#f59e0b" />
+                <circle cx="10" cy="19" r="1.5" fill="#f59e0b" />
+                <circle cx="36" cy="5" r="1.5" fill="#f59e0b" />
+                <circle cx="36" cy="10" r="1.5" fill="#f59e0b" />
+                <circle cx="36" cy="14" r="1.5" fill="#f59e0b" />
+                <circle cx="36" cy="19" r="1.5" fill="#f59e0b" />
+                <circle cx="14" cy="7" r="1" fill="#ef4444" />
+                <circle cx="14" cy="11" r="1" fill="#38bdf8" />
+              </svg>
+              <div class="comp-card-name">TP4056 Module</div>
+              <div class="comp-card-detail">1S Li-ion USB-C + Protect</div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </aside>
 
@@ -1313,6 +1355,20 @@
     <main class="canvas-viewport" id="canvasContainer">
       <svg id="pcbSvg" xmlns="http://www.w3.org/2000/svg">
         <defs>
+          <!-- 18650 Li-ion Battery Cylinder Gradient -->
+          <linearGradient id="bat18650Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#0284c7" />
+            <stop offset="25%" stop-color="#38bdf8" />
+            <stop offset="60%" stop-color="#0284c7" />
+            <stop offset="100%" stop-color="#0369a1" />
+          </linearGradient>
+
+          <!-- TP4056 Substrate Blue Gradient -->
+          <linearGradient id="tp4056Grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1e3a8a" />
+            <stop offset="45%" stop-color="#1d4ed8" />
+            <stop offset="100%" stop-color="#172554" />
+          </linearGradient>
           <!-- Substrate Board Color Gradients (Lighter & Brighter) -->
           <linearGradient id="subGreenFront" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#1ea882" />
@@ -2163,6 +2219,10 @@
           html += renderHeaderSvg(c, p, rot);
         } else if (c.type === 'power_pad') {
           html += renderPowerPadSvg(c, p, rot);
+        } else if (c.type === 'battery_18650') {
+          html += renderBattery18650Svg(c, p, rot);
+        } else if (c.type === 'tp4056') {
+          html += renderTp4056Svg(c, p, rot);
         }
 
         html += `</g>`;
@@ -2244,6 +2304,14 @@
         const isHoriz = (rot === 90 || rot === 270);
         wHoles = isHoriz ? 15 : (c.type === 'nano' ? 7 : 10);
         hHoles = isHoriz ? (c.type === 'nano' ? 7 : 10) : 15;
+      } else if (c.type === 'battery_18650') {
+        const isHoriz = (rot === 90 || rot === 270);
+        wHoles = isHoriz ? 21 : 5;
+        hHoles = isHoriz ? 5 : 21;
+      } else if (c.type === 'tp4056') {
+        const isHoriz = (rot === 0 || rot === 180);
+        wHoles = isHoriz ? 11 : 7;
+        hHoles = isHoriz ? 7 : 11;
       } else if (c.type === 'resistor' || c.type === 'diode' || c.type === 'cap_ceramic' || c.type === 'cap_elec') {
         const isHoriz = (rot === 0 || rot === 180);
         const span = c.span || 2;
@@ -2263,8 +2331,10 @@
         hHoles = isHoriz ? 2 : 3;
       }
 
-      const cIdx = Math.max(0, Math.min(board.cols - wHoles, getColIdx(c.col)));
-      const r = Math.max(1, Math.min(board.rows - hHoles + 1, c.row));
+      const maxCol = Math.max(0, board.cols - wHoles);
+      const maxRow = Math.max(1, board.rows - hHoles + 1);
+      const cIdx = Math.max(0, Math.min(maxCol, getColIdx(c.col)));
+      const r = Math.max(1, Math.min(maxRow, c.row));
       c.col = getColName(cIdx);
       c.row = r;
     }
@@ -2673,6 +2743,25 @@
       const beamArcColor = isIr ? '#c084fc' : '#fb7185';
       const glowDieColor = isIr ? '#f3e8ff' : '#fef08a';
 
+      const extHoles = c.leadExt || 0;
+      const extPx = extHoles * 24; // 24px per hole standoff extension (2.54mm pitch)
+
+      // Dynamic polarity label offsets relative to orientation
+      let lblXOff = 0, lblYOff = 12, lblAnchor = 'middle';
+      if (rot === 180) {
+        lblXOff = 0;
+        lblYOff = -10;
+        lblAnchor = 'middle';
+      } else if (rot === 90) {
+        lblXOff = -12;
+        lblYOff = 3;
+        lblAnchor = 'end';
+      } else if (rot === 270) {
+        lblXOff = 12;
+        lblYOff = 3;
+        lblAnchor = 'start';
+      }
+
       return `
         <!-- Solder Eyelets on Perfboard Pads -->
         <circle cx="${p1.x}" cy="${p1.y}" r="5.2" fill="url(#copperPad)" stroke="#f59e0b" stroke-width="1.3" />
@@ -2681,74 +2770,113 @@
         <circle cx="${p2.x}" cy="${p2.y}" r="2.2" fill="#090d16" />
 
         <!-- Polarity Callouts on Holes -->
-        <text x="${p1.x}" y="${p1.y + 12}" fill="#f59e0b" font-size="7.5" font-weight="900" font-family="monospace" text-anchor="middle" class="halo-text">+</text>
-        <text x="${p2.x}" y="${p2.y + 12}" fill="#38bdf8" font-size="7.5" font-weight="900" font-family="monospace" text-anchor="middle" class="halo-text">-</text>
+        <text x="${p1.x + lblXOff}" y="${p1.y + lblYOff}" fill="#f59e0b" font-size="7.5" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">+</text>
+        <text x="${p2.x + lblXOff}" y="${p2.y + lblYOff}" fill="#38bdf8" font-size="7.5" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">-</text>
 
         <!-- 360° Rotatable Realistic Side-View 5mm LED Assembly -->
         <g transform="rotate(${rot}, ${mx}, ${my})">
-          <!-- Forward Optical Radiation Beam Cone -->
-          <polygon points="${mx - 5},${my - 34} ${mx - 22},${my - 65} ${mx + 22},${my - 65} ${mx + 5},${my - 34}" fill="${beamGrad}" pointer-events="none" />
-          <path d="M ${mx - 11} ${my - 44} Q ${mx} ${my - 50}, ${mx + 11} ${my - 44}" fill="none" stroke="${beamArcColor}" stroke-width="1.2" opacity="0.75" stroke-linecap="round" />
-          <path d="M ${mx - 17} ${my - 54} Q ${mx} ${my - 62}, ${mx + 17} ${my - 54}" fill="none" stroke="${beamArcColor}" stroke-width="1" opacity="0.5" stroke-linecap="round" stroke-dasharray="3 2" />
+          <!-- Realistic Silver Through-Hole Bent Leads (with Standoff Extension) -->
+          <path d="M ${mx - 12} ${my} L ${mx - 12} ${my - 4 - extPx} L ${mx - 3.5} ${my - 8 - extPx}" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M ${mx + 12} ${my} L ${mx + 12} ${my - 4 - extPx} L ${mx + 3.5} ${my - 8 - extPx}" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 
-          <!-- Realistic Silver Through-Hole Bent Leads -->
-          <path d="M ${mx - 12} ${my} L ${mx - 12} ${my - 4} L ${mx - 3.5} ${my - 8}" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M ${mx + 12} ${my} L ${mx + 12} ${my - 4} L ${mx + 3.5} ${my - 8}" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Extended Standoff LED Body Assembly -->
+          <g transform="translate(0, ${-extPx})">
+            <!-- Forward Optical Radiation Beam Cone -->
+            <polygon points="${mx - 5},${my - 34} ${mx - 22},${my - 65} ${mx + 22},${my - 65} ${mx + 5},${my - 34}" fill="${beamGrad}" pointer-events="none" />
+            <path d="M ${mx - 11} ${my - 44} Q ${mx} ${my - 50}, ${mx + 11} ${my - 44}" fill="none" stroke="${beamArcColor}" stroke-width="1.2" opacity="0.75" stroke-linecap="round" />
+            <path d="M ${mx - 17} ${my - 54} Q ${mx} ${my - 62}, ${mx + 17} ${my - 54}" fill="none" stroke="${beamArcColor}" stroke-width="1" opacity="0.5" stroke-linecap="round" stroke-dasharray="3 2" />
 
-          <!-- LED Base Flange Collar (with flat cathode rim) -->
-          <rect x="${mx - 7.5}" y="${my - 11}" width="15" height="3" rx="0.8" fill="#1e1b4b" stroke="${domeStroke}" stroke-width="1" filter="url(#shadow)" />
+            <!-- LED Base Flange Collar (with flat cathode rim) -->
+            <rect x="${mx - 7.5}" y="${my - 11}" width="15" height="3" rx="0.8" fill="#1e1b4b" stroke="${domeStroke}" stroke-width="1" filter="url(#shadow)" />
 
-          <!-- 5mm Cylindrical Body (Translucent Tinted Resin) -->
-          <rect x="${mx - 6.5}" y="${my - 24}" width="13" height="13" rx="0.5" fill="${domeGrad}" stroke="${domeStroke}" stroke-width="1.2" opacity="0.92" filter="url(#shadow)" />
+            <!-- 5mm Cylindrical Body (Translucent Tinted Resin) -->
+            <rect x="${mx - 6.5}" y="${my - 24}" width="13" height="13" rx="0.5" fill="${domeGrad}" stroke="${domeStroke}" stroke-width="1.2" opacity="0.92" filter="url(#shadow)" />
 
-          <!-- Parabolic Curved Bullet Dome Lens at Tip -->
-          <path d="M ${mx - 6.5} ${my - 24} C ${mx - 6.5} ${my - 34}, ${mx + 6.5} ${my - 34}, ${mx + 6.5} ${my - 24} Z" fill="${domeGrad}" stroke="${domeStroke}" stroke-width="1.2" opacity="0.95" />
+            <!-- Parabolic Curved Bullet Dome Lens at Tip -->
+            <path d="M ${mx - 6.5} ${my - 24} C ${mx - 6.5} ${my - 34}, ${mx + 6.5} ${my - 34}, ${mx + 6.5} ${my - 24} Z" fill="${domeGrad}" stroke="${domeStroke}" stroke-width="1.2" opacity="0.95" />
 
-          <!-- Internal Leadframe: Anode Post (Thin Silver Pin) -->
-          <line x1="${mx - 3}" y1="${my - 8}" x2="${mx - 2}" y2="${my - 18}" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round" />
+            <!-- Internal Leadframe: Anode Post (Thin Silver Pin) -->
+            <line x1="${mx - 3}" y1="${my - 8}" x2="${mx - 2}" y2="${my - 18}" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round" />
 
-          <!-- Internal Leadframe: Cathode Anvil (Reflective Cup) -->
-          <path d="M ${mx + 0.5} ${my - 14} L ${mx + 4.5} ${my - 14} L ${mx + 3.5} ${my - 18} L ${mx + 1.2} ${my - 18} Z" fill="#94a3b8" stroke="#cbd5e1" stroke-width="0.8" />
+            <!-- Internal Leadframe: Cathode Anvil (Reflective Cup) -->
+            <path d="M ${mx + 0.5} ${my - 14} L ${mx + 4.5} ${my - 14} L ${mx + 3.5} ${my - 18} L ${mx + 1.2} ${my - 18} Z" fill="#94a3b8" stroke="#cbd5e1" stroke-width="0.8" />
 
-          <!-- Glowing Semiconductor LED Microchip Die inside the Cup -->
-          <rect x="${mx + 1.7}" y="${my - 17.5}" width="1.6" height="1.6" fill="${glowDieColor}" />
+            <!-- Glowing Semiconductor LED Microchip Die inside the Cup -->
+            <rect x="${mx + 1.7}" y="${my - 17.5}" width="1.6" height="1.6" fill="${glowDieColor}" />
 
-          <!-- Microscopic Gold Bond Wire (from Die to Anode Post) -->
-          <path d="M ${mx - 2} ${my - 18} Q ${mx - 0.2} ${my - 20.5}, ${mx + 2.2} ${my - 17.5}" fill="none" stroke="#fbbf24" stroke-width="0.75" />
+            <!-- Microscopic Gold Bond Wire (from Die to Anode Post) -->
+            <path d="M ${mx - 2} ${my - 18} Q ${mx - 0.2} ${my - 20.5}, ${mx + 2.2} ${my - 17.5}" fill="none" stroke="#fbbf24" stroke-width="0.75" />
 
-          <!-- Optical Specular Glass Sheen Highlight -->
-          <path d="M ${mx - 4.5} ${my - 31} C ${mx - 4.5} ${my - 22}, ${mx - 4.5} ${my - 14}, ${mx - 4.5} ${my - 13}" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity="0.65" />
-          <circle cx="${mx + 3.2}" cy="${my - 29}" r="1.1" fill="#ffffff" opacity="0.5" />
+            <!-- Optical Specular Glass Sheen Highlight -->
+            <path d="M ${mx - 4.5} ${my - 31} C ${mx - 4.5} ${my - 22}, ${mx - 4.5} ${my - 14}, ${mx - 4.5} ${my - 13}" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity="0.65" />
+            <circle cx="${mx + 3.2}" cy="${my - 29}" r="1.1" fill="#ffffff" opacity="0.5" />
 
-          <!-- Component Reference & Value Label -->
-          <text x="${mx}" y="${my - 14}" fill="#f8fafc" font-size="6.5" font-weight="900" font-family="monospace" text-anchor="middle" class="halo-text">${c.ref || 'LED'}</text>
+            <!-- Component Reference & Value Label -->
+            <text x="${mx}" y="${my - 14}" fill="#f8fafc" font-size="6.5" font-weight="900" font-family="monospace" text-anchor="middle" class="halo-text">${c.ref || 'LED'}</text>
+          </g>
         </g>
       `;
     }
 
     function renderTransistorSvg(c, p, rot) {
       const cIdx = getColIdx(c.col);
-      const isHoriz = (rot === 0 || rot === 180);
-      let pM = isHoriz ? holeToPos(getColName(cIdx + 1), c.row) : holeToPos(c.col, c.row + 1);
-      let pE = isHoriz ? holeToPos(getColName(cIdx + 2), c.row) : holeToPos(c.col, c.row + 2);
-      const cx = pM.x;
-      const cy = pM.y;
+      let pC, pB, pE;
+
+      if (rot === 0) {
+        // Facing North (0°): Pin 1 (C) Left, Pin 2 (B) Center, Pin 3 (E) Right
+        pC = holeToPos(c.col, c.row);
+        pB = holeToPos(getColName(cIdx + 1), c.row);
+        pE = holeToPos(getColName(cIdx + 2), c.row);
+      } else if (rot === 90) {
+        // Facing East (90° CW): Pin 1 (C) Top, Pin 2 (B) Center, Pin 3 (E) Bottom
+        pC = holeToPos(c.col, c.row);
+        pB = holeToPos(c.col, c.row + 1);
+        pE = holeToPos(c.col, c.row + 2);
+      } else if (rot === 180) {
+        // Facing South (180° CW): Pin 1 (C) Right, Pin 2 (B) Center, Pin 3 (E) Left
+        pC = holeToPos(getColName(cIdx + 2), c.row);
+        pB = holeToPos(getColName(cIdx + 1), c.row);
+        pE = holeToPos(c.col, c.row);
+      } else if (rot === 270) {
+        // Facing West (270° CW): Pin 1 (C) Bottom, Pin 2 (B) Center, Pin 3 (E) Top
+        pC = holeToPos(c.col, c.row + 2);
+        pB = holeToPos(c.col, c.row + 1);
+        pE = holeToPos(c.col, c.row);
+      }
+
+      const cx = pB.x;
+      const cy = pB.y;
+
+      let lblXOff = 0, lblYOff = 13, lblAnchor = 'middle';
+      if (rot === 180) {
+        lblXOff = 0;
+        lblYOff = -10;
+        lblAnchor = 'middle';
+      } else if (rot === 90) {
+        lblXOff = -13;
+        lblYOff = 3;
+        lblAnchor = 'end';
+      } else if (rot === 270) {
+        lblXOff = 13;
+        lblYOff = 3;
+        lblAnchor = 'start';
+      }
 
       return `
         <!-- Perfboard Solder Pads for NPN Transistor (Pin 1: C, Pin 2: B, Pin 3: E) -->
-        <circle cx="${p.x}" cy="${p.y}" r="5.2" fill="url(#copperPad)" stroke="#38bdf8" stroke-width="1.3" />
-        <circle cx="${p.x}" cy="${p.y}" r="2.2" fill="#090d16" />
+        <circle cx="${pC.x}" cy="${pC.y}" r="5.2" fill="url(#copperPad)" stroke="#38bdf8" stroke-width="1.3" />
+        <circle cx="${pC.x}" cy="${pC.y}" r="2.2" fill="#090d16" />
 
-        <circle cx="${pM.x}" cy="${pM.y}" r="5.2" fill="url(#copperPad)" stroke="#f59e0b" stroke-width="1.3" />
-        <circle cx="${pM.x}" cy="${pM.y}" r="2.2" fill="#090d16" />
+        <circle cx="${pB.x}" cy="${pB.y}" r="5.2" fill="url(#copperPad)" stroke="#f59e0b" stroke-width="1.3" />
+        <circle cx="${pB.x}" cy="${pB.y}" r="2.2" fill="#090d16" />
 
         <circle cx="${pE.x}" cy="${pE.y}" r="5.2" fill="url(#copperPad)" stroke="#34d399" stroke-width="1.3" />
         <circle cx="${pE.x}" cy="${pE.y}" r="2.2" fill="#090d16" />
 
         <!-- Pinout Identifiers on Perfboard -->
-        <text x="${p.x}" y="${p.y + 13}" fill="#38bdf8" font-size="7" font-weight="900" font-family="monospace" text-anchor="middle" class="halo-text">C</text>
-        <text x="${pM.x}" y="${pM.y + 13}" fill="#f59e0b" font-size="7" font-weight="900" font-family="monospace" text-anchor="middle" class="halo-text">B</text>
-        <text x="${pE.x}" y="${pE.y + 13}" fill="#34d399" font-size="7" font-weight="900" font-family="monospace" text-anchor="middle" class="halo-text">E</text>
+        <text x="${pC.x + lblXOff}" y="${pC.y + lblYOff}" fill="#38bdf8" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">C</text>
+        <text x="${pB.x + lblXOff}" y="${pB.y + lblYOff}" fill="#f59e0b" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">B</text>
+        <text x="${pE.x + lblXOff}" y="${pE.y + lblYOff}" fill="#34d399" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">E</text>
 
         <!-- 360° Rotatable NPN Transistor (Rectangular Body with Small Curved Dome) -->
         <g transform="rotate(${rot}, ${cx}, ${cy})">
@@ -2791,27 +2919,64 @@
 
     function renderReceiverSvg(c, p, rot) {
       const cIdx = getColIdx(c.col);
-      const isHoriz = (rot === 0 || rot === 180);
-      let p2 = isHoriz ? holeToPos(getColName(cIdx + 1), c.row) : holeToPos(c.col, c.row + 1);
-      let p3 = isHoriz ? holeToPos(getColName(cIdx + 2), c.row) : holeToPos(c.col, c.row + 2);
-      const cx = p2.x;
-      const cy = p2.y;
+      let pOut, pGnd, pVs;
+
+      if (rot === 0) {
+        // Facing North (0°): Pin 1 (OUT) Left, Pin 2 (GND) Center, Pin 3 (Vs) Right
+        pOut = holeToPos(c.col, c.row);
+        pGnd = holeToPos(getColName(cIdx + 1), c.row);
+        pVs  = holeToPos(getColName(cIdx + 2), c.row);
+      } else if (rot === 90) {
+        // Facing East (90° CW): Pin 1 (OUT) Top, Pin 2 (GND) Center, Pin 3 (Vs) Bottom
+        pOut = holeToPos(c.col, c.row);
+        pGnd = holeToPos(c.col, c.row + 1);
+        pVs  = holeToPos(c.col, c.row + 2);
+      } else if (rot === 180) {
+        // Facing South (180° CW): Pin 1 (OUT) Right, Pin 2 (GND) Center, Pin 3 (Vs) Left
+        pOut = holeToPos(getColName(cIdx + 2), c.row);
+        pGnd = holeToPos(getColName(cIdx + 1), c.row);
+        pVs  = holeToPos(c.col, c.row);
+      } else if (rot === 270) {
+        // Facing West (270° CW): Pin 1 (OUT) Bottom, Pin 2 (GND) Center, Pin 3 (Vs) Top
+        pOut = holeToPos(c.col, c.row + 2);
+        pGnd = holeToPos(c.col, c.row + 1);
+        pVs  = holeToPos(c.col, c.row);
+      }
+
+      const cx = pGnd.x;
+      const cy = pGnd.y;
+
+      // Label offset positioning relative to component orientation
+      let lblXOff = 0, lblYOff = 13, lblAnchor = 'middle';
+      if (rot === 180) {
+        lblXOff = 0;
+        lblYOff = -10;
+        lblAnchor = 'middle';
+      } else if (rot === 90) {
+        lblXOff = -13;
+        lblYOff = 3;
+        lblAnchor = 'end';
+      } else if (rot === 270) {
+        lblXOff = 13;
+        lblYOff = 3;
+        lblAnchor = 'start';
+      }
 
       return `
         <!-- Perfboard Solder Pads for TSOP38238 (Pin 1: OUT, Pin 2: GND, Pin 3: Vs) -->
-        <circle cx="${p.x}" cy="${p.y}" r="5.2" fill="url(#copperPad)" stroke="#06b6d4" stroke-width="1.3" />
-        <circle cx="${p.x}" cy="${p.y}" r="2.2" fill="#090d16" />
+        <circle cx="${pOut.x}" cy="${pOut.y}" r="5.2" fill="url(#copperPad)" stroke="#06b6d4" stroke-width="1.3" />
+        <circle cx="${pOut.x}" cy="${pOut.y}" r="2.2" fill="#090d16" />
 
-        <circle cx="${p2.x}" cy="${p2.y}" r="5.2" fill="url(#copperPad)" stroke="#64748b" stroke-width="1.3" />
-        <circle cx="${p2.x}" cy="${p2.y}" r="2.2" fill="#090d16" />
+        <circle cx="${pGnd.x}" cy="${pGnd.y}" r="5.2" fill="url(#copperPad)" stroke="#64748b" stroke-width="1.3" />
+        <circle cx="${pGnd.x}" cy="${pGnd.y}" r="2.2" fill="#090d16" />
 
-        <circle cx="${p3.x}" cy="${p3.y}" r="5.2" fill="url(#copperPad)" stroke="#f59e0b" stroke-width="1.3" />
-        <circle cx="${p3.x}" cy="${p3.y}" r="2.2" fill="#090d16" />
+        <circle cx="${pVs.x}" cy="${pVs.y}" r="5.2" fill="url(#copperPad)" stroke="#f59e0b" stroke-width="1.3" />
+        <circle cx="${pVs.x}" cy="${pVs.y}" r="2.2" fill="#090d16" />
 
         <!-- Pinout Identifiers on Perfboard -->
-        <text x="${p.x}" y="${p.y + 13}" fill="#38bdf8" font-size="7" font-weight="900" font-family="monospace" text-anchor="middle" class="halo-text">OUT</text>
-        <text x="${p2.x}" y="${p2.y + 13}" fill="#94a3b8" font-size="7" font-weight="900" font-family="monospace" text-anchor="middle" class="halo-text">GND</text>
-        <text x="${p3.x}" y="${p3.y + 13}" fill="#f59e0b" font-size="7" font-weight="900" font-family="monospace" text-anchor="middle" class="halo-text">Vs</text>
+        <text x="${pOut.x + lblXOff}" y="${pOut.y + lblYOff}" fill="#38bdf8" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">OUT</text>
+        <text x="${pGnd.x + lblXOff}" y="${pGnd.y + lblYOff}" fill="#94a3b8" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">GND</text>
+        <text x="${pVs.x + lblXOff}" y="${pVs.y + lblYOff}" fill="#f59e0b" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">Vs</text>
 
         <!-- 360° Rotatable Photorealistic TSOP38238 IR Receiver Module -->
         <g transform="rotate(${rot}, ${cx}, ${cy})">
@@ -2891,29 +3056,66 @@
     }
 
     function renderSlideSwitchSvg(c, p, rot) {
-      const isHoriz = (rot === 0 || rot === 180);
-      let p2 = isHoriz ? { x: p.x + PITCH_PX, y: p.y } : { x: p.x, y: p.y + PITCH_PX };
-      let p3 = isHoriz ? { x: p.x + 2 * PITCH_PX, y: p.y } : { x: p.x, y: p.y + 2 * PITCH_PX };
-      const cx = p2.x;
-      const cy = p2.y;
+      const cIdx = getColIdx(c.col);
+      let p1, pCom, p2;
+
+      if (rot === 0) {
+        // Facing North (0°): Pin 1 Left, Pin 2 (COM) Center, Pin 3 (Pin 2) Right
+        p1   = holeToPos(c.col, c.row);
+        pCom = holeToPos(getColName(cIdx + 1), c.row);
+        p2   = holeToPos(getColName(cIdx + 2), c.row);
+      } else if (rot === 90) {
+        // Facing East (90° CW): Pin 1 Top, Pin 2 (COM) Center, Pin 3 (Pin 2) Bottom
+        p1   = holeToPos(c.col, c.row);
+        pCom = holeToPos(c.col, c.row + 1);
+        p2   = holeToPos(c.col, c.row + 2);
+      } else if (rot === 180) {
+        // Facing South (180° CW): Pin 1 Right, Pin 2 (COM) Center, Pin 3 (Pin 2) Left
+        p1   = holeToPos(getColName(cIdx + 2), c.row);
+        pCom = holeToPos(getColName(cIdx + 1), c.row);
+        p2   = holeToPos(c.col, c.row);
+      } else if (rot === 270) {
+        // Facing West (270° CW): Pin 1 Bottom, Pin 2 (COM) Center, Pin 3 (Pin 2) Top
+        p1   = holeToPos(c.col, c.row + 2);
+        pCom = holeToPos(c.col, c.row + 1);
+        p2   = holeToPos(c.col, c.row);
+      }
+
+      const cx = pCom.x;
+      const cy = pCom.y;
       const isRight = (c.state === 'right');
       const knobOffset = isRight ? 7 : -7;
 
+      let lblXOff = 0, lblYOff = 13, lblAnchor = 'middle';
+      if (rot === 180) {
+        lblXOff = 0;
+        lblYOff = -10;
+        lblAnchor = 'middle';
+      } else if (rot === 90) {
+        lblXOff = -13;
+        lblYOff = 3;
+        lblAnchor = 'end';
+      } else if (rot === 270) {
+        lblXOff = 13;
+        lblYOff = 3;
+        lblAnchor = 'start';
+      }
+
       return `
         <!-- Perfboard Through-Hole Solder Pads (Pin 1, Pin 2: COM, Pin 3) -->
-        <circle cx="${p.x}" cy="${p.y}" r="5.2" fill="url(#copperPad)" stroke="#38bdf8" stroke-width="1.3" />
-        <circle cx="${p.x}" cy="${p.y}" r="2.2" fill="#090d16" />
+        <circle cx="${p1.x}" cy="${p1.y}" r="5.2" fill="url(#copperPad)" stroke="#38bdf8" stroke-width="1.3" />
+        <circle cx="${p1.x}" cy="${p1.y}" r="2.2" fill="#090d16" />
 
-        <circle cx="${p2.x}" cy="${p2.y}" r="5.2" fill="url(#copperPad)" stroke="#f59e0b" stroke-width="1.3" />
+        <circle cx="${pCom.x}" cy="${pCom.y}" r="5.2" fill="url(#copperPad)" stroke="#f59e0b" stroke-width="1.3" />
+        <circle cx="${pCom.x}" cy="${pCom.y}" r="2.2" fill="#090d16" />
+
+        <circle cx="${p2.x}" cy="${p2.y}" r="5.2" fill="url(#copperPad)" stroke="#38bdf8" stroke-width="1.3" />
         <circle cx="${p2.x}" cy="${p2.y}" r="2.2" fill="#090d16" />
 
-        <circle cx="${p3.x}" cy="${p3.y}" r="5.2" fill="url(#copperPad)" stroke="#38bdf8" stroke-width="1.3" />
-        <circle cx="${p3.x}" cy="${p3.y}" r="2.2" fill="#090d16" />
-
         <!-- Pinout Identifiers on Perfboard -->
-        <text x="${p.x}" y="${p.y + 13}" fill="#38bdf8" font-size="7" font-weight="900" font-family="monospace" text-anchor="middle" class="halo-text">1</text>
-        <text x="${p2.x}" y="${p2.y + 13}" fill="#f59e0b" font-size="7" font-weight="900" font-family="monospace" text-anchor="middle" class="halo-text">COM</text>
-        <text x="${p3.x}" y="${p3.y + 13}" fill="#38bdf8" font-size="7" font-weight="900" font-family="monospace" text-anchor="middle" class="halo-text">2</text>
+        <text x="${p1.x + lblXOff}" y="${p1.y + lblYOff}" fill="#38bdf8" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">1</text>
+        <text x="${pCom.x + lblXOff}" y="${pCom.y + lblYOff}" fill="#f59e0b" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">COM</text>
+        <text x="${p2.x + lblXOff}" y="${p2.y + lblYOff}" fill="#38bdf8" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">2</text>
 
         <!-- 360° Rotatable SPDT Slide Switch Assembly -->
         <g transform="rotate(${rot}, ${cx}, ${cy})">
@@ -3011,6 +3213,200 @@
         <text x="${p.x}" y="${p.y + 3}" fill="#090d16" font-size="9" font-weight="900" font-family="monospace" text-anchor="middle">+</text>
         <circle cx="${p2.x}" cy="${p2.y}" r="6.5" fill="#475569" stroke="#ffffff" stroke-width="1.5" />
         <text x="${p2.x}" y="${p2.y + 3}" fill="#ffffff" font-size="9" font-weight="900" font-family="monospace" text-anchor="middle">-</text>
+      `;
+    }
+
+    function renderBattery18650Svg(c, p, rot) {
+      const cIdx = getColIdx(c.col);
+      const isHoriz = (rot === 90 || rot === 270);
+      const wHoles = isHoriz ? 21 : 5;
+      const hHoles = isHoriz ? 5 : 21;
+      const pStart = holeToPos(c.col, c.row);
+      const pEnd = holeToPos(getColName(cIdx + wHoles - 1), c.row + hHoles - 1);
+      const cx = (pStart.x + pEnd.x) / 2;
+      const cy = (pStart.y + pEnd.y) / 2;
+      const isBottom = (currentLayer === 'bottom');
+
+      // Terminal Pins (Pin 0: Positive [+], Pin 1: Negative [-])
+      const pinKeys = getComponentPins(c);
+      let padsHtml = '';
+      pinKeys.forEach((k, idx) => {
+        const parts = k.split('_');
+        const pos = holeToPos(parts[0], parseInt(parts[1], 10));
+        const isPos = (idx === 0);
+        let lblXOff = 0;
+        let lblYOff = isPos ? -9 : 14;
+        if (rot === 90) {
+          lblXOff = isPos ? 14 : -14;
+          lblYOff = 3.5;
+        } else if (rot === 270) {
+          lblXOff = isPos ? -14 : 14;
+          lblYOff = 3.5;
+        } else if (rot === 180) {
+          lblYOff = isPos ? 14 : -9;
+        }
+
+        padsHtml += `
+          <circle cx="${pos.x}" cy="${pos.y}" r="5.2" fill="url(#copperPad)" stroke="${isPos ? '#ef4444' : '#64748b'}" stroke-width="1.3" />
+          <circle cx="${pos.x}" cy="${pos.y}" r="2.2" fill="#090d16" />
+          <text x="${pos.x + lblXOff}" y="${pos.y + lblYOff}" fill="${isPos ? '#ef4444' : '#94a3b8'}" font-size="8" font-weight="900" font-family="monospace" text-anchor="middle" class="halo-text">${isPos ? '+' : '-'}</text>
+        `;
+      });
+
+      return `
+        <!-- Perfboard Through-Hole Solder Pads for Battery Terminals -->
+        ${padsHtml}
+
+        <!-- 360° Rotatable Realistic Bare 18650 Cylindrical Cell (No Bulky Cradle) -->
+        <g transform="translate(${cx}, ${cy}) rotate(${rot}) scale(${isBottom ? -1 : 1}, 1)">
+          <!-- Cylindrical Li-ion Cell Body (Cyan/Teal Heatshrink Sleeve) -->
+          <rect x="-56" y="-220" width="112" height="440" rx="12" fill="url(#bat18650Grad)" stroke="#0284c7" stroke-width="1.5" filter="url(#shadow)" />
+
+          <!-- Top (+) Anode Button Terminal & Crimp Ring -->
+          <rect x="-42" y="-228" width="84" height="8" rx="2" fill="#0c4a6e" stroke="#0284c7" stroke-width="0.8" />
+          <rect x="-20" y="-235" width="40" height="8" rx="2.5" fill="url(#usbGrad)" stroke="#cbd5e1" stroke-width="1.2" />
+          <!-- Nickel Solder Tab extending to perfboard hole -->
+          <path d="M 0 -235 L 0 -240" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round" />
+          <!-- Red (+) Polarity Indicator -->
+          <circle cx="0" cy="-200" r="9.5" fill="#dc2626" opacity="0.9" />
+          <text x="0" y="-196.5" fill="#ffffff" font-size="13" font-weight="900" font-family="monospace" text-anchor="middle">+</text>
+
+          <!-- Bottom (-) Cathode Terminal & Metal Base -->
+          <rect x="-48" y="220" width="96" height="8" rx="2" fill="url(#usbGrad)" stroke="#94a3b8" stroke-width="1" />
+          <!-- Nickel Solder Tab extending to perfboard hole -->
+          <path d="M 0 228 L 0 240" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round" />
+          <!-- Slate (-) Polarity Indicator -->
+          <circle cx="0" cy="200" r="9.5" fill="#334155" opacity="0.9" />
+          <text x="0" y="203.5" fill="#ffffff" font-size="15" font-weight="900" font-family="monospace" text-anchor="middle">-</text>
+
+          <!-- Specular 3D Cylindrical Sheen Highlights -->
+          <rect x="-42" y="-212" width="12" height="424" rx="6" fill="#ffffff" opacity="0.22" />
+          <line x1="-36" y1="-205" x2="-36" y2="205" stroke="#ffffff" stroke-width="1.8" opacity="0.35" stroke-linecap="round" />
+          <line x1="40" y1="-205" x2="40" y2="205" stroke="#0369a1" stroke-width="3" opacity="0.5" stroke-linecap="round" />
+
+          <!-- Silkscreen Battery Markings & Tech Specs -->
+          <text x="0" y="-70" fill="#ffffff" font-size="15" font-weight="900" font-family="sans-serif" text-anchor="middle" letter-spacing="3">18650</text>
+          <text x="0" y="-48" fill="#e0f2fe" font-size="11" font-weight="800" font-family="sans-serif" text-anchor="middle" letter-spacing="1">Li-ion RECHARGEABLE</text>
+          
+          <rect x="-46" y="-32" width="92" height="32" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1" opacity="0.85" />
+          <text x="0" y="-18" fill="#38bdf8" font-size="11" font-weight="900" font-family="monospace" text-anchor="middle">3.7V NOMINAL</text>
+          <text x="0" y="-4" fill="#facc15" font-size="10.5" font-weight="800" font-family="monospace" text-anchor="middle">${c.val || '2000mAh'}</text>
+
+          <text x="0" y="24" fill="#94a3b8" font-size="8" font-weight="700" font-family="monospace" text-anchor="middle">MAX CHARGE: 4.2V</text>
+          <text x="0" y="38" fill="#94a3b8" font-size="8" font-weight="700" font-family="monospace" text-anchor="middle">CAUTION: DO NOT SHORT</text>
+
+          <!-- Component Reference Badge -->
+          <rect x="-32" y="60" width="64" height="20" rx="4" fill="#0c4a6e" stroke="#0284c7" stroke-width="1" />
+          <text x="0" y="74" fill="#ffffff" font-size="10.5" font-weight="900" font-family="monospace" text-anchor="middle">${c.ref || 'BAT1'}</text>
+        </g>
+      `;
+    }
+
+    function renderTp4056Svg(c, p, rot) {
+      const cIdx = getColIdx(c.col);
+      const isHoriz = (rot === 0 || rot === 180);
+      const wHoles = isHoriz ? 11 : 7;
+      const hHoles = isHoriz ? 7 : 11;
+      const pStart = holeToPos(c.col, c.row);
+      const pEnd = holeToPos(getColName(cIdx + wHoles - 1), c.row + hHoles - 1);
+      const cx = (pStart.x + pEnd.x) / 2;
+      const cy = (pStart.y + pEnd.y) / 2;
+      const isBottom = (currentLayer === 'bottom');
+
+      // 6 Through-hole Solder Pads: [IN+, IN-, OUT+, B+, B-, OUT-]
+      const pinKeys = getComponentPins(c);
+      const padColors = ['#ef4444', '#64748b', '#f59e0b', '#dc2626', '#3b82f6', '#475569'];
+
+      let padsHtml = '';
+      pinKeys.forEach((k, idx) => {
+        const parts = k.split('_');
+        const pos = holeToPos(parts[0], parseInt(parts[1], 10));
+        const col = padColors[idx] || '#f59e0b';
+        padsHtml += `
+          <circle cx="${pos.x}" cy="${pos.y}" r="5.5" fill="url(#copperPad)" stroke="${col}" stroke-width="1.4" />
+          <circle cx="${pos.x}" cy="${pos.y}" r="2.4" fill="#090d16" />
+        `;
+      });
+
+      return `
+        <!-- Solder Pad Contacts on Perfboard -->
+        ${padsHtml}
+
+        <!-- 360° Rotatable TP4056 Module Assembly -->
+        <g transform="translate(${cx}, ${cy}) rotate(${rot}) scale(${isBottom ? -1 : 1}, 1)">
+          <!-- Main FR4 High-Density PCB Substrate (Royal Blue) -->
+          <rect x="-128" y="-79" width="256" height="158" rx="6" fill="url(#tp4056Grad)" stroke="#3b82f6" stroke-width="1.8" filter="url(#shadow)" opacity="0.97" />
+
+          <!-- White Silkscreen Perimeter Border -->
+          <rect x="-123" y="-74" width="246" height="148" rx="4" fill="none" stroke="#60a5fa" stroke-width="0.9" opacity="0.75" />
+
+          <!-- USB Type-C Receptacle (West Edge) -->
+          <g transform="translate(-128, 0)">
+            <rect x="-14" y="-22" width="22" height="44" rx="5" fill="url(#usbGrad)" stroke="#475569" stroke-width="1.5" />
+            <rect x="-11" y="-16" width="11" height="32" rx="3.5" fill="#090d16" />
+            <rect x="-8" y="-9" width="7" height="18" rx="1.5" fill="#f59e0b" />
+          </g>
+
+          <!-- Solder Pad Silkscreen Text Labels (Inside Module) -->
+          <!-- Input Side (Left) -->
+          <text x="-105" y="-62" fill="#ffffff" font-size="8" font-weight="900" font-family="monospace">IN+</text>
+          <text x="-105" y="70" fill="#ffffff" font-size="8" font-weight="900" font-family="monospace">IN-</text>
+
+          <!-- Output Side (Right) -->
+          <text x="78" y="-62" fill="#ffffff" font-size="8" font-weight="900" font-family="monospace">OUT+</text>
+          <text x="88" y="-18" fill="#ffffff" font-size="8" font-weight="900" font-family="monospace">B+</text>
+          <text x="88" y="26" fill="#ffffff" font-size="8" font-weight="900" font-family="monospace">B-</text>
+          <text x="78" y="70" fill="#ffffff" font-size="8" font-weight="900" font-family="monospace">OUT-</text>
+
+          <!-- Dual Status Indicator LEDs -->
+          <g transform="translate(-85, -28)">
+            <rect x="-6" y="-5" width="12" height="10" rx="1" fill="#7f1d1d" stroke="#ef4444" stroke-width="0.8" />
+            <circle cx="0" cy="0" r="2.8" fill="#ef4444" />
+            <text x="0" y="-8" fill="#fca5a5" font-size="6" font-weight="800" font-family="monospace" text-anchor="middle">CHRG</text>
+          </g>
+
+          <g transform="translate(-85, -5)">
+            <rect x="-6" y="-5" width="12" height="10" rx="1" fill="#1e3a8a" stroke="#38bdf8" stroke-width="0.8" />
+            <circle cx="0" cy="0" r="2.8" fill="#38bdf8" />
+            <text x="0" y="14" fill="#bae6fd" font-size="6" font-weight="800" font-family="monospace" text-anchor="middle">FULL</text>
+          </g>
+
+          <!-- TP4056 Linear Li-ion Charger IC (SOP-8) -->
+          <g transform="translate(-25, -15)">
+            <rect x="-20" y="-18" width="40" height="36" rx="2" fill="#090d16" stroke="#334155" stroke-width="1.2" />
+            <circle cx="-14" cy="-12" r="1.5" fill="#64748b" />
+            <text x="0" y="3" fill="#cbd5e1" font-size="7" font-weight="900" font-family="monospace" text-anchor="middle">TP4056</text>
+            <line x1="-15" y1="-21" x2="-15" y2="-18" stroke="#cbd5e1" stroke-width="1.6" />
+            <line x1="-5" y1="-21" x2="-5" y2="-18" stroke="#cbd5e1" stroke-width="1.6" />
+            <line x1="5" y1="-21" x2="5" y2="-18" stroke="#cbd5e1" stroke-width="1.6" />
+            <line x1="15" y1="-21" x2="15" y2="-18" stroke="#cbd5e1" stroke-width="1.6" />
+            <line x1="-15" y1="18" x2="-15" y2="21" stroke="#cbd5e1" stroke-width="1.6" />
+            <line x1="-5" y1="18" x2="-5" y2="21" stroke="#cbd5e1" stroke-width="1.6" />
+            <line x1="5" y1="18" x2="5" y2="21" stroke="#cbd5e1" stroke-width="1.6" />
+            <line x1="15" y1="18" x2="15" y2="21" stroke="#cbd5e1" stroke-width="1.6" />
+          </g>
+
+          <!-- DW01A Battery Protection IC (SOT-23-6) -->
+          <g transform="translate(30, -32)">
+            <rect x="-14" y="-10" width="28" height="20" rx="1.5" fill="#090d16" stroke="#334155" stroke-width="1" />
+            <text x="0" y="3" fill="#94a3b8" font-size="5.5" font-weight="700" font-family="monospace" text-anchor="middle">DW01A</text>
+          </g>
+
+          <!-- 8205A Dual N-Channel Power MOSFET (TSSOP-8) -->
+          <g transform="translate(30, 8)">
+            <rect x="-16" y="-12" width="32" height="24" rx="1.5" fill="#090d16" stroke="#334155" stroke-width="1" />
+            <text x="0" y="3" fill="#94a3b8" font-size="6" font-weight="700" font-family="monospace" text-anchor="middle">8205A</text>
+          </g>
+
+          <!-- Surface Mount Chip Resistors & Caps -->
+          <rect x="-60" y="10" width="10" height="18" rx="1" fill="#334155" stroke="#94a3b8" stroke-width="0.8" />
+          <rect x="-42" y="15" width="12" height="8" rx="1" fill="#d97706" stroke="#b45309" stroke-width="0.8" />
+
+          <!-- Silkscreen Module Branding & Ref -->
+          <text x="-25" y="38" fill="#ffffff" font-size="9" font-weight="800" font-family="sans-serif" text-anchor="middle" letter-spacing="1">TP4056 1A</text>
+          <text x="-25" y="50" fill="#93c5fd" font-size="6.5" font-weight="600" font-family="monospace" text-anchor="middle">LI-ION CHARGER</text>
+          <text x="-25" y="65" fill="#fbbf24" font-size="8" font-weight="900" font-family="monospace" text-anchor="middle">${c.ref || 'U'}</text>
+        </g>
       `;
     }
 
@@ -3587,6 +3983,58 @@
             pins.push(c.col + '_' + (c.row + i));
           }
         }
+      } else if (c.type === 'battery_18650') {
+        if (rot === 0) {
+          // Vertical 0°: Pin 0 Top (+) at row, Pin 1 Bottom (-) at row + 20
+          pins.push(getColName(cIdx + 2) + '_' + c.row);
+          pins.push(getColName(cIdx + 2) + '_' + (c.row + 20));
+        } else if (rot === 180) {
+          // Vertical 180°: Pin 0 Bottom (+) at row + 20, Pin 1 Top (-) at row
+          pins.push(getColName(cIdx + 2) + '_' + (c.row + 20));
+          pins.push(getColName(cIdx + 2) + '_' + c.row);
+        } else if (rot === 90) {
+          // Horizontal 90° CW: Pin 0 Right (+) at col + 20, Pin 1 Left (-) at col
+          pins.push(getColName(cIdx + 20) + '_' + (c.row + 2));
+          pins.push(c.col + '_' + (c.row + 2));
+        } else if (rot === 270) {
+          // Horizontal 270° CW: Pin 0 Left (+) at col, Pin 1 Right (-) at col + 20
+          pins.push(c.col + '_' + (c.row + 2));
+          pins.push(getColName(cIdx + 20) + '_' + (c.row + 2));
+        }
+      } else if (c.type === 'tp4056') {
+        if (rot === 0) {
+          // Horizontal: USB Left, Pads Right
+          pins.push(c.col + '_' + c.row);                     // IN+
+          pins.push(c.col + '_' + (c.row + 6));                 // IN-
+          pins.push(getColName(cIdx + 10) + '_' + c.row);       // OUT+
+          pins.push(getColName(cIdx + 10) + '_' + (c.row + 2)); // B+
+          pins.push(getColName(cIdx + 10) + '_' + (c.row + 4)); // B-
+          pins.push(getColName(cIdx + 10) + '_' + (c.row + 6)); // OUT-
+        } else if (rot === 180) {
+          // Horizontal Inverted: USB Right, Pads Left
+          pins.push(getColName(cIdx + 10) + '_' + (c.row + 6)); // IN+
+          pins.push(getColName(cIdx + 10) + '_' + c.row);       // IN-
+          pins.push(c.col + '_' + (c.row + 6));                 // OUT+
+          pins.push(c.col + '_' + (c.row + 4));                 // B+
+          pins.push(c.col + '_' + (c.row + 2));                 // B-
+          pins.push(c.col + '_' + c.row);                       // OUT-
+        } else if (rot === 90) {
+          // Vertical 90° CW: USB Top, Pads Bottom
+          pins.push(getColName(cIdx + 6) + '_' + c.row);        // IN+
+          pins.push(c.col + '_' + c.row);                       // IN-
+          pins.push(getColName(cIdx + 6) + '_' + (c.row + 10)); // OUT+
+          pins.push(getColName(cIdx + 4) + '_' + (c.row + 10)); // B+
+          pins.push(getColName(cIdx + 2) + '_' + (c.row + 10)); // B-
+          pins.push(c.col + '_' + (c.row + 10));                 // OUT-
+        } else if (rot === 270) {
+          // Vertical 270° CW: USB Bottom, Pads Top
+          pins.push(c.col + '_' + (c.row + 10));                 // IN+
+          pins.push(getColName(cIdx + 6) + '_' + (c.row + 10)); // IN-
+          pins.push(c.col + '_' + c.row);                       // OUT+
+          pins.push(getColName(cIdx + 2) + '_' + c.row);        // B+
+          pins.push(getColName(cIdx + 4) + '_' + c.row);        // B-
+          pins.push(getColName(cIdx + 6) + '_' + c.row);        // OUT-
+        }
       } else {
         pins.push(c.col + '_' + c.row);
       }
@@ -3646,6 +4094,8 @@
         pico: 'RP2040 Pico',
         nano: 'Arduino Nano',
         esp32: 'ESP32 NodeMCU',
+        battery_18650: '18650 Battery (3.7V 2000mAh)',
+        tp4056: 'TP4056 Li-ion Charger',
         resistor: 'Resistor 1/4W',
         ir_led: 'IR LED 940nm',
         led_red: 'Red LED 5mm',
@@ -3664,6 +4114,8 @@
         pico: 'U1',
         nano: 'U1',
         esp32: 'U1',
+        battery_18650: 'BAT',
+        tp4056: 'U',
         resistor: 'R',
         ir_led: 'LED',
         led_red: 'LED',
@@ -3690,8 +4142,10 @@
         col: startCol,
         row: startRow,
         rotation: (type === 'pico' ? 90 : 0),
-        val: (type === 'resistor' ? '220Ω' : (type === 'button' ? 'K' : ''))
+        val: (type === 'resistor' ? '220Ω' : (type === 'button' ? 'K' : (type === 'battery_18650' ? '2000mAh' : '')))
       };
+
+      clampComponent(components[id]);
 
       renderComponents();
       selectItem('comp', id);
@@ -3882,6 +4336,60 @@
               <input type="text" id="editCompVal" class="size-input" value="${c.label || 'BTN'}" style="width:85px; text-align:left; font-weight:700;">
             </div>
           `;
+        } else if (c.type === 'ir_led' || c.type === 'led_red') {
+          customFields = `
+            <div class="prop-row" style="margin-top:6px;">
+              <span class="prop-label">Lead Standoff / Height:</span>
+              <select id="editCompLeadExt" class="preset-select" style="width:140px;">
+                <option value="0" ${(c.leadExt || 0) === 0 ? 'selected' : ''}>Standard (Flush)</option>
+                <option value="1" ${(c.leadExt || 0) === 1 ? 'selected' : ''}>+1 Hole (+2.54mm)</option>
+                <option value="2" ${(c.leadExt || 0) === 2 ? 'selected' : ''}>+2 Holes (+5.08mm)</option>
+                <option value="3" ${(c.leadExt || 0) === 3 ? 'selected' : ''}>+3 Holes (+7.62mm)</option>
+              </select>
+            </div>
+            <div class="prop-row" style="margin-top:4px;">
+              <span class="prop-label">Package:</span>
+              <span class="prop-value">5mm T-1 3/4 Through-Hole</span>
+            </div>
+            <div class="prop-row" style="margin-top:4px;">
+              <span class="prop-label">Surface Alignment:</span>
+              <span class="prop-value" style="color:#38bdf8; font-size:11px;">${(c.leadExt || 0) > 0 ? 'Extended Standoff Level' : 'Standard Board Level'}</span>
+            </div>
+          `;
+        } else if (c.type === 'battery_18650') {
+          customFields = `
+            <div class="prop-row" style="margin-top:6px;">
+              <span class="prop-label">Voltage:</span>
+              <span class="prop-value" style="color:#38bdf8; font-weight:700;">3.7V Nominal (4.2V Max)</span>
+            </div>
+            <div class="prop-row" style="margin-top:4px;">
+              <span class="prop-label">Capacity:</span>
+              <input type="text" id="editCompVal" class="size-input" value="${c.val || '2000mAh'}" style="width:85px; text-align:left; font-weight:700;">
+            </div>
+            <div class="prop-row" style="margin-top:4px;">
+              <span class="prop-label">Chemistry:</span>
+              <span class="prop-value">Lithium-ion (18650 Cylindrical)</span>
+            </div>
+          `;
+        } else if (c.type === 'tp4056') {
+          customFields = `
+            <div class="prop-row" style="margin-top:6px;">
+              <span class="prop-label">Charge Current:</span>
+              <span class="prop-value" style="color:#38bdf8; font-weight:700;">1A Max (Linear CC/CV)</span>
+            </div>
+            <div class="prop-row" style="margin-top:4px;">
+              <span class="prop-label">Full Charge:</span>
+              <span class="prop-value">4.2V ± 1%</span>
+            </div>
+            <div class="prop-row" style="margin-top:4px;">
+              <span class="prop-label">Protection:</span>
+              <span class="prop-value">DW01A (Overcharge / Discharge)</span>
+            </div>
+            <div class="prop-row" style="margin-top:4px;">
+              <span class="prop-label">Solder Pads:</span>
+              <span class="prop-value" style="color:#f59e0b; font-weight:700;">IN+, IN-, B+, B-, OUT+, OUT-</span>
+            </div>
+          `;
         }
 
         detDiv.innerHTML = `
@@ -3935,6 +4443,16 @@
           spanSel.addEventListener('change', (e) => {
             c.span = parseInt(e.target.value, 10);
             renderComponents();
+          });
+        }
+
+        // Lead standoff / height selector for LEDs
+        const leadExtSel = document.getElementById('editCompLeadExt');
+        if (leadExtSel) {
+          leadExtSel.addEventListener('change', (e) => {
+            c.leadExt = parseInt(e.target.value, 10) || 0;
+            renderComponents();
+            updateSelectionInspector();
           });
         }
 
@@ -4150,6 +4668,12 @@
       if (c.type === 'slide_switch') {
         return 'Slide Switch (SPDT 3-Pin)';
       }
+      if (c.type === 'battery_18650') {
+        return `18650 Li-ion Battery (${c.val || '3.7V 2000mAh'})`;
+      }
+      if (c.type === 'tp4056') {
+        return 'TP4056 1S Li-ion Charger & Protection Module';
+      }
       if (c.type === 'power_pad') {
         return 'Battery / Power Terminal';
       }
@@ -4207,7 +4731,51 @@
     const btnSidebarLoad = document.getElementById('btnSidebarLoad');
     if (btnSidebarLoad) btnSidebarLoad.addEventListener('click', () => document.getElementById('btnLoadJson').click());
 
-    document.getElementById('btnSaveJson').addEventListener('click', () => {
+    // -------------------------------------------------------------
+    // PROJECT DATA LOAD & SAVE ENGINE
+    // -------------------------------------------------------------
+    function loadProjectData(loaded, notify = false) {
+      if (!loaded) return false;
+      try {
+        if (loaded.customBoardColor) setCustomBoardColor(loaded.customBoardColor, false);
+        if (loaded.viewMode) setThemeMode(loaded.viewMode);
+        if (loaded.boardTheme) setBoardTheme(loaded.boardTheme);
+        if (loaded.board) {
+          board = loaded.board;
+          const inCols = document.getElementById('inputCols');
+          const inRows = document.getElementById('inputRows');
+          if (inCols) inCols.value = board.cols;
+          if (inRows) inRows.value = board.rows;
+        }
+        components = loaded.components || {};
+        wires = loaded.wires || [];
+        welds = loaded.welds || {};
+        renderBoard();
+        if (notify) alert('Project loaded successfully!');
+        return true;
+      } catch (err) {
+        console.error('Error applying project data:', err);
+        if (notify) alert('Failed to parse project data.');
+        return false;
+      }
+    }
+
+    function getProjectBaseName() {
+      let base = 'pcb_design_v2';
+      try {
+        const p = window.location.pathname.split('/').pop();
+        if (p && p.toLowerCase().includes('.html')) {
+          base = p.replace(/\.html?$/i, '');
+        }
+      } catch (e) { }
+      return base;
+    }
+
+    function getProjectFileName() {
+      return `${getProjectBaseName()}.json`;
+    }
+
+    async function saveProjectToFile(suggestedName = getProjectFileName(), isDefault = false) {
       const state = {
         board,
         boardTheme,
@@ -4218,16 +4786,102 @@
         welds,
         savedAt: new Date().toISOString()
       };
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const jsonStr = JSON.stringify(state, null, 2);
+
+      // 1. Store in browser localStorage for auto-restore on page open / refresh
+      try {
+        localStorage.setItem('protoboard_default_project', jsonStr);
+      } catch (err) {
+        console.warn('LocalStorage error while saving project:', err);
+      }
+
+      // 2. Try modern File System Access API (direct file write to project folder)
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: suggestedName,
+            types: [{
+              description: 'JSON Circuit File',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          alert(`★ Project saved!\n\n1. Stored in browser storage (loads automatically on refresh).\n2. Saved directly to "${handle.name}" in your project folder.`);
+          return true;
+        } catch (err) {
+          if (err.name === 'AbortError') return false; // user cancelled dialog
+          console.warn('showSaveFilePicker error, falling back to download:', err);
+        }
+      }
+
+      // 3. Standard file download directly named for the project folder / Flask
+      const blob = new Blob([jsonStr], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `perfboard_cad_${board.cols}x${board.rows}.json`;
+      a.download = suggestedName;
       a.click();
+
+      alert(`★ Project Saved!\n\n1. Stored in browser storage (loads automatically on refresh).\n2. Downloaded "${suggestedName}" for your project folder / Flask backend.`);
+      return true;
+    }
+
+    function saveAsBrowserDefault() {
+      const state = {
+        board,
+        boardTheme,
+        customBoardColor,
+        viewMode: currentThemeMode,
+        components,
+        wires,
+        welds,
+        savedAt: new Date().toISOString()
+      };
+      const jsonStr = JSON.stringify(state, null, 2);
+
+      try {
+        localStorage.setItem('protoboard_default_project', jsonStr);
+        alert('★ Saved as default in browser!\n\nThis circuit design will load automatically every time you open or refresh this page.\n(No file downloaded)');
+      } catch (err) {
+        console.warn('LocalStorage error while saving default project:', err);
+        alert('Could not save to browser: ' + err.message);
+      }
+    }
+
+    const btnSaveDefault = document.getElementById('btnSaveDefault');
+    if (btnSaveDefault) {
+      btnSaveDefault.addEventListener('click', saveAsBrowserDefault);
+    }
+
+    document.getElementById('btnSaveJson').addEventListener('click', () => {
+      saveProjectToFile(getProjectFileName(), false);
     });
 
-    document.getElementById('btnLoadJson').addEventListener('click', () => {
+    async function openProjectFilePicker() {
+      if (window.showOpenFilePicker) {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{
+              description: 'JSON Circuit File',
+              accept: { 'application/json': ['.json'] }
+            }],
+            multiple: false
+          });
+          const file = await handle.getFile();
+          const text = await file.text();
+          const data = JSON.parse(text);
+          loadProjectData(data, true);
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          console.warn('showOpenFilePicker error, using file input fallback:', err);
+        }
+      }
       document.getElementById('fileInput').click();
-    });
+    }
+
+    document.getElementById('btnLoadJson').addEventListener('click', openProjectFilePicker);
 
     document.getElementById('fileInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -4236,19 +4890,7 @@
       reader.onload = (evt) => {
         try {
           const loaded = JSON.parse(evt.target.result);
-          if (loaded.customBoardColor) setCustomBoardColor(loaded.customBoardColor, false);
-          if (loaded.viewMode) setThemeMode(loaded.viewMode);
-          if (loaded.boardTheme) setBoardTheme(loaded.boardTheme);
-          if (loaded.board) {
-            board = loaded.board;
-            document.getElementById('inputCols').value = board.cols;
-            document.getElementById('inputRows').value = board.rows;
-          }
-          components = loaded.components || {};
-          wires = loaded.wires || [];
-          welds = loaded.welds || {};
-          renderBoard();
-          alert('Project loaded successfully!');
+          loadProjectData(loaded, true);
         } catch (err) {
           alert('Failed to parse JSON file.');
         }
@@ -4285,11 +4927,11 @@
       const label = document.getElementById('themeToggleLabel');
 
       if (mode === 'light') {
-        document.body.classList.add('light-theme');
+        if (document.body) document.body.classList.add('light-theme');
         if (icon) icon.textContent = '🌙';
         if (label) label.textContent = 'Dark Mode';
       } else {
-        document.body.classList.remove('light-theme');
+        if (document.body) document.body.classList.remove('light-theme');
         if (icon) icon.textContent = '☀️';
         if (label) label.textContent = 'Light Mode';
       }
@@ -4336,9 +4978,9 @@
         rotation: 90
       };
 
-      // 2. IR LEDs (Row 1 & Row 2)
-      components['led1'] = { id: 'led1', type: 'ir_led', name: 'IR LED 1', ref: 'LED1', col: 'D', row: 1, rotation: 0 };
-      components['led2'] = { id: 'led2', type: 'ir_led', name: 'IR LED 2', ref: 'LED2', col: 'H', row: 2, rotation: 0 };
+      // 2. IR LEDs (Row 1 & Row 2 - LED2 extended by 1 hole so both align at same surface level)
+      components['led1'] = { id: 'led1', type: 'ir_led', name: 'IR LED 1', ref: 'LED1', col: 'D', row: 1, rotation: 0, leadExt: 0 };
+      components['led2'] = { id: 'led2', type: 'ir_led', name: 'IR LED 2', ref: 'LED2', col: 'H', row: 2, rotation: 0, leadExt: 1 };
 
       // 3. Resistors
       components['r1'] = { id: 'r1', type: 'resistor', name: 'R1 (220Ω Base)', ref: 'R1', col: 'M', row: 1, rotation: 0, val: '220Ω' };
@@ -4372,8 +5014,59 @@
       renderBoard();
     }
 
-    // Initialize CAD board on load
-    loadInitialTemplate();
+    function initDefaultProject() {
+      // 1. First priority: Check browser localStorage for instant auto-restore
+      try {
+        const savedDefault = localStorage.getItem('protoboard_default_project');
+        if (savedDefault) {
+          const parsed = JSON.parse(savedDefault);
+          if (loadProjectData(parsed, false)) {
+            console.log('Loaded default project from browser storage.');
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Error reading default from localStorage:', e);
+      }
+
+      const targetJson = getProjectFileName(); // e.g. "pcb_design_v2.json"
+
+      // 2. Second priority: Try fetching target JSON file (works seamlessly on Flask / web server)
+      fetch('./' + targetJson)
+        .then(res => {
+          if (!res.ok) throw new Error('Status not OK');
+          return res.json();
+        })
+        .then(jsonData => {
+          if (loadProjectData(jsonData, false)) {
+            console.log(`Loaded project circuit from file: ${targetJson}`);
+          } else {
+            loadInitialTemplate();
+          }
+        })
+        .catch(() => {
+          // 3. Fallback: Try fetching circuit_default.json
+          fetch('./circuit_default.json')
+            .then(res => {
+              if (!res.ok) throw new Error('Status not OK');
+              return res.json();
+            })
+            .then(jsonData => {
+              if (loadProjectData(jsonData, false)) {
+                console.log('Loaded project circuit from file: circuit_default.json');
+              } else {
+                loadInitialTemplate();
+              }
+            })
+            .catch(() => {
+              // 4. Default: Built-in template
+              loadInitialTemplate();
+            });
+        });
+    }
+
+    // Initialize CAD board on load (loads default project)
+    initDefaultProject();
   </script>
 </body>
 
