@@ -38,7 +38,7 @@ fi
 source .venv/bin/activate
 pip install -r requirements.txt
 
-SOURCE_SERVICE="${APP_DIR}/scripts/remote.service"
+SOURCE_SERVICE="${APP_DIR}/scripts/universal-ir-remote.service"
 
 # 3. Copy remote.service to systemd (overwrite if already exists)
 
