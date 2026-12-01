@@ -964,8 +964,21 @@
     }
 
     .wire-path {
-      cursor: pointer;
+      cursor: move;
       transition: stroke-width 0.15s;
+    }
+
+    .wire-hit {
+      cursor: move;
+    }
+
+    .wire-handle {
+      cursor: grab;
+      transition: r 0.1s;
+    }
+
+    .wire-handle:active {
+      cursor: grabbing;
     }
 
     .wire-path:hover {
@@ -1086,14 +1099,14 @@
 
     <!-- ACTIONS: PROMINENT SAVE & LOAD + VIEW MODE + ROTATE + CLEAR -->
     <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-      <!-- SAVE & LOAD BUTTONS (Project Folder File Based) -->
-      <button class="btn-action btn-save" id="btnSaveJson" title="Save Project File (saves .json near this HTML file)">
+      <!-- DOWNLOAD, LOAD & SAVE DEFAULT BUTTONS -->
+      <button class="btn-action btn-save" id="btnSaveJson" title="Download / Export Project as JSON">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-          <polyline points="17 21 17 13 7 13 7 21" />
-          <polyline points="7 3 7 8 15 8" />
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
         </svg>
-        Save
+        Download
       </button>
       <button class="btn-action btn-load" id="btnLoadJson" title="Load Project File (.json from project folder)">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -1936,9 +1949,13 @@
     let startMouseX = 0;
     let startMouseY = 0;
 
-    // Dragging Components
+    // Dragging Components & Wires
     let isDraggingComp = false;
     let dragCompId = null;
+    let isDraggingWire = false;
+    let dragWireId = null;
+    let wireDragEndpoint = null; // 'both' | 'from' | 'to'
+    let wireOrigPos = null;
     let dragStartGrid = null;
     let compOrigPos = null;
 
@@ -2090,7 +2107,7 @@
     function renderWelds() {
       const g = document.getElementById('weldsLayer');
       if (currentLayer === 'top') {
-        g.style.opacity = '0.35';
+        g.style.opacity = '0.25';
       } else {
         g.style.opacity = '1';
       }
@@ -2107,7 +2124,7 @@
 
         html += `
           <g class="weld-blob" data-weld-key="${k}">
-            <title>Solder Weld Joint at ${w.col}${w.row} (Restricts Wire Movement)</title>
+            <title>Solder Weld Joint at ${w.col}${w.row}</title>
             <circle cx="${p.x}" cy="${p.y}" r="7.5" fill="url(#weldGrad)" stroke="${isSel ? '#38bdf8' : '#cbd5e1'}" stroke-width="${isSel ? '2' : '1'}" />
             <circle cx="${p.x - 1.5}" cy="${p.y - 1.5}" r="2" fill="#ffffff" opacity="0.8" />
           </g>
@@ -2143,7 +2160,9 @@
 
         const wireSvg = `
           <g data-wire-id="${wire.id}">
-            <title>Wire: ${wire.from.col}${wire.from.row} ➔ ${wire.to.col}${wire.to.row} (${wire.layer || 'bottom'})</title>
+            <title>Wire: ${wire.from.col}${wire.from.row} ➔ ${wire.to.col}${wire.to.row} (${wire.layer || 'bottom'}) — Drag to move</title>
+            <!-- Wide transparent hit-target for easy selection & dragging -->
+            <path d="${pathD}" fill="none" stroke="transparent" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" class="wire-hit" />
             <!-- Wire Outer -->
             <path d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round" class="wire-path ${isSel ? 'selected' : ''}" />
             <!-- Inner Highlight -->
@@ -2163,7 +2182,7 @@
 
       if (currentLayer === 'top') {
         gTop.style.opacity = '1';
-        gBottom.style.opacity = '0.55';
+        gBottom.style.opacity = '0.2';
       } else if (currentLayer === 'bottom') {
         gTop.style.opacity = '0.2';
         gBottom.style.opacity = '1';
@@ -2171,6 +2190,55 @@
         gTop.style.opacity = '1';
         gBottom.style.opacity = '1';
       }
+
+      renderWireHandles();
+    }
+
+    function renderWireHandles() {
+      if (activeTool === 'wire' && wireStartHole) return;
+      const g = document.getElementById('interactionLayer');
+      if (!g) return;
+      if (activeTool !== 'select' || selectedType !== 'wire' || !selectedId) {
+        g.innerHTML = '';
+        return;
+      }
+      const w = wires.find(wire => wire.id === selectedId);
+      if (!w) {
+        g.innerHTML = '';
+        return;
+      }
+      const p1 = holeToPos(w.from.col, w.from.row);
+      const p2 = holeToPos(w.to.col, w.to.row);
+      g.innerHTML = `
+        <circle cx="${p1.x}" cy="${p1.y}" r="7.5" fill="#38bdf8" fill-opacity="0.35" stroke="#ffffff" stroke-width="1.8" class="wire-handle" data-wire-handle="from">
+          <title>Drag to move From endpoint (${w.from.col}${w.from.row})</title>
+        </circle>
+        <circle cx="${p2.x}" cy="${p2.y}" r="7.5" fill="#f59e0b" fill-opacity="0.35" stroke="#ffffff" stroke-width="1.8" class="wire-handle" data-wire-handle="to">
+          <title>Drag to move To endpoint (${w.to.col}${w.to.row})</title>
+        </circle>
+      `;
+    }
+
+    function clampWireCoords(wire, c1, r1, c2, r2, colDiff = 0, rowDiff = 0) {
+      const minC = Math.min(c1, c2);
+      const maxC = Math.max(c1, c2);
+      const minR = Math.min(r1, r2);
+      const maxR = Math.max(r1, r2);
+
+      const clampedColDiff = Math.max(-minC, Math.min(board.cols - 1 - maxC, colDiff));
+      const clampedRowDiff = Math.max(1 - minR, Math.min(board.rows - maxR, rowDiff));
+
+      wire.from = { col: getColName(c1 + clampedColDiff), row: r1 + clampedRowDiff };
+      wire.to   = { col: getColName(c2 + clampedColDiff), row: r2 + clampedRowDiff };
+    }
+
+    function moveWireByDelta(wire, origFrom, origTo, colDiff, rowDiff) {
+      clampWireCoords(
+        wire,
+        getColIdx(origFrom.col), origFrom.row,
+        getColIdx(origTo.col), origTo.row,
+        colDiff, rowDiff
+      );
     }
 
     function renderComponents() {
@@ -2364,7 +2432,7 @@
 
       // 1. UNIFIED REALISTIC PHYSICAL BOARD BODY (Mathematically verified zero-collision layout)
       const physicalBody = `
-        <g transform="translate(${cx}, ${cy}) rotate(${bodyAngle}) scale(${currentLayer === 'bottom' ? -1 : 1}, 1)">
+        <g transform="translate(${cx}, ${cy}) scale(${currentLayer === 'bottom' ? -1 : 1}, 1) rotate(${bodyAngle})">
           <!-- Main FR4 High-Density PCB Substrate -->
           <rect x="${-pcbLen / 2}" y="${-pcbWid / 2}" width="${pcbLen}" height="${pcbWid}" rx="8" fill="url(#picoGrad)" stroke="#10b981" stroke-width="1.8" filter="url(#shadow)" opacity="0.97" />
 
@@ -3234,13 +3302,14 @@
         const parts = k.split('_');
         const pos = holeToPos(parts[0], parseInt(parts[1], 10));
         const isPos = (idx === 0);
+        const mirrorSign = isBottom ? -1 : 1;
         let lblXOff = 0;
         let lblYOff = isPos ? -9 : 14;
         if (rot === 90) {
-          lblXOff = isPos ? 14 : -14;
+          lblXOff = (isPos ? 14 : -14) * mirrorSign;
           lblYOff = 3.5;
         } else if (rot === 270) {
-          lblXOff = isPos ? -14 : 14;
+          lblXOff = (isPos ? -14 : 14) * mirrorSign;
           lblYOff = 3.5;
         } else if (rot === 180) {
           lblYOff = isPos ? 14 : -9;
@@ -3258,7 +3327,7 @@
         ${padsHtml}
 
         <!-- 360° Rotatable Realistic Bare 18650 Cylindrical Cell (No Bulky Cradle) -->
-        <g transform="translate(${cx}, ${cy}) rotate(${rot}) scale(${isBottom ? -1 : 1}, 1)">
+        <g transform="translate(${cx}, ${cy}) scale(${isBottom ? -1 : 1}, 1) rotate(${rot})">
           <!-- Cylindrical Li-ion Cell Body (Cyan/Teal Heatshrink Sleeve) -->
           <rect x="-56" y="-220" width="112" height="440" rx="12" fill="url(#bat18650Grad)" stroke="#0284c7" stroke-width="1.5" filter="url(#shadow)" />
 
@@ -3333,7 +3402,7 @@
         ${padsHtml}
 
         <!-- 360° Rotatable TP4056 Module Assembly -->
-        <g transform="translate(${cx}, ${cy}) rotate(${rot}) scale(${isBottom ? -1 : 1}, 1)">
+        <g transform="translate(${cx}, ${cy}) scale(${isBottom ? -1 : 1}, 1) rotate(${rot})">
           <!-- Main FR4 High-Density PCB Substrate (Royal Blue) -->
           <rect x="-128" y="-79" width="256" height="158" rx="6" fill="url(#tp4056Grad)" stroke="#3b82f6" stroke-width="1.8" filter="url(#shadow)" opacity="0.97" />
 
@@ -3442,10 +3511,12 @@
       const palette = document.getElementById('wirePalette');
       if (tool === 'wire') {
         palette.classList.add('visible');
+        clearInteractionLayer();
       } else {
         palette.classList.remove('visible');
         clearInteractionLayer();
         wireStartHole = null;
+        renderWireHandles();
       }
     }
 
@@ -3684,7 +3755,7 @@
       // 4. ERASE TOOL
       if (activeTool === 'erase') {
         const compEl = e.target.closest('.draggable-comp');
-        const wireEl = e.target.closest('.wire-path');
+        const wireEl = e.target.closest('[data-wire-id]');
         const weldEl = e.target.closest('.weld-blob');
 
         if (compEl) {
@@ -3693,7 +3764,7 @@
           renderComponents();
           selectItem(null);
         } else if (wireEl) {
-          const wId = wireEl.parentElement.getAttribute('data-wire-id');
+          const wId = wireEl.getAttribute('data-wire-id');
           wires = wires.filter(w => w.id !== wId);
           renderWires();
           selectItem(null);
@@ -3708,9 +3779,23 @@
 
       // 5. SELECT / MOVE TOOL
       if (activeTool === 'select') {
+        const wireHandleEl = e.target.closest('.wire-handle');
         const compEl = e.target.closest('.draggable-comp');
-        const wireEl = e.target.closest('.wire-path');
+        const wireEl = e.target.closest('[data-wire-id]');
         const weldEl = e.target.closest('.weld-blob');
+
+        if (wireHandleEl && selectedType === 'wire' && selectedId) {
+          const w = wires.find(wire => wire.id === selectedId);
+          if (w) {
+            isDraggingWire = true;
+            dragWireId = w.id;
+            wireDragEndpoint = wireHandleEl.getAttribute('data-wire-handle');
+            wireOrigPos = { from: { ...w.from }, to: { ...w.to } };
+            dragStartGrid = hole || { ...w[wireDragEndpoint] };
+            e.stopPropagation();
+            return;
+          }
+        }
 
         if (compEl) {
           const compId = compEl.getAttribute('data-comp-id');
@@ -3725,8 +3810,17 @@
         }
 
         if (wireEl) {
-          const wId = wireEl.parentElement.getAttribute('data-wire-id');
+          const wId = wireEl.getAttribute('data-wire-id');
           selectItem('wire', wId);
+
+          const w = wires.find(wire => wire.id === wId);
+          if (w) {
+            isDraggingWire = true;
+            dragWireId = wId;
+            wireDragEndpoint = 'both';
+            wireOrigPos = { from: { ...w.from }, to: { ...w.to } };
+            dragStartGrid = hole || { ...w.from };
+          }
           e.stopPropagation();
           return;
         }
@@ -3778,6 +3872,27 @@
         return;
       }
 
+      // Dragging Wire (Whole wire or single endpoint handle)
+      if (isDraggingWire && dragWireId) {
+        const w = wires.find(wire => wire.id === dragWireId);
+        if (w && hole && dragStartGrid) {
+          if (wireDragEndpoint === 'from' || wireDragEndpoint === 'to') {
+            const other = (wireDragEndpoint === 'from') ? w.to : w.from;
+            if (hole.col !== other.col || hole.row !== other.row) {
+              w[wireDragEndpoint] = { col: hole.col, row: hole.row };
+            }
+          } else {
+            const colDiff = getColIdx(hole.col) - getColIdx(dragStartGrid.col);
+            const rowDiff = hole.row - dragStartGrid.row;
+            moveWireByDelta(w, wireOrigPos.from, wireOrigPos.to, colDiff, rowDiff);
+          }
+
+          renderWires();
+          updateSelectionInspector();
+        }
+        return;
+      }
+
       // Rubber-band Wire Preview (Point-to-point / direct with diagonals)
       if (activeTool === 'wire' && wireStartHole) {
         const p1 = holeToPos(wireStartHole.col, wireStartHole.row);
@@ -3805,6 +3920,13 @@
       if (isDraggingComp) {
         isDraggingComp = false;
         dragCompId = null;
+        renderAllEntities();
+      }
+      if (isDraggingWire) {
+        isDraggingWire = false;
+        dragWireId = null;
+        wireDragEndpoint = null;
+        wireOrigPos = null;
         renderAllEntities();
       }
     });
@@ -4169,6 +4291,30 @@
         clampComponent(c);
         renderComponents();
         updateSelectionInspector();
+      } else if (selectedType === 'wire' && selectedId) {
+        const w = wires.find(wire => wire.id === selectedId);
+        if (!w) return;
+        const c1 = getColIdx(w.from.col);
+        const c2 = getColIdx(w.to.col);
+        const r1 = w.from.row;
+        const r2 = w.to.row;
+        const cx = Math.round((c1 + c2) / 2);
+        const cy = Math.round((r1 + r2) / 2);
+
+        const rotPt = (px, py) => {
+          const dx = px - cx;
+          const dy = py - cy;
+          return {
+            x: dir >= 0 ? (cx - dy) : (cx + dy),
+            y: dir >= 0 ? (cy + dx) : (cy - dx)
+          };
+        };
+
+        const p1 = rotPt(c1, r1);
+        const p2 = rotPt(c2, r2);
+        clampWireCoords(w, p1.x, p1.y, p2.x, p2.y);
+        renderWires();
+        updateSelectionInspector();
       }
     }
 
@@ -4255,6 +4401,7 @@
         if (el) el.classList.add('selected');
       }
 
+      renderWireHandles();
       updateSelectionInspector();
     }
 
@@ -4272,7 +4419,7 @@
 
       actDiv.style.display = 'flex';
       const rotBtn = document.getElementById('btnInspectRotate');
-      if (rotBtn) rotBtn.style.display = (selectedType === 'comp') ? 'flex' : 'none';
+      if (rotBtn) rotBtn.style.display = (selectedType === 'comp' || selectedType === 'wire') ? 'flex' : 'none';
 
       if (selectedType === 'comp') {
         const c = components[selectedId];
@@ -4760,12 +4907,8 @@
       }
     }
 
-    function getProjectFileName() {
-      return 'circuit_default.json';
-    }
-
-    async function saveProjectToFile(suggestedName = getProjectFileName(), isDefault = false) {
-      const state = {
+    function serializeProjectState() {
+      return JSON.stringify({
         board,
         boardTheme,
         customBoardColor,
@@ -4774,78 +4917,11 @@
         wires,
         welds,
         savedAt: new Date().toISOString()
-      };
-      const jsonStr = JSON.stringify(state, null, 2);
-
-      // 1. Store in browser localStorage for auto-restore on page open / refresh
-      try {
-        localStorage.setItem('protoboard_default_project', jsonStr);
-      } catch (err) {
-        console.warn('LocalStorage error while saving project:', err);
-      }
-
-      // 2. If running on FastAPI server, save directly into models/
-      if (window.location.protocol.startsWith('http')) {
-        try {
-          const res = await fetch(`/api/models/${suggestedName}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: jsonStr
-          });
-          if (res.ok) {
-            const data = await res.json();
-            alert(`★ Saved to models folder!\n\n1. Stored in browser storage.\n2. Written to "${data.file}" in your project folder.`);
-            return true;
-          }
-        } catch (e) {
-          console.warn('Server save to models/ failed, falling back:', e);
-        }
-      }
-
-      // 3. Try modern File System Access API (direct file write to project folder)
-      if (window.showSaveFilePicker) {
-        try {
-          const handle = await window.showSaveFilePicker({
-            suggestedName: suggestedName,
-            types: [{
-              description: 'JSON Circuit File',
-              accept: { 'application/json': ['.json'] }
-            }]
-          });
-          const writable = await handle.createWritable();
-          await writable.write(jsonStr);
-          await writable.close();
-          alert(`★ Project saved!\n\n1. Stored in browser storage (loads automatically on refresh).\n2. Saved directly to "${handle.name}" in your project folder.`);
-          return true;
-        } catch (err) {
-          if (err.name === 'AbortError') return false; // user cancelled dialog
-          console.warn('showSaveFilePicker error, falling back to download:', err);
-        }
-      }
-
-      // 4. Standard file download directly named for the project folder
-      const blob = new Blob([jsonStr], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = suggestedName;
-      a.click();
-
-      alert(`★ Project Saved!\n\n1. Stored in browser storage (loads automatically on refresh).\n2. Downloaded "${suggestedName}" (save into models/ in your project folder).`);
-      return true;
+      }, null, 2);
     }
 
     async function saveAsBrowserDefault() {
-      const state = {
-        board,
-        boardTheme,
-        customBoardColor,
-        viewMode: currentThemeMode,
-        components,
-        wires,
-        welds,
-        savedAt: new Date().toISOString()
-      };
-      const jsonStr = JSON.stringify(state, null, 2);
+      const jsonStr = serializeProjectState();
 
       // 1. Store in browser localStorage
       try {
@@ -4880,9 +4956,18 @@
       btnSaveDefault.addEventListener('click', saveAsBrowserDefault);
     }
 
-    document.getElementById('btnSaveJson').addEventListener('click', () => {
-      saveProjectToFile(getProjectFileName(), false);
-    });
+    function downloadProjectJson() {
+      const jsonStr = serializeProjectState();
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `perfboard_cad_${board.cols}x${board.rows}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.getElementById('btnSaveJson').addEventListener('click', downloadProjectJson);
 
     async function openProjectFilePicker() {
       if (window.showOpenFilePicker) {
