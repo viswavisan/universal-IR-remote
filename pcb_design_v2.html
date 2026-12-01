@@ -4760,19 +4760,8 @@
       }
     }
 
-    function getProjectBaseName() {
-      let base = 'pcb_design_v2';
-      try {
-        const p = window.location.pathname.split('/').pop();
-        if (p && p.toLowerCase().includes('.html')) {
-          base = p.replace(/\.html?$/i, '');
-        }
-      } catch (e) { }
-      return base;
-    }
-
     function getProjectFileName() {
-      return `${getProjectBaseName()}.json`;
+      return 'circuit_default.json';
     }
 
     async function saveProjectToFile(suggestedName = getProjectFileName(), isDefault = false) {
@@ -4795,7 +4784,25 @@
         console.warn('LocalStorage error while saving project:', err);
       }
 
-      // 2. Try modern File System Access API (direct file write to project folder)
+      // 2. If running on FastAPI server, save directly into models/
+      if (window.location.protocol.startsWith('http')) {
+        try {
+          const res = await fetch(`/api/models/${suggestedName}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: jsonStr
+          });
+          if (res.ok) {
+            const data = await res.json();
+            alert(`★ Saved to models folder!\n\n1. Stored in browser storage.\n2. Written to "${data.file}" in your project folder.`);
+            return true;
+          }
+        } catch (e) {
+          console.warn('Server save to models/ failed, falling back:', e);
+        }
+      }
+
+      // 3. Try modern File System Access API (direct file write to project folder)
       if (window.showSaveFilePicker) {
         try {
           const handle = await window.showSaveFilePicker({
@@ -4816,18 +4823,18 @@
         }
       }
 
-      // 3. Standard file download directly named for the project folder / Flask
+      // 4. Standard file download directly named for the project folder
       const blob = new Blob([jsonStr], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = suggestedName;
       a.click();
 
-      alert(`★ Project Saved!\n\n1. Stored in browser storage (loads automatically on refresh).\n2. Downloaded "${suggestedName}" for your project folder / Flask backend.`);
+      alert(`★ Project Saved!\n\n1. Stored in browser storage (loads automatically on refresh).\n2. Downloaded "${suggestedName}" (save into models/ in your project folder).`);
       return true;
     }
 
-    function saveAsBrowserDefault() {
+    async function saveAsBrowserDefault() {
       const state = {
         board,
         boardTheme,
@@ -4840,13 +4847,32 @@
       };
       const jsonStr = JSON.stringify(state, null, 2);
 
+      // 1. Store in browser localStorage
       try {
         localStorage.setItem('protoboard_default_project', jsonStr);
-        alert('★ Saved as default in browser!\n\nThis circuit design will load automatically every time you open or refresh this page.\n(No file downloaded)');
       } catch (err) {
         console.warn('LocalStorage error while saving default project:', err);
-        alert('Could not save to browser: ' + err.message);
       }
+
+      // 2. If running on server, automatically save into models/circuit_default.json
+      if (window.location.protocol.startsWith('http')) {
+        try {
+          const res = await fetch('/api/models/circuit_default.json', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: jsonStr
+          });
+          if (res.ok) {
+            const data = await res.json();
+            alert(`★ Saved Default!\n\n1. Stored in browser storage (auto-loads on refresh).\n2. Saved directly to "${data.file}" in your project folder!`);
+            return;
+          }
+        } catch (e) {
+          console.warn('Backend save to models/ failed:', e);
+        }
+      }
+
+      alert('★ Saved as default in browser!\n\nThis circuit design will load automatically every time you open or refresh this page.\n(Saved in models/circuit_default.json when FastAPI server is running)');
     }
 
     const btnSaveDefault = document.getElementById('btnSaveDefault');
@@ -5015,54 +5041,63 @@
     }
 
     function initDefaultProject() {
-      // 1. First priority: Check browser localStorage for instant auto-restore
-      try {
-        const savedDefault = localStorage.getItem('protoboard_default_project');
-        if (savedDefault) {
-          const parsed = JSON.parse(savedDefault);
-          if (loadProjectData(parsed, false)) {
-            console.log('Loaded default project from browser storage.');
-            return;
-          }
-        }
-      } catch (e) {
-        console.warn('Error reading default from localStorage:', e);
+      // 1. If running under server, load directly from models/
+      if (window.location.protocol.startsWith('http')) {
+        fetch('/models/circuit_default.json')
+          .then(res => {
+            if (!res.ok) throw new Error('Not found in models/');
+            return res.json();
+          })
+          .then(data => {
+            if (loadProjectData(data, false)) {
+              console.log('★ Loaded default circuit from models/circuit_default.json');
+              return;
+            }
+          })
+          .catch(() => {
+            fetch('/api/circuit')
+              .then(res => res.json())
+              .then(data => {
+                if (loadProjectData(data, false)) {
+                  console.log('★ Loaded circuit from server models/');
+                  return;
+                }
+              })
+              .catch(() => fallbackInit());
+          });
+      } else {
+        fallbackInit();
       }
 
-      const targetJson = getProjectFileName(); // e.g. "pcb_design_v2.json"
-
-      // 2. Second priority: Try fetching target JSON file (works seamlessly on Flask / web server)
-      fetch('./' + targetJson)
-        .then(res => {
-          if (!res.ok) throw new Error('Status not OK');
-          return res.json();
-        })
-        .then(jsonData => {
-          if (loadProjectData(jsonData, false)) {
-            console.log(`Loaded project circuit from file: ${targetJson}`);
-          } else {
-            loadInitialTemplate();
+      function fallbackInit() {
+        // 2. Browser localStorage for offline auto-restore
+        try {
+          const savedDefault = localStorage.getItem('protoboard_default_project');
+          if (savedDefault) {
+            const parsed = JSON.parse(savedDefault);
+            if (loadProjectData(parsed, false)) {
+              console.log('Loaded default project from browser storage.');
+              return;
+            }
           }
-        })
-        .catch(() => {
-          // 3. Fallback: Try fetching circuit_default.json
-          fetch('./circuit_default.json')
-            .then(res => {
-              if (!res.ok) throw new Error('Status not OK');
-              return res.json();
-            })
-            .then(jsonData => {
-              if (loadProjectData(jsonData, false)) {
-                console.log('Loaded project circuit from file: circuit_default.json');
-              } else {
-                loadInitialTemplate();
-              }
-            })
-            .catch(() => {
-              // 4. Default: Built-in template
+        } catch (e) {
+          console.warn('Error reading default from localStorage:', e);
+        }
+
+        // 3. Static fetch fallback
+        fetch('./models/circuit_default.json')
+          .then(res => res.json())
+          .then(jsonData => {
+            if (loadProjectData(jsonData, false)) {
+              console.log('Loaded project from models/circuit_default.json');
+            } else {
               loadInitialTemplate();
-            });
-        });
+            }
+          })
+          .catch(() => {
+            loadInitialTemplate();
+          });
+      }
     }
 
     // Initialize CAD board on load (loads default project)
