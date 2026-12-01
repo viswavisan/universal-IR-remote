@@ -1,0 +1,12 @@
+[Unit]
+Description=Universal IR Remote Service
+After=network.target
+
+[Service]
+User=opc
+WorkingDirectory=/home/opc/universal-IR-remote
+ExecStart=/home/opc/universal-IR-remote/.venv/bin/uvicorn app:app --host 0.0.0.0 --port 5000 --workers 1
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
