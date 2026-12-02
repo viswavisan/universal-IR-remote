@@ -201,6 +201,13 @@ EOF
       else
         sudo systemctl start nginx
       fi
+
+      # ------------------------------------------------------------------------
+      # 6. SSL Certificate (Certbot)
+      # ------------------------------------------------------------------------
+      if [ "${DOMAIN}" != "_" ] && command -v certbot >/dev/null 2>&1; then
+        sudo certbot --nginx -d "${DOMAIN}"
+      fi
     else
       echo "Warning: Could not find /etc/nginx/conf.d or /etc/nginx/sites-available. Skipping Nginx conf."
     fi
