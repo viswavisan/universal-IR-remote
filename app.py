@@ -40,21 +40,32 @@ async def serve_cad():
     return FileResponse(HTML_FILE, media_type="text/html")
 
 
+def resolve_model_path(filename: str) -> Path:
+    """Normalizes and restricts model filenames inside MODELS_DIR."""
+    clean_name = Path(filename.strip()).name
+    if not clean_name or clean_name in (".", ".."):
+        raise HTTPException(status_code=400, detail="Invalid model filename")
+    if not clean_name.lower().endswith(".json"):
+        clean_name += ".json"
+    return MODELS_DIR / clean_name
+
+
 @app.get("/api/models")
 async def list_models() -> List[str]:
     """Lists all JSON model files in the models/ directory."""
-    return [f.name for f in MODELS_DIR.glob("*.json")]
+    return sorted(
+        (f.name for f in MODELS_DIR.glob("*.json")),
+        key=lambda name: (name != "circuit_default.json", name.lower()),
+    )
 
 
 @app.get("/api/models/{filename}")
 @app.get("/models/{filename}")
 async def get_model(filename: str):
     """Loads a circuit JSON model from the models/ directory."""
-    if not filename.endswith(".json"):
-        filename += ".json"
-    file_path = MODELS_DIR / filename
+    file_path = resolve_model_path(filename)
     if not file_path.exists():
-        raise HTTPException(status_code=404, detail=f"Model '{filename}' not found in models/")
+        raise HTTPException(status_code=404, detail=f"Model '{file_path.name}' not found in models/")
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
@@ -63,12 +74,20 @@ async def get_model(filename: str):
 @app.post("/models/{filename}")
 async def save_model(filename: str, data: Dict[str, Any]):
     """Saves a circuit JSON model directly into models/xxxxx.json in the project folder."""
-    if not filename.endswith(".json"):
-        filename += ".json"
-    file_path = MODELS_DIR / filename
+    file_path = resolve_model_path(filename)
     with open(file_path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
-    return {"status": "success", "file": f"models/{filename}"}
+    return {"status": "success", "filename": file_path.name, "file": f"models/{file_path.name}"}
+
+
+@app.delete("/api/models/{filename}")
+async def delete_model(filename: str):
+    """Deletes a saved circuit JSON model from the models/ directory."""
+    file_path = resolve_model_path(filename)
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail=f"Model '{file_path.name}' not found in models/")
+    file_path.unlink()
+    return {"status": "success", "deleted": file_path.name}
 
 
 # Default aliases for CAD default project

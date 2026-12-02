@@ -1008,6 +1008,124 @@
       stroke-width: 3px;
       stroke-linejoin: round;
     }
+
+    /* SAVE / LOAD MODEL MODAL */
+    .cad-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .cad-modal-backdrop.open {
+      display: flex;
+    }
+
+    .cad-modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cad-modal-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .cad-modal-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .cad-modal-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-size: 13px;
+      font-family: monospace;
+      outline: none;
+    }
+
+    .cad-modal-input:focus {
+      border-color: var(--accent);
+    }
+
+    .cad-model-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .cad-model-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .cad-model-item:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .cad-model-name {
+      font-family: monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-all;
+    }
+
+    .cad-model-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      flex-shrink: 0;
+    }
+
+    .cad-modal-footer {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
   </style>
 </head>
 
@@ -1099,16 +1217,16 @@
 
     <!-- ACTIONS: PROMINENT SAVE & LOAD + VIEW MODE + ROTATE + CLEAR -->
     <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-      <!-- DOWNLOAD, LOAD & SAVE DEFAULT BUTTONS -->
-      <button class="btn-action btn-save" id="btnSaveJson" title="Download / Export Project as JSON">
+      <!-- SAVE (to models/), LOAD & DOWNLOAD BUTTONS -->
+      <button class="btn-action" id="btnSaveModel" title="Save circuit into models/ folder (asks for file name)" style="background: rgba(14, 165, 233, 0.15); border-color: #0284c7; color: #38bdf8; font-weight: 700;">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <polyline points="7 10 12 15 17 10" />
-          <line x1="12" y1="15" x2="12" y2="3" />
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+          <polyline points="17 21 17 13 7 13 7 21" />
+          <polyline points="7 3 7 8 15 8" />
         </svg>
-        Download
+        Save
       </button>
-      <button class="btn-action btn-load" id="btnLoadJson" title="Load Project File (.json from project folder)">
+      <button class="btn-action btn-load" id="btnLoadJson" title="Load saved circuit from models/ folder or local file">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
           <polyline points="17 8 12 3 7 8" />
@@ -1116,11 +1234,13 @@
         </svg>
         Load
       </button>
-      <button class="btn-action" id="btnSaveDefault" title="Save as Browser Default (saves in browser only, auto-loads on refresh without downloading files)" style="background: rgba(14, 165, 233, 0.15); border-color: #0284c7; color: #38bdf8; font-weight: 700;">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+      <button class="btn-action btn-save" id="btnSaveJson" title="Download / Export Project as JSON">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
         </svg>
-        Save Default
+        Download
       </button>
       <input type="file" id="fileInput" accept=".json" style="display:none;">
 
@@ -1771,6 +1891,56 @@
       <span class="status-highlight" id="statZoom">100%</span>
     </div>
   </footer>
+
+  <!-- SAVE MODEL MODAL -->
+  <div class="cad-modal-backdrop" id="saveModelModal">
+    <div class="cad-modal" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+      <div class="cad-modal-header">
+        <span id="saveModalTitle">Save Circuit to models/</span>
+        <button type="button" class="btn-action" id="btnCloseSaveModal" style="padding:2px 8px;">✕</button>
+      </div>
+      <div class="cad-modal-body">
+        <label for="inputSaveModelName" style="font-size:12px; color:var(--text-muted); font-weight:600;">
+          Model File Name:
+        </label>
+        <input type="text" id="inputSaveModelName" class="cad-modal-input" placeholder="e.g. circuit_default or my_remote" autocomplete="off" />
+        <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">
+          Stores as <code style="color:var(--accent);">models/&lt;name&gt;.json</code>. Save as
+          <code style="color:#34d399;">circuit_default</code> to load automatically by default.
+        </div>
+        <div id="saveExistingWrap" style="display:none; flex-direction:column; gap:6px; margin-top:2px;">
+          <span style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Existing Saved Files (click to overwrite):</span>
+          <div id="saveExistingList" class="cad-model-list" style="max-height:140px;"></div>
+        </div>
+      </div>
+      <div class="cad-modal-footer">
+        <button type="button" class="btn-action" id="btnCancelSaveModal">Cancel</button>
+        <button type="button" class="btn-action btn-save" id="btnConfirmSaveModal">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOAD MODEL MODAL -->
+  <div class="cad-modal-backdrop" id="loadModelModal">
+    <div class="cad-modal" role="dialog" aria-modal="true" aria-labelledby="loadModalTitle">
+      <div class="cad-modal-header">
+        <span id="loadModalTitle">Load Circuit from models/</span>
+        <button type="button" class="btn-action" id="btnCloseLoadModal" style="padding:2px 8px;">✕</button>
+      </div>
+      <div class="cad-modal-body">
+        <div style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">
+          Saved Models:
+        </div>
+        <div id="loadModelList" class="cad-model-list">
+          <div style="font-size:12px; color:var(--text-muted); padding:8px 0;">Loading saved files...</div>
+        </div>
+      </div>
+      <div class="cad-modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn-action" id="btnBrowseLocalFile" title="Load a .json file from your computer">Browse Local File...</button>
+        <button type="button" class="btn-action" id="btnCancelLoadModal">Cancel</button>
+      </div>
+    </div>
+  </div>
 
   <!-- APPLICATION LOGIC -->
   <script>
@@ -4340,6 +4510,7 @@
       }
 
       if (e.key === 'Escape') {
+        closeCadModals();
         if (activeTool === 'wire' && wireStartHole) {
           // Discontinue continuous wire drawing and select the last placed wire
           wireStartHole = null;
@@ -4920,54 +5091,246 @@
       }, null, 2);
     }
 
-    async function saveAsBrowserDefault() {
-      const jsonStr = serializeProjectState();
+    let currentModelName = 'circuit_default.json';
 
-      // 1. Store in browser localStorage
+    function normalizeModelFileName(rawName) {
+      let clean = (rawName || '').trim().replace(/[\\/:*?"<>|]/g, '_');
+      if (!clean) return '';
+      if (!clean.toLowerCase().endsWith('.json')) {
+        clean += '.json';
+      }
+      return clean;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    async function fetchModelList() {
+      if (!window.location.protocol.startsWith('http')) return null;
       try {
-        localStorage.setItem('protoboard_default_project', jsonStr);
-      } catch (err) {
-        console.warn('LocalStorage error while saving default project:', err);
+        const res = await fetch('/api/models');
+        if (!res.ok) return null;
+        const list = await res.json();
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function closeCadModals() {
+      const saveModal = document.getElementById('saveModelModal');
+      const loadModal = document.getElementById('loadModelModal');
+      if (saveModal) saveModal.classList.remove('open');
+      if (loadModal) loadModal.classList.remove('open');
+    }
+
+    async function openSaveModelModal() {
+      const modal = document.getElementById('saveModelModal');
+      const input = document.getElementById('inputSaveModelName');
+      const existingWrap = document.getElementById('saveExistingWrap');
+      const existingList = document.getElementById('saveExistingList');
+
+      if (!modal || !input) return;
+
+      input.value = (currentModelName || 'circuit_default.json').replace(/\.json$/i, '');
+      if (existingWrap) existingWrap.style.display = 'none';
+      if (existingList) existingList.innerHTML = '';
+
+      modal.classList.add('open');
+      setTimeout(() => { input.focus(); input.select(); }, 20);
+
+      const models = await fetchModelList();
+      if (models && models.length > 0 && existingWrap && existingList) {
+        existingWrap.style.display = 'flex';
+        existingList.innerHTML = models.map(name => `
+          <div class="cad-model-item" data-pick-save="${escapeHtml(name)}">
+            <span class="cad-model-name">${escapeHtml(name)}</span>
+            ${name === 'circuit_default.json' ? '<span class="cad-model-badge">Default</span>' : ''}
+          </div>
+        `).join('');
+
+        existingList.querySelectorAll('[data-pick-save]').forEach(row => {
+          row.addEventListener('click', () => {
+            input.value = row.getAttribute('data-pick-save').replace(/\.json$/i, '');
+            input.focus();
+          });
+        });
+      }
+    }
+
+    async function confirmSaveModel() {
+      const input = document.getElementById('inputSaveModelName');
+      const fileName = normalizeModelFileName(input ? input.value : '');
+      if (!fileName) {
+        alert('Please enter a valid file name.');
+        if (input) input.focus();
+        return;
       }
 
-      // 2. If running on server, automatically save into models/circuit_default.json
+      const jsonStr = serializeProjectState();
+
+      if (fileName === 'circuit_default.json') {
+        try {
+          localStorage.setItem('protoboard_default_project', jsonStr);
+        } catch (err) {
+          console.warn('LocalStorage error while saving default:', err);
+        }
+      }
+
       if (window.location.protocol.startsWith('http')) {
         try {
-          const res = await fetch('/api/models/circuit_default.json', {
+          const res = await fetch(`/api/models/${encodeURIComponent(fileName)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: jsonStr
           });
           if (res.ok) {
             const data = await res.json();
-            alert(`★ Saved Default!\n\n1. Stored in browser storage (auto-loads on refresh).\n2. Saved directly to "${data.file}" in your project folder!`);
+            currentModelName = data.filename || fileName;
+            closeCadModals();
+            alert(`Saved to ${data.file || ('models/' + fileName)}`);
             return;
           }
+          const errText = await res.text();
+          alert(`Failed to save "${fileName}" on server: ${errText}`);
+          return;
         } catch (e) {
           console.warn('Backend save to models/ failed:', e);
         }
       }
 
-      alert('★ Saved as default in browser!\n\nThis circuit design will load automatically every time you open or refresh this page.\n(Saved in models/circuit_default.json when FastAPI server is running)');
+      // Offline fallback when opened directly via file:///
+      closeCadModals();
+      if (fileName === 'circuit_default.json') {
+        alert('Saved circuit_default.json in browser storage (server not running).');
+      } else {
+        downloadProjectJson(fileName);
+      }
     }
 
-    const btnSaveDefault = document.getElementById('btnSaveDefault');
-    if (btnSaveDefault) {
-      btnSaveDefault.addEventListener('click', saveAsBrowserDefault);
+    async function openLoadModelModal() {
+      const modal = document.getElementById('loadModelModal');
+      const listEl = document.getElementById('loadModelList');
+      if (!modal || !listEl) return;
+
+      if (!window.location.protocol.startsWith('http')) {
+        openProjectFilePicker();
+        return;
+      }
+
+      listEl.innerHTML = '<div style="font-size:12px; color:var(--text-muted); padding:8px 0;">Loading saved files...</div>';
+      modal.classList.add('open');
+
+      const models = await fetchModelList();
+      if (models === null) {
+        listEl.innerHTML = '<div style="font-size:12px; color:#f87171; padding:8px 0;">Could not reach server. Use "Browse Local File..." below.</div>';
+        return;
+      }
+
+      if (models.length === 0) {
+        listEl.innerHTML = '<div style="font-size:12px; color:var(--text-muted); padding:8px 0;">No saved files in models/ folder yet.</div>';
+        return;
+      }
+
+      listEl.innerHTML = models.map(name => `
+        <div class="cad-model-item" data-load-model="${escapeHtml(name)}">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <span class="cad-model-name">${escapeHtml(name)}</span>
+            ${name === 'circuit_default.json' ? '<span class="cad-model-badge">Default</span>' : ''}
+          </div>
+          <button type="button" class="btn-action danger" data-del-model="${escapeHtml(name)}" title="Delete ${escapeHtml(name)}" style="padding:2px 7px; font-size:11px; flex-shrink:0;">✕</button>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-load-model]').forEach(row => {
+        row.addEventListener('click', async (e) => {
+          if (e.target.closest('[data-del-model]')) return;
+          const name = row.getAttribute('data-load-model');
+          try {
+            const res = await fetch(`/api/models/${encodeURIComponent(name)}`);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (loadProjectData(data, false)) {
+              currentModelName = name;
+              closeCadModals();
+            }
+          } catch (err) {
+            alert(`Failed to load "${name}": ${err.message}`);
+          }
+        });
+      });
+
+      listEl.querySelectorAll('[data-del-model]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const name = btn.getAttribute('data-del-model');
+          if (!confirm(`Delete saved model "${name}" from models/?`)) return;
+          try {
+            const res = await fetch(`/api/models/${encodeURIComponent(name)}`, { method: 'DELETE' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            openLoadModelModal();
+          } catch (err) {
+            alert(`Failed to delete "${name}": ${err.message}`);
+          }
+        });
+      });
     }
 
-    function downloadProjectJson() {
+    const btnSaveModel = document.getElementById('btnSaveModel');
+    if (btnSaveModel) btnSaveModel.addEventListener('click', openSaveModelModal);
+
+    const btnConfirmSaveModal = document.getElementById('btnConfirmSaveModal');
+    if (btnConfirmSaveModal) btnConfirmSaveModal.addEventListener('click', confirmSaveModel);
+
+    const inputSaveModelName = document.getElementById('inputSaveModelName');
+    if (inputSaveModelName) {
+      inputSaveModelName.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmSaveModel();
+        } else if (e.key === 'Escape') {
+          closeCadModals();
+        }
+      });
+    }
+
+    ['btnCloseSaveModal', 'btnCancelSaveModal', 'btnCloseLoadModal', 'btnCancelLoadModal'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', closeCadModals);
+    });
+
+    ['saveModelModal', 'loadModelModal'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('click', (e) => {
+          if (e.target === el) closeCadModals();
+        });
+      }
+    });
+
+    const btnBrowseLocalFile = document.getElementById('btnBrowseLocalFile');
+    if (btnBrowseLocalFile) {
+      btnBrowseLocalFile.addEventListener('click', () => {
+        closeCadModals();
+        openProjectFilePicker();
+      });
+    }
+
+    function downloadProjectJson(customFilename) {
       const jsonStr = serializeProjectState();
       const blob = new Blob([jsonStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `perfboard_cad_${board.cols}x${board.rows}.json`;
+      a.download = (typeof customFilename === 'string' && customFilename) ? customFilename : `perfboard_cad_${board.cols}x${board.rows}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    document.getElementById('btnSaveJson').addEventListener('click', downloadProjectJson);
+    document.getElementById('btnSaveJson').addEventListener('click', () => downloadProjectJson());
 
     async function openProjectFilePicker() {
       if (window.showOpenFilePicker) {
@@ -4992,7 +5355,7 @@
       document.getElementById('fileInput').click();
     }
 
-    document.getElementById('btnLoadJson').addEventListener('click', openProjectFilePicker);
+    document.getElementById('btnLoadJson').addEventListener('click', openLoadModelModal);
 
     document.getElementById('fileInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -5126,7 +5489,7 @@
     }
 
     function initDefaultProject() {
-      // 1. If running under server, load directly from models/
+      // 1. If running under server, load directly from models/circuit_default.json
       if (window.location.protocol.startsWith('http')) {
         fetch('/models/circuit_default.json')
           .then(res => {
@@ -5135,6 +5498,7 @@
           })
           .then(data => {
             if (loadProjectData(data, false)) {
+              currentModelName = 'circuit_default.json';
               console.log('★ Loaded default circuit from models/circuit_default.json');
               return;
             }
@@ -5144,6 +5508,7 @@
               .then(res => res.json())
               .then(data => {
                 if (loadProjectData(data, false)) {
+                  currentModelName = 'circuit_default.json';
                   console.log('★ Loaded circuit from server models/');
                   return;
                 }
