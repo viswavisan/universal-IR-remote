@@ -5,7 +5,7 @@ set -euo pipefail
 # PROJECT CONFIGURATION (Hardcode / edit these for each project)
 # ==============================================================================
 BRANCH="main"
-DOMAIN="hostpilot.duckdns.org"
+DOMAIN="protoboardcad.duckdns.org"
 PORT="5000"
 WORKERS="1"
 BIND_HOST="0.0.0.0"
@@ -148,7 +148,7 @@ if [ "${SKIP_NGINX}" != "true" ]; then
     NGINX_CONF=""
     NGINX_LINK=""
 
-    if [ -d "/etc/nginx/sites-available" ] && [ -d "/etc/nginx/sites-enabled" ]; then
+    if grep -q "sites-enabled" /etc/nginx/nginx.conf 2>/dev/null && [ -d "/etc/nginx/sites-available" ] && [ -d "/etc/nginx/sites-enabled" ]; then
       NGINX_CONF="/etc/nginx/sites-available/${PROJECT_NAME}.conf"
       NGINX_LINK="/etc/nginx/sites-enabled/${PROJECT_NAME}.conf"
     elif [ -d "/etc/nginx/conf.d" ]; then

@@ -94,7 +94,7 @@ async def save_default_circuit(data: Dict[str, Any]):
 if __name__ == "__main__":
     import uvicorn
     print("\n" + "=" * 60)
-    print("🚀 ProtoBoard CAD is running at: http://127.0.0.1:8000")
+    print("🚀 ProtoBoard CAD is running at: http://127.0.0.1:5000")
     print("📁 Models saved in:              models/xxxxx.json")
     print("=" * 60 + "\n")
-    uvicorn.run("server:app", host="127.0.0.1", port=8000, reload=True)
+    uvicorn.run("app:app", host="127.0.0.1", port=5000, reload=True)
