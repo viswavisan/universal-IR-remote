@@ -18,16 +18,19 @@ class UniversalIR:
     (NEC, Sony, Philips RC5/RC6, Samsung, LG, AC remotes, etc.).
     """
 
-    def __init__(self, rx_pin=18, tx_pin=22, carrier_freq=38000, duty_percent=33, storage_file="ir_codes.json"):
+    def __init__(self, rx_pin=22, tx_pin=20, carrier_freq=38000, duty_percent=33,
+                 storage_file="ir_codes.json", rx_pwr_pin=21):
         """
-        :param rx_pin: GPIO pin connected to demodulating IR receiver (GP18 / Physical Pin 24 @ R7, Active-LOW).
-        :param tx_pin: GPIO pin connected to IR transmitter module (GP22 / Physical Pin 29 @ M7, 38kHz PWM).
+        :param rx_pin: GPIO pin connected to demodulating IR receiver (GP22 / Physical Pin 29 @ M15, Active-LOW).
+        :param tx_pin: GPIO pin connected to IR transmitter module (GP20 / Physical Pin 26 @ P15, 38kHz PWM).
         :param carrier_freq: Carrier frequency in Hz (typically 38000 Hz / 38 kHz).
         :param duty_percent: Carrier duty cycle percentage (33% is standard for IR LEDs).
         :param storage_file: Path to JSON database file on Pico flash filesystem.
+        :param rx_pwr_pin: Optional GPIO pin powering TSOP Vs (GP21 / Physical Pin 27 @ O15) to cut idle receiver draw to 0 mA.
         """
         self.rx_pin_num = rx_pin
         self.tx_pin_num = tx_pin
+        self.rx_pwr_pin_num = rx_pwr_pin
         self.carrier_freq = carrier_freq
         self.storage_file = storage_file
 
@@ -36,19 +39,61 @@ class UniversalIR:
         self.duty_on = int(65535 * (duty_percent / 100.0))
         self.duty_off = 0
 
-        # Initialize IR Receiver and Transmitter pins if hardware machine module is available
+        self.rx_pin = None
+        self.rx_pwr_pin = None
+        self.tx_pwm = None
+        self.tx_pin_out = None
+
+        # Keep peripherals powered down / de-initialized until TX or RX is needed
         if machine is not None:
-            self.rx_pin = machine.Pin(self.rx_pin_num, machine.Pin.IN, machine.Pin.PULL_UP)
-            self.tx_pwm = machine.PWM(machine.Pin(self.tx_pin_num))
-            self.tx_pwm.freq(self.carrier_freq)
-            self.tx_pwm.duty_u16(self.duty_off)
-        else:
-            self.rx_pin = None
-            self.tx_pwm = None
+            self.tx_pin_out = machine.Pin(self.tx_pin_num, machine.Pin.OUT, value=0)
+            if self.rx_pwr_pin_num is not None:
+                self.rx_pwr_pin = machine.Pin(self.rx_pwr_pin_num, machine.Pin.OUT, value=0)
+                self.rx_pin = machine.Pin(self.rx_pin_num, machine.Pin.IN)
+            else:
+                self.rx_pin = machine.Pin(self.rx_pin_num, machine.Pin.IN, machine.Pin.PULL_UP)
 
         # In-memory database of learned IR codes
         self.database = {}
         self.load_database()
+
+    def _enable_tx_pwm(self):
+        """Initialize 38kHz PWM only when transmitting."""
+        if machine is None:
+            return None
+        self.tx_pwm = machine.PWM(machine.Pin(self.tx_pin_num))
+        self.tx_pwm.freq(self.carrier_freq)
+        self.tx_pwm.duty_u16(self.duty_off)
+        return self.tx_pwm
+
+    def _disable_tx_pwm(self):
+        """De-initialize PWM and hold TX pin LOW to eliminate idle clock/transistor drain."""
+        if self.tx_pwm is not None:
+            try:
+                self.tx_pwm.duty_u16(0)
+                self.tx_pwm.deinit()
+            except Exception:
+                pass
+            self.tx_pwm = None
+        if machine is not None:
+            self.tx_pin_out = machine.Pin(self.tx_pin_num, machine.Pin.OUT, value=0)
+
+    def _enable_rx(self):
+        """Power on GPIO-switched TSOP receiver and enable pull-up before learning."""
+        if machine is None:
+            return
+        if self.rx_pwr_pin is not None:
+            self.rx_pwr_pin.value(1)
+            self.rx_pin = machine.Pin(self.rx_pin_num, machine.Pin.IN, machine.Pin.PULL_UP)
+            time.sleep_ms(5)  # Allow TSOP AGC and supply capacitor to settle
+
+    def _disable_rx(self):
+        """Power off GPIO-switched TSOP receiver and remove pull-up to prevent back-feeding."""
+        if machine is None:
+            return
+        if self.rx_pwr_pin is not None:
+            self.rx_pin = machine.Pin(self.rx_pin_num, machine.Pin.IN)
+            self.rx_pwr_pin.value(0)
 
     # =========================================================================
     # Storage Management
@@ -136,47 +181,51 @@ class UniversalIR:
         :return: List of pulse durations in microseconds [mark0, space0, mark1, space1, ...]
                  or None if timed out.
         """
-        rx = self.rx_pin
-        if rx is None:
-            print("[-] Capture skipped: hardware RX pin not initialized.")
-            return None
-
-        pulses = []
-
-        gc.collect()  # Clean up RAM before time-critical capture
-
-        print(f"[*] Point remote at receiver (GPIO {self.rx_pin_num}) and press the button...")
-
-        # 1. Wait for the signal to start (Receiver goes LOW on first carrier burst)
-        start_wait = time.ticks_ms()
-        while rx.value() == 1:
-            if time.ticks_diff(time.ticks_ms(), start_wait) > timeout_ms:
-                print("[-] Timeout: No IR signal detected.")
+        self._enable_rx()
+        try:
+            rx = self.rx_pin
+            if rx is None:
+                print("[-] Capture skipped: hardware RX pin not initialized.")
                 return None
 
-        # 2. Capture transitions in a tight timing loop
-        current_state = 0  # 0 = LOW (Mark/Carrier present), 1 = HIGH (Space/Idle)
-        last_tick = time.ticks_us()
+            pulses = []
 
-        while len(pulses) < max_pulses:
-            # Measure time until pin state changes
-            while rx.value() == current_state:
+            gc.collect()  # Clean up RAM before time-critical capture
+
+            print(f"[*] Point remote at receiver (GPIO {self.rx_pin_num}) and press the button...")
+
+            # 1. Wait for the signal to start (Receiver goes LOW on first carrier burst)
+            start_wait = time.ticks_ms()
+            while rx.value() == 1:
+                if time.ticks_diff(time.ticks_ms(), start_wait) > timeout_ms:
+                    print("[-] Timeout: No IR signal detected.")
+                    return None
+
+            # 2. Capture transitions in a tight timing loop
+            current_state = 0  # 0 = LOW (Mark/Carrier present), 1 = HIGH (Space/Idle)
+            last_tick = time.ticks_us()
+
+            while len(pulses) < max_pulses:
+                # Measure time until pin state changes
+                while rx.value() == current_state:
+                    now = time.ticks_us()
+                    elapsed = time.ticks_diff(now, last_tick)
+
+                    # If pin has stayed HIGH (idle) for longer than end_packet_timeout_us, packet is done
+                    if current_state == 1 and elapsed > end_packet_timeout_us:
+                        # Clean up: we ignore the long trailing idle space
+                        return pulses
+
+                # Pin changed state
                 now = time.ticks_us()
-                elapsed = time.ticks_diff(now, last_tick)
+                duration = time.ticks_diff(now, last_tick)
+                last_tick = now
+                current_state = 1 if current_state == 0 else 0
+                pulses.append(duration)
 
-                # If pin has stayed HIGH (idle) for longer than end_packet_timeout_us, packet is done
-                if current_state == 1 and elapsed > end_packet_timeout_us:
-                    # Clean up: we ignore the long trailing idle space
-                    return pulses
-
-            # Pin changed state
-            now = time.ticks_us()
-            duration = time.ticks_diff(now, last_tick)
-            last_tick = now
-            current_state = 1 if current_state == 0 else 0
-            pulses.append(duration)
-
-        return pulses
+            return pulses
+        finally:
+            self._disable_rx()
 
     def learn(self, device, button, timeout_ms=8000):
         """
@@ -213,31 +262,37 @@ class UniversalIR:
             print("[-] Invalid pulse data to transmit.")
             return
 
-        if self.tx_pwm is None:
+        if machine is None:
+            print("[-] Transmit skipped: hardware PWM pin not initialized.")
+            return
+
+        pwm = self._enable_tx_pwm()
+        if pwm is None:
             print("[-] Transmit skipped: hardware PWM pin not initialized.")
             return
 
         duty_on = self.duty_on
         duty_off = self.duty_off
-        duty_u16 = self.tx_pwm.duty_u16
+        duty_u16 = pwm.duty_u16
         sleep_us = getattr(time, 'sleep_us', lambda us: time.sleep(us / 1e6))
 
         # Clean up RAM before time-critical transmission to avoid GC pauses
         gc.collect()
 
-        # Transmit pulse train
-        is_mark = True
-        for duration in pulses:
-            if is_mark:
-                duty_u16(duty_on)
-            else:
-                duty_u16(duty_off)
+        try:
+            # Transmit pulse train
+            is_mark = True
+            for duration in pulses:
+                if is_mark:
+                    duty_u16(duty_on)
+                else:
+                    duty_u16(duty_off)
 
-            sleep_us(duration)
-            is_mark = not is_mark
-
-        # Ensure carrier is completely off after transmission
-        duty_u16(duty_off)
+                sleep_us(duration)
+                is_mark = not is_mark
+        finally:
+            # De-initialize PWM and drive TX pin LOW after transmission
+            self._disable_tx_pwm()
 
     def send(self, device, button, repeat=1, delay_between_repeats_ms=45):
         """

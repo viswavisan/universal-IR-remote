@@ -1,32 +1,27 @@
 """
 keypad.py - Direct Keypad Matrix Driver for Raspberry Pi Pico (RP2040)
-Scans 51 tactile buttons across 7 Sets using 7 Row GPIOs and 8 Column GPIOs.
-Fully matched to the finalized V2 22x65 Perfboard Layout (pcb_design_v2.html).
+Scans 24 tactile buttons (8 Rows x 3 Columns) matched to the finalized
+22x65 Perfboard Layout (models/circuit_default.json, Pico @ B15 rot=90).
 
-Wiring (15 GPIO Pins on Pico Bottom Header):
-  Rows (7 Output Pins, active-LOW):
-    - Row 0 (Set 1, Row 20 Bus): GP12 (Pin 16)
-    - Row 1 (Set 2, Row 26 Bus): GP11 (Pin 15)
-    - Row 2 (Set 3, Row 32 Bus): GP0  (Pin 1)
-    - Row 3 (Set 4, Row 38 Bus): GP15 (Pin 20)
-    - Row 4 (Set 5, Row 44 Bus): GP8  (Pin 11)
-    - Row 5 (Set 6, Rows 50 & 54 Buses): GP7 (Pin 10)
-    - Row 6 (Set 7, Row 62 Bus): GP3  (Pin 5)
-    (Note: GP4 on Pin 6 is completely unassigned/freed)
+Wiring (11 GPIO Pins on Pico Bottom Header, Physical Pins 1 to 20):
+  Rows (8 Output Pins, active-LOW):
+    - Row 0 (Row 31 Bus @ SW4, SW3, SW2):  GP3  (Pin 5  @ F22 -> F31)
+    - Row 1 (Row 35 Bus @ SW5, SW6, SW7):  GP4  (Pin 6  @ G22 -> G32)
+    - Row 2 (Row 41 Bus @ SW9, SW8, SW10): GP5  (Pin 7  @ H22 -> H41)
+    - Row 3 (Row 45 Bus @ SW1, SW11, SW13):GP7  (Pin 10 @ K22 -> J24 -> J45)
+    - Row 4 (Row 49 Bus @ SW14, SW12, SW15):GP9 (Pin 12 @ M22 -> M49)
+    - Row 5 (Row 53 Bus @ SW16, SW17, SW18):GP10(Pin 14 @ O22 -> N24 -> N53)
+    - Row 6 (Row 57 Bus @ SW20, SW19, SW21):GP11(Pin 15 @ P22 -> O24 -> O57)
+    - Row 7 (Row 61 Bus @ SW22, SW23, SW24):GP6 (Pin 9  @ J22 -> I24 -> I61)
 
-  Cols (8 Input Pins with Internal Pull-Ups, idle HIGH):
-    - Col 0 (Col B Rail): GP1  (Pin 2)
-    - Col 1 (Col D Rail): GP2  (Pin 4)
-    - Col 2 (Col G Rail): GP5  (Pin 7)
-    - Col 3 (Col I Rail): GP6  (Pin 9)
-    - Col 4 (Col N Rail): GP9  (Pin 12)
-    - Col 5 (Col P Rail): GP10 (Pin 14)
-    - Col 6 (Col S Rail): GP13 (Pin 17)
-    - Col 7 (Col U Rail): GP14 (Pin 19)
+  Cols (3 Input Pins with Internal Pull-Ups, idle HIGH):
+    - Col 0 (Left Rail D):   GP2  (Pin 4  @ E22 -> D24 -> D25..D59)
+    - Col 1 (Center Rail K): GP8  (Pin 11 @ L22 -> K24..K60)
+    - Col 2 (Right Rail S):  GP13 (Pin 17 @ R22 -> S24 -> S26..S59)
 
 Dedicated System Keys:
-  - Button 2: LEARN (Row 20 GP12 x Col G GP5)
-  - Button 3: MODE  (Row 20 GP12 x Col N GP9)
+  - Button 2: LEARN (Row 0 GP3 x Col 1 GP8  -> SW3 @ K28)
+  - Button 3: MODE  (Row 0 GP3 x Col 2 GP13 -> SW2 @ R26)
 """
 
 try:
@@ -36,26 +31,27 @@ except ImportError:
 
 import time
 
-# 7-Set Keymap (Rows 0 to 6 x Cols 0 to 7)
+# 8x3 Keymap (Rows 0 to 7 x Cols 0 to 2) - 24 Physical Buttons
 DEFAULT_KEYMAP = [
-    ["1",  "5",  "2",  "6",  "3",  "7",  "4",  "8" ],  # Row 0: GP12 (Set 1) -> Upper: 1..4 | Lower: 5..8
-    ["9",  "13", "10", "14", "11", "15", "12", "16"],  # Row 1: GP11 (Set 2) -> Upper: 9..12 | Lower: 13..16
-    ["17", "21", "18", "22", "19", "23", "20", "24"],  # Row 2: GP0  (Set 3) -> Upper: 17..20 | Lower: 21..24
-    ["25", "29", "26", "30", "27", "31", "28", "32"],  # Row 3: GP15 (Set 4) -> Upper: 25..28 | Lower: 29..32
-    ["33", "37", "34", "38", "35", "39", "36", "40"],  # Row 4: GP8  (Set 5) -> Upper: 33..36 | Lower: 37..40
-    ["41", "53", "42", "54", "50", "43", "55", "44"],  # Row 5: GP7  (Set 6) -> 41, 53(L), 42, 54(OK), 50(U@Col N), 43(@Col P), 55(R@Col S), 44(@Col U)
-    [None, "61", None, "58", None, None, "64", None],  # Row 6: GP3  (Set 7) -> Nav: 61(Back@Col D), 58(Down@Col I), 64(Menu@Col S)
+    ["1",  "2",  "3" ],  # Row 0 (GP3):  SW4(D26)=1(Power), SW3(K28)=2(LEARN), SW2(R26)=3(MODE)
+    ["4",  "5",  "6" ],  # Row 1 (GP4):  SW5(F32)=4, SW6(K32)=5, SW7(P32)=6
+    ["7",  "8",  "9" ],  # Row 2 (GP5):  SW9(D38)=7, SW8(K36)=8, SW10(R38)=9
+    ["10", "11", "12"],  # Row 3 (GP7):  SW1(D42)=10, SW11(K42)=11, SW13(R42)=12
+    ["13", "14", "15"],  # Row 4 (GP9):  SW14(D46)=13, SW12(K46)=14, SW15(R46)=15
+    ["16", "17", "18"],  # Row 5 (GP10): SW16(D50)=16, SW17(K50)=17, SW18(R50)=18
+    ["19", "20", "21"],  # Row 6 (GP11): SW20(D54)=19, SW19(K54)=20, SW21(R54)=21
+    ["22", "23", "24"],  # Row 7 (GP6):  SW22(D58)=22, SW23(K58)=23, SW24(R58)=24
 ]
 
 DEFAULT_KEYMAP_8X8 = DEFAULT_KEYMAP
 
-DEFAULT_ROW_PINS = (12, 11, 0, 15, 8, 7, 3)
-DEFAULT_COL_PINS = (1, 2, 5, 6, 9, 10, 13, 14)
+DEFAULT_ROW_PINS = (3, 4, 5, 7, 9, 10, 11, 6)
+DEFAULT_COL_PINS = (2, 8, 13)
 
 
 class KeypadMatrix8x8:
     """
-    Direct GPIO Keypad Matrix Scanner (51 buttons across 7 Sets, 7 Rows x 8 Cols).
+    Direct GPIO Keypad Matrix Scanner (24 buttons, 8 Rows x 3 Cols).
     - Rows are driven LOW one at a time.
     - Cols are sampled with RP2040 internal pull-up resistors (Active-LOW).
     - Stateful debouncing: triggers ONCE per physical button press (leading edge).
@@ -156,5 +152,5 @@ KeypadMatrix4x4 = KeypadMatrix8x8
 KeypadMatrix = KeypadMatrix8x8
 
 def create_keypad(row_pins=DEFAULT_ROW_PINS, col_pins=DEFAULT_COL_PINS, keymap=None):
-    """Factory helper to instantiate the direct 8x8 matrix keypad."""
+    """Factory helper to instantiate the direct 8x3 matrix keypad."""
     return KeypadMatrix8x8(row_pins=row_pins, col_pins=col_pins, keymap=keymap)

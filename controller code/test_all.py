@@ -1,46 +1,41 @@
 """
 test_all.py - Complete Hardware Diagnostics & Modular Test Suite
-Raspberry Pi Pico Universal IR Remote (Finalized V2 Perfboard Layout)
+Raspberry Pi Pico Universal IR Remote (Finalized 22x65 Perfboard Layout, Pico @ B15 rot=90)
 
-Hardware Pin Assignment (pcb_design_v2.html):
-  1. Direct 7-Set Keypad Matrix (51 Buttons, 15 GPIO Pins on Pico Bottom Header):
-     - Rows (7 Outputs, Active-LOW):
-         * Row 0 (Set 1, Row 20 Bus): GP12 (Physical Pin 16 @ Q14 ➔ Q20)
-         * Row 1 (Set 2, Row 26 Bus): GP11 (Physical Pin 15 @ P14 ➔ P17 ➔ Q17 ➔ Q26)
-         * Row 2 (Set 3, Row 32 Bus): GP0  (Physical Pin 1  @ B14 ➔ B32 ➔ C32)
-         * Row 3 (Set 4, Row 38 Bus): GP15 (Physical Pin 20 @ U14 ➔ U38 ➔ T38)
-         * Row 4 (Set 5, Row 44 Bus): GP8  (Physical Pin 11 @ L14 ➔ L44)
-         * Row 5 (Set 6, Rows 50 & 54): GP7 (Physical Pin 10 @ K14 ➔ K50)
-         * Row 6 (Set 7, Row 62 Bus): GP3  (Physical Pin 5  @ F14 ➔ F62)
-         (GP4 on Physical Pin 6 is completely unassigned/freed)
-     - Columns (8 Inputs with Internal Pull-Ups, idle HIGH):
-         * Col 0 (Rail B): GP1  (Physical Pin 2  @ C14 ➔ C18 ➔ B18 ➔ B48)
-         * Col 1 (Rail D): GP2  (Physical Pin 4  @ E14 ➔ E17 ➔ D17 ➔ D64)
-         * Col 2 (Rail G): GP5  (Physical Pin 7  @ H14 ➔ H18 ➔ G18 ➔ G48)
-         * Col 3 (Rail I): GP6  (Physical Pin 9  @ J14 ➔ J17 ➔ I17 ➔ I60)
-         * Col 4 (Rail N): GP9  (Physical Pin 12 @ M14 ➔ M17 ➔ N17 ➔ N48)
-         * Col 5 (Rail P): GP10 (Physical Pin 14 @ O14 ➔ O18 ➔ P18 ➔ P65)
-         * Col 6 (Rail S): GP13 (Physical Pin 17 @ R14 ➔ R17 ➔ S17 ➔ S48)
-         * Col 7 (Rail U): GP14 (Physical Pin 19 @ T14 ➔ T17 ➔ U17 ➔ U46)
+Hardware Pin Assignment (models/circuit_default.json):
+  1. Direct 8x3 Keypad Matrix (24 Buttons, 11 GPIO Pins on Pico Bottom Header):
+     - Rows (8 Outputs, Active-LOW):
+         * Row 0 (Row 31 Bus @ SW4, SW3, SW2):   GP3  (Physical Pin 5  @ F22 ➔ F31)
+         * Row 1 (Row 35 Bus @ SW5, SW6, SW7):   GP4  (Physical Pin 6  @ G22 ➔ G32)
+         * Row 2 (Row 41 Bus @ SW9, SW8, SW10):  GP5  (Physical Pin 7  @ H22 ➔ H41)
+         * Row 3 (Row 45 Bus @ SW1, SW11, SW13): GP7  (Physical Pin 10 @ K22 ➔ J24 ➔ J45)
+         * Row 4 (Row 49 Bus @ SW14, SW12, SW15):GP9  (Physical Pin 12 @ M22 ➔ M49)
+         * Row 5 (Row 53 Bus @ SW16, SW17, SW18):GP10 (Physical Pin 14 @ O22 ➔ N24 ➔ N53)
+         * Row 6 (Row 57 Bus @ SW20, SW19, SW21):GP11 (Physical Pin 15 @ P22 ➔ O24 ➔ O57)
+         * Row 7 (Row 61 Bus @ SW22, SW23, SW24):GP6  (Physical Pin 9  @ J22 ➔ I24 ➔ I61)
+     - Columns (3 Inputs with Internal Pull-Ups, idle HIGH):
+         * Col 0 (Left Rail D):   GP2  (Physical Pin 4  @ E22 ➔ D24 ➔ D25..D59)
+         * Col 1 (Center Rail K): GP8  (Physical Pin 11 @ L22 ➔ K24..K60)
+         * Col 2 (Right Rail S):  GP13 (Physical Pin 17 @ R22 ➔ S24 ➔ S26..S59)
 
   2. Dedicated IR Optics (Pico Top Header, Physical Pins 21 to 40):
-     - IR Transmitter: GP22 (Physical Pin 29 @ M7 ➔ M5 ➔ R1 [220Ω] ➔ M4 ➔ Q1 Base @ M2, 38kHz PWM)
-     - Q1 Emitter GND: Pico Pin 28 (GND @ N7 ➔ N2)
-     - Dual 940nm LEDs: LED1 @ D1–E1 (R2 22Ω limiter) & LED2 @ H2–I2 (R3 22Ω limiter)
-     - IR Receiver   : GP18 (Physical Pin 24 @ R7, Active-LOW Data IN from RX1 OUT @ R2)
-     - RX1 Ground    : Pico Pin 23 (GND @ S7 ➔ S2) & Battery GND via S3 ➔ V3 ➔ V1
-     - RX1 3.3V Power: Pico Pin 36 (3V3 @ F7 ➔ F6 ➔ K1 ➔ T1 ➔ T2)
+     - IR Transmitter: GP20 (Physical Pin 26 @ P15 ➔ P5 ➔ R1 [220Ω] ➔ P4 ➔ Q1 Base @ P3, 38kHz PWM)
+     - Q1 Emitter GND: Pico Pin 28 (GND @ N15 ➔ O3)
+     - Dual 940nm LEDs: LED1 @ N1-O1 (R2 22Ω @ L1-M1) & LED2 @ Q2-R2 (R3 22Ω @ L2-M2)
+     - IR Receiver   : GP22 (Physical Pin 29 @ M15, Active-LOW Data IN from RX1.OUT @ M4)
+     - RX1 Ground    : Pico Pin 28 (GND @ N15 ➔ N4) & TP4056 OUT- (@ K7)
+     - RX1 Vs Power  : GP21 (Physical Pin 27 @ O15 ➔ O4, switched GPIO supply)
 
   3. Optional Addressable RGB LED Strip (WS2812B / NeoPixel):
-     - DIN -> GP16 (Physical Pin 21 @ Perfboard U7)
-     - VCC -> 3.3V (Pin 36 @ F7) or VSYS 3.7V (Pin 39 @ C7)
-     - GND -> Ground (Pin 23 @ S7)
+     - DIN -> GP16 (Physical Pin 21 @ U15)
+     - VCC -> 3.3V (Pin 36 @ F15) or VSYS (Pin 39 @ C15)
+     - GND -> Ground (Pin 28 @ N15)
 
-  4. Power Architecture (3× 3.7V 500mAh Li-Po / Li-ion Battery, Direct Connection):
-     - Direct Battery Positive (+) -> Pad A1 (+VSYS IN) ➔ C2 ➔ Pico Pin 39 (VSYS @ C7) & IR LEDs
-     - Direct Battery Ground (-)   -> Pad V1 (-BAT GND IN) ➔ V3 ➔ S3 ➔ Pico Pin 23 (GND @ S7)
-     - Battery Monitoring          -> GP29 / ADC3 (Internal VSYS/3 divider)
-     - External Bench Charging with standalone 3.7V 0.5A charger (Zero onboard switches/ports)
+  4. Power Architecture (3.7V 2000mAh 18650 Battery @ B9 + TP4056 @ A1):
+     - Battery (+) @ B11 ➔ TP4056 B+ (@ K3); Battery (-) @ V11 ➔ TP4056 B- (@ K5)
+     - TP4056 OUT+ (@ K1) ➔ Pico Pin 39 (VSYS @ C15) & IR LEDs
+     - TP4056 OUT- (@ K7) ➔ Pico Pin 28 (GND @ N15)
+     - Battery Monitoring  ➔ GP29 / ADC3 (Internal VSYS/3 divider)
 """
 
 import time
@@ -53,63 +48,66 @@ except ImportError:
     machine = None
 
 # =============================================================================
-# HARDWARE PIN DEFINITIONS (V2 Finalized)
+# HARDWARE PIN DEFINITIONS (Finalized PCB @ B15 rot=90)
 # =============================================================================
-ROW_PINS = [12, 11, 0, 15, 8, 7, 3]
-COL_PINS = [1, 2, 5, 6, 9, 10, 13, 14]
+ROW_PINS = [3, 4, 5, 7, 9, 10, 11, 6]
+COL_PINS = [2, 8, 13]
 
 KEYPAD_ROWS = tuple(ROW_PINS)
 KEYPAD_COLS = tuple(COL_PINS)
 
 ROW_PIN_NAMES = {
-    12: "Row 0 / Set 1 (Pin 16 @ Q14 ➔ Q20)",
-    11: "Row 1 / Set 2 (Pin 15 @ P14 ➔ Q26)",
-    0:  "Row 2 / Set 3 (Pin 1  @ B14 ➔ C32)",
-    15: "Row 3 / Set 4 (Pin 20 @ U14 ➔ T38)",
-    8:  "Row 4 / Set 5 (Pin 11 @ L14 ➔ L44)",
-    7:  "Row 5 / Set 6 (Pin 10 @ K14 ➔ K50)",
-    3:  "Row 6 / Set 7 (Pin 5  @ F14 ➔ F62)",
+    3:  "Row 0 / Row 31 Bus (Pin 5  @ F22 ➔ F31)",
+    4:  "Row 1 / Row 35 Bus (Pin 6  @ G22 ➔ G32)",
+    5:  "Row 2 / Row 41 Bus (Pin 7  @ H22 ➔ H41)",
+    7:  "Row 3 / Row 45 Bus (Pin 10 @ K22 ➔ J24 ➔ J45)",
+    9:  "Row 4 / Row 49 Bus (Pin 12 @ M22 ➔ M49)",
+    10: "Row 5 / Row 53 Bus (Pin 14 @ O22 ➔ N24 ➔ N53)",
+    11: "Row 6 / Row 57 Bus (Pin 15 @ P22 ➔ O24 ➔ O57)",
+    6:  "Row 7 / Row 61 Bus (Pin 9  @ J22 ➔ I24 ➔ I61)",
 }
 
 COL_PIN_NAMES = {
-    1:  "Col 0 / Rail B (Pin 2  @ C14 ➔ B18)",
-    2:  "Col 1 / Rail D (Pin 4  @ E14 ➔ D17)",
-    5:  "Col 2 / Rail G (Pin 7  @ H14 ➔ G18)",
-    6:  "Col 3 / Rail I (Pin 9  @ J14 ➔ I17)",
-    9:  "Col 4 / Rail N (Pin 12 @ M14 ➔ N17)",
-    10: "Col 5 / Rail P (Pin 14 @ O14 ➔ P18)",
-    13: "Col 6 / Rail S (Pin 17 @ R14 ➔ S17)",
-    14: "Col 7 / Rail U (Pin 19 @ T14 ➔ U17)",
+    2:  "Col 0 / Left Rail D   (Pin 4  @ E22 ➔ D24 ➔ D25..D59)",
+    8:  "Col 1 / Center Rail K (Pin 11 @ L22 ➔ K24..K60)",
+    13: "Col 2 / Right Rail S  (Pin 17 @ R22 ➔ S24 ➔ S26..S59)",
 }
 
-# 7-Set Keymap (Rows 0 to 6 x Cols 0 to 7) - 51 Buttons Active
+# 8x3 Keymap (Rows 0 to 7 x Cols 0 to 2) - 24 Buttons Active
 KEYMAP = [
-    ["1",  "5",  "2",  "6",  "3",  "7",  "4",  "8" ],  # Row 0: GP12 (Set 1) -> 1..8
-    ["9",  "13", "10", "14", "11", "15", "12", "16"],  # Row 1: GP11 (Set 2) -> 9..16
-    ["17", "21", "18", "22", "19", "23", "20", "24"],  # Row 2: GP0  (Set 3) -> 17..24
-    ["25", "29", "26", "30", "27", "31", "28", "32"],  # Row 3: GP15 (Set 4) -> 25..32
-    ["33", "37", "34", "38", "35", "39", "36", "40"],  # Row 4: GP8  (Set 5) -> 33..40
-    ["41", "53", "42", "54", "50", "43", "55", "44"],  # Row 5: GP7  (Set 6) -> 41..44 + D-Pad Left(53), OK(54), Up(50), Right(55)
-    [None, "61", None, "58", None, None, "64", None],  # Row 6: GP3  (Set 7) -> Nav: Back(61), Down(58), Menu(64)
+    ["1",  "2",  "3" ],  # Row 0 (GP3):  SW4, SW3(LEARN), SW2(MODE)
+    ["4",  "5",  "6" ],  # Row 1 (GP4):  SW5, SW6, SW7
+    ["7",  "8",  "9" ],  # Row 2 (GP5):  SW9, SW8, SW10
+    ["10", "11", "12"],  # Row 3 (GP7):  SW1, SW11, SW13
+    ["13", "14", "15"],  # Row 4 (GP9):  SW14, SW12, SW15
+    ["16", "17", "18"],  # Row 5 (GP10): SW16, SW17, SW18
+    ["19", "20", "21"],  # Row 6 (GP11): SW20, SW19, SW21
+    ["22", "23", "24"],  # Row 7 (GP6):  SW22, SW23, SW24
 ]
 
 BUTTON_ROLES = {
-    "1":  "Button 1 [POWER / User Key]",
-    "2":  "Button 2 [FIXED SYSTEM: LEARN] (Amber)",
-    "3":  "Button 3 [FIXED SYSTEM: MODE] (Emerald)",
-    "4":  "Button 4 [MUTE]",
-    "50": "Button 50 [D-Pad UP]",
-    "53": "Button 53 [D-Pad LEFT]",
-    "54": "Button 54 [D-Pad OK / ENTER]",
-    "55": "Button 55 [D-Pad RIGHT]",
-    "58": "Button 58 [D-Pad DOWN]",
-    "61": "Button 61 [Nav BACK]",
-    "64": "Button 64 [Nav MENU]",
+    "1":  "Button 1 [POWER / SW4]",
+    "2":  "Button 2 [FIXED SYSTEM: LEARN / SW3]",
+    "3":  "Button 3 [FIXED SYSTEM: MODE / SW2]",
+    "4":  "Button 4 [MUTE / SW5]",
+    "5":  "Button 5 [UP / SW6]",
+    "6":  "Button 6 [DOWN / SW7]",
+    "7":  "Button 7 [LEFT / SW9]",
+    "8":  "Button 8 [RIGHT / SW8]",
+    "9":  "Button 9 [OK / SW10]",
+    "10": "Button 10 [VOL+ / SW1]",
+    "11": "Button 11 [VOL- / SW11]",
+    "12": "Button 12 [CH+ / SW13]",
+    "13": "Button 13 [CH- / SW14]",
+    "14": "Button 14 [BACK / SW12]",
+    "15": "Button 15 [HOME / SW15]",
+    "16": "Button 16 [MENU / SW16]",
 }
 
-PIN_TX_PWM = 22               # GP22 (Physical Pin 29 @ M7) -> 38kHz PWM Transmitter (via R1 220Ω @ M4–M5)
-PIN_RX_OUT = 18               # GP18 (Physical Pin 24 @ R7) -> Demodulated Data IN (Active-LOW from RX1 OUT @ R2)
-PIN_RGB_LED = 16              # GP16 (Physical Pin 21 @ U7) -> WS2812B NeoPixel DIN
+PIN_TX_PWM = 20               # GP20 (Physical Pin 26 @ P15) -> 38kHz PWM Transmitter (via R1 220Ω)
+PIN_RX_OUT = 22               # GP22 (Physical Pin 29 @ M15) -> Demodulated Data IN (Active-LOW from RX1.OUT)
+PIN_RX_PWR = 21               # GP21 (Physical Pin 27 @ O15) -> Switched Vs power for TSOP receiver
+PIN_RGB_LED = 16              # GP16 (Physical Pin 21 @ U15) -> WS2812B NeoPixel DIN
 NUM_RGB_LEDS = 8              # 8-pixel addressable strip
 
 # Status LED helper
@@ -144,24 +142,23 @@ def get_button_label(btn_id):
 # =============================================================================
 def test_keypad():
     """
-    Test direct 51-button keypad matrix (7 Sets: Rows GP12, GP11, GP0, GP15, GP8, GP7, GP3).
-    Columns: GP1, GP2, GP5, GP6, GP9, GP10, GP13, GP14.
-    Tracks pressed buttons and shows live verification counter. Press Ctrl+C to exit.
+    Test direct 24-button keypad matrix (8 Rows x 3 Cols).
+    Press Ctrl+C to exit.
     """
     print("\n" + "=" * 70)
-    print("  [INDIVIDUAL TEST] DIRECT 51-BUTTON MATRIX KEYPAD TESTER")
+    print("  [INDIVIDUAL TEST] DIRECT 24-BUTTON MATRIX KEYPAD TESTER")
     print("=" * 70)
     print("Hardware Wiring:")
-    print("  Rows (7 Outputs, Active-LOW):")
+    print(f"  Rows ({len(ROW_PINS)} Outputs, Active-LOW):")
     for r in ROW_PINS:
         print("    - GP%-2d: %s" % (r, ROW_PIN_NAMES[r]))
-    print("  Columns (8 Inputs with Internal Pull-Ups):")
+    print(f"  Columns ({len(COL_PINS)} Inputs with Internal Pull-Ups):")
     for c in COL_PINS:
         print("    - GP%-2d: %s" % (c, COL_PIN_NAMES[c]))
     print("-" * 70)
     print("Fixed System Keys (Hardware-Locked):")
-    print("  Button 2: [FIXED: LEARN] (Row 0 GP12 x Col 2 GP5) --> Hardcoded IR Learning Trigger")
-    print("  Button 3: [FIXED: MODE]  (Row 0 GP12 x Col 4 GP9) --> Hardcoded Appliance Profile Switcher")
+    print("  Button 2: [FIXED: LEARN] (Row 0 GP3 x Col 1 GP8)  --> IR Learning Trigger")
+    print("  Button 3: [FIXED: MODE]  (Row 0 GP3 x Col 2 GP13) --> Appliance Switcher")
     print("-" * 70)
 
     all_active_buttons = set()
@@ -213,9 +210,9 @@ def test_keypad():
                     extra = " ==> [FIXED SYSTEM KEY: LEARN - Hardware-locked]"
                 elif pressed_now == "3":
                     extra = " ==> [FIXED SYSTEM KEY: MODE - Hardware-locked]"
-                elif pressed_now in ("50", "53", "54", "55", "58"):
+                elif pressed_now in ("5", "6", "7", "8", "9"):
                     extra = " ==> [D-PAD NAVIGATION KEY]"
-                elif pressed_now in ("61", "64"):
+                elif pressed_now in ("14", "16"):
                     extra = " ==> [NAVIGATION CONTROL KEY]"
 
                 blink(1, 30)
@@ -228,7 +225,7 @@ def test_keypad():
         print("\n" + "-" * 70)
         print(f"[+] Keypad test stopped. Verified {len(verified)} of {total_buttons} active buttons.")
         if len(verified) == total_buttons:
-            print(">>> ALL 51 BUTTONS VERIFIED 100% OPERATIONAL! <<<")
+            print(f">>> ALL {total_buttons} BUTTONS VERIFIED 100% OPERATIONAL! <<<")
         print("-" * 70)
 
 
@@ -237,7 +234,7 @@ def test_keypad():
 # =============================================================================
 def test_ir_led():
     """
-    Test IR LED Transmitter on GP22 (Physical Pin 29 @ M7).
+    Test IR LED Transmitter on GP20 (Physical Pin 26 @ P15).
     Flashes the IR LEDs (LED1 & LED2) with full-power DC pulses (500ms ON, 400ms OFF)
     so any smartphone camera clearly sees the bright purple flash.
     Press Ctrl+C to exit.
@@ -246,9 +243,9 @@ def test_ir_led():
     print("  [INDIVIDUAL TEST] IR LED TRANSMITTER TEST (CAMERA BLINK)")
     print("=" * 65)
     print("Wiring:")
-    print("  Drive Line: Pico GP22 (Pin 29 @ M7) ➔ M5 ➔ R1 (220Ω) ➔ M4 ➔ Q1 Base @ M2")
-    print("  Ground Line: Pico Pin 28 (GND @ N7) ➔ Q1 Emitter @ N2")
-    print("  LED Emitters: Dual 940nm LEDs (LED1 @ D1–E1, LED2 @ H2–I2)")
+    print(f"  Drive Line: Pico GP{PIN_TX_PWM} (Pin 26 @ P15) ➔ P5 ➔ R1 (220Ω) ➔ P4 ➔ Q1 Base @ P3")
+    print("  Ground Line: Pico Pin 28 (GND @ N15) ➔ Q1 Emitter @ O3")
+    print("  LED Emitters: Dual 940nm LEDs (LED1 @ N1–O1, LED2 @ Q2–R2)")
     print("-" * 65)
     print("Look at the IR LEDs through your smartphone camera (front/selfie camera")
     print("typically has a weaker IR-cut filter and shows the purple glow best!).")
@@ -287,28 +284,28 @@ def test_ir_led():
 # =============================================================================
 def test_ir_receiver():
     """
-    Test TSOP / VS1838B IR Receiver sensor on GP18 (Physical Pin 24 @ R7).
-    Uses hardware interrupts (IRQ) to catch 100% of incoming 38kHz remote pulses.
-    Point any household remote (TV, AC) and press any button.
-    Press Ctrl+C to exit.
+    Test TSOP / VS1838B IR Receiver sensor on GP22 (Physical Pin 29 @ M15).
+    Powers sensor Vs via GP21 (Pin 27 @ O15) while listening. Press Ctrl+C to exit.
     """
     print("\n" + "=" * 65)
-    print("  [INDIVIDUAL TEST] IR RECEIVER TEST (TSOP38238 @ R2, S2, T2 on GP18)")
+    print(f"  [INDIVIDUAL TEST] IR RECEIVER TEST (RX1 @ M4,N4,O4 on GP{PIN_RX_OUT})")
     print("=" * 65)
     print("Wiring:")
-    print("  Pin 1 OUT (Data)   ──> Pad R2 ➔ Pico GP18 (Physical Pin 24 @ R7)")
-    print("  Pin 2 GND (Ground) ──> Pad S2 ➔ Pico Pin 23 (GND @ S7) & Battery GND")
-    print("  Pin 3 VCC (Power)  ──> Pad T2 ➔ 3.3V (via F7 ➔ F6 ➔ K1 ➔ T1 ➔ T2)")
+    print(f"  Pin 1 OUT (Data)   ──> Pad M4 ➔ Pico GP{PIN_RX_OUT} (Physical Pin 29 @ M15)")
+    print("  Pin 2 GND (Ground) ──> Pad N4 ➔ Pico Pin 28 (GND @ N15) & TP4056 OUT-")
+    print(f"  Pin 3 Vs  (Power)  ──> Pad O4 ➔ Pico GP{PIN_RX_PWR} (Physical Pin 27 @ O15)")
     print("-" * 65)
 
     if machine is None:
         print("[!] Offline mode.")
         return
 
+    rx_pwr = machine.Pin(PIN_RX_PWR, machine.Pin.OUT, value=1)
+    time.sleep_ms(5)
     rx = machine.Pin(PIN_RX_OUT, machine.Pin.IN, machine.Pin.PULL_UP)
     idle = rx.value()
-    print(f"Status: Pin GP18 idle state is {'HIGH [OK - Ready]' if idle == 1 else 'LOW [ERROR - Check GND/VCC wiring!]'}")
-    print("Hardware interrupt attached to GP18.")
+    print(f"Status: Pin GP{PIN_RX_OUT} idle state is {'HIGH [OK - Ready]' if idle == 1 else 'LOW [ERROR - Check GND/Vs wiring!]'}")
+    print(f"Hardware interrupt attached to GP{PIN_RX_OUT}.")
     print("Point ANY TV/AC remote at the sensor (2-10 cm away) and press buttons.")
     print("Press Ctrl+C to stop.\n")
 
@@ -336,6 +333,7 @@ def test_ir_receiver():
             time.sleep_ms(30)
     except KeyboardInterrupt:
         rx.irq(handler=None)
+        rx_pwr.value(0)
         print("\n[+] IR receiver test stopped.")
 
 
@@ -345,16 +343,18 @@ def test_ir_receiver():
 def test_loopback():
     """
     Automated hardware self-test:
-    Fires 5 bursts of 38kHz PWM on GP22 and verifies reception on GP18.
+    Fires 5 bursts of 38kHz PWM on PIN_TX_PWM and verifies reception on PIN_RX_OUT.
     """
     print("\n" + "=" * 65)
-    print("  [OPTICAL LOOPBACK SELF-TEST] IR TX (GP22) -> IR RX (GP18)")
+    print(f"  [OPTICAL LOOPBACK SELF-TEST] IR TX (GP{PIN_TX_PWM}) -> IR RX (GP{PIN_RX_OUT})")
     print("=" * 65)
 
     if machine is None:
         print("[!] Offline mode.")
         return
 
+    rx_pwr = machine.Pin(PIN_RX_PWR, machine.Pin.OUT, value=1)
+    time.sleep_ms(5)
     rx = machine.Pin(PIN_RX_OUT, machine.Pin.IN, machine.Pin.PULL_UP)
     pwm = machine.PWM(machine.Pin(PIN_TX_PWM))
     pwm.freq(38000)
@@ -364,22 +364,25 @@ def test_loopback():
     detected = 0
 
     print("Firing 5 test bursts (hold your hand or a reflective card in front of LEDs/Sensor):")
-    for i in range(5):
-        pwm.duty_u16(duty_33)
-        blink(1, 10)
-        time.sleep_ms(8)
+    try:
+        for i in range(5):
+            pwm.duty_u16(duty_33)
+            blink(1, 10)
+            time.sleep_ms(8)
 
-        rx_val = rx.value()
-        pwm.duty_u16(0)
-        time.sleep_ms(40)
+            rx_val = rx.value()
+            pwm.duty_u16(0)
+            time.sleep_ms(40)
 
-        if rx_val == 0:
-            print(f"  Pulse #{i+1}: [PASS] Receiver detected 38kHz burst!")
-            detected += 1
-        else:
-            print(f"  Pulse #{i+1}: [WAIT] No reflection detected.")
+            if rx_val == 0:
+                print(f"  Pulse #{i+1}: [PASS] Receiver detected 38kHz burst!")
+                detected += 1
+            else:
+                print(f"  Pulse #{i+1}: [WAIT] No reflection detected.")
+    finally:
+        pwm.deinit()
+        rx_pwr.value(0)
 
-    pwm.deinit()
     print("-" * 65)
     if detected >= 3:
         print(f"  RESULT: >>> SUCCESS ({detected}/5 bursts confirmed)! <<<")
@@ -392,16 +395,16 @@ def test_loopback():
 # =============================================================================
 def test_learn_replay():
     """
-    Capture a remote signal on GP18, save it, and blast it immediately back on GP22.
+    Capture a remote signal on GP22, save it, and blast it immediately back on GP20.
     """
     print("\n" + "=" * 65)
     print("  [LEARN & INSTANT REPLAY] CAPTURE & TRANSMIT TEST")
     print("=" * 65)
 
     from universal_ir import UniversalIR
-    ir = UniversalIR(rx_pin=PIN_RX_OUT, tx_pin=PIN_TX_PWM, carrier_freq=38000, duty_percent=33)
+    ir = UniversalIR(rx_pin=PIN_RX_OUT, tx_pin=PIN_TX_PWM, carrier_freq=38000, duty_percent=33, rx_pwr_pin=PIN_RX_PWR)
 
-    print("Point your household remote at the VS1838B sensor (GP18 @ R2).")
+    print(f"Point your household remote at the TSOP sensor (GP{PIN_RX_OUT} @ M4).")
     print("Press a button on your remote NOW to record it...")
 
     success = ir.learn("test_device", "test_btn", timeout_ms=7000)
@@ -411,7 +414,7 @@ def test_learn_replay():
 
     pulses = ir.get_code("test_device", "test_btn")
     print(f"\n[+] Successfully captured {len(pulses)} raw microsecond transitions!")
-    print("Blasting the signal back 3 times on GP22 (38kHz PWM)...")
+    print(f"Blasting the signal back 3 times on GP{PIN_TX_PWM} (38kHz PWM)...")
 
     time.sleep_ms(1000)
     for i in range(3):
@@ -485,16 +488,16 @@ def test_rgb_strip():
 
 
 # =============================================================================
-# 7. BATTERY & POWER SUBSYSTEM TEST (3.7V 500mAh LI-PO / LI-ION)
+# 7. BATTERY & POWER SUBSYSTEM TEST (3.7V 2000mAh 18650 LI-ION)
 # =============================================================================
 def test_battery():
-    """Test 500mAh Battery Voltage & Charge Level via Pico internal ADC3 (GP29 / VSYS)."""
+    """Test 2000mAh 18650 Battery Voltage & Charge Level via Pico internal ADC3 (GP29 / VSYS)."""
     print("\n" + "-" * 60)
-    print(">>> Testing 3.7V 500mAh Li-Po / Li-ion Battery & VSYS via ADC (GP29)...")
+    print(">>> Testing 3.7V 2000mAh 18650 Battery & VSYS via ADC (GP29)...")
     print("-" * 60)
     if machine is None:
         print("[!] MicroPython 'machine' module not available (host simulation mode).")
-        print("    Simulated 500mAh Battery: 3.85V (Approx. 65% capacity)")
+        print("    Simulated 2000mAh Battery: 3.85V (Approx. 65% capacity)")
         return
 
     try:
@@ -502,21 +505,21 @@ def test_battery():
         adc = machine.ADC(29)
         raw = adc.read_u16()
         voltage = raw * 3.3 / 65535 * 3
-        # 1S Li-ion/Li-Po voltage profile: 4.2V = 100%, 3.7V = ~50%, 3.2V = ~5%, <3.0V = Cutoff
+        # 1S Li-ion voltage profile: 4.2V = 100%, 3.7V = ~50%, 3.2V = ~5%, <3.0V = Cutoff
         pct = max(0, min(100, int((voltage - 3.2) / (4.2 - 3.2) * 100)))
 
         print(f"[+] Raw ADC (16-bit):                {raw}")
         print(f"[+] Measured VSYS / Battery Voltage: {voltage:.2f} V")
-        print(f"[+] Estimated 500mAh Charge Level:  {pct}%")
+        print(f"[+] Estimated 2000mAh Charge Level:  {pct}%")
 
         if voltage > 4.25:
-            print("[+] Status: [CHARGING] External Bench Charger or USB connected.")
+            print("[+] Status: [CHARGING] TP4056 / USB connected.")
         elif voltage >= 3.70:
             print("[+] Status: [HEALTHY] Normal operating voltage (3.7V - 4.2V).")
         elif voltage >= 3.30:
-            print("[!] Status: [LOW BATTERY] Voltage < 3.7V. Recharging/swapping cell recommended.")
+            print("[!] Status: [LOW BATTERY] Voltage < 3.7V. Charging recommended.")
         else:
-            print("[!] Status: [CRITICAL] Voltage < 3.3V. Swap with fresh 500mAh pack!")
+            print("[!] Status: [CRITICAL] Voltage < 3.3V. Recharge 18650 via TP4056!")
     except Exception as e:
         print(f"[-] Error reading battery voltage on GP29: {e}")
 
@@ -527,22 +530,54 @@ def test_battery():
 def test_all_hardware():
     """Run non-interactive hardware checks sequentially."""
     print("\n" + "#" * 65)
-    print("  RUNNING COMPLETE HARDWARE DIAGNOSTICS (V2 PERFBOARD)")
+    print("  RUNNING COMPLETE HARDWARE DIAGNOSTICS (22x65 PERFBOARD)")
     print("#" * 65)
 
-    print("\n>>> Step 1/4: Checking 500mAh Battery & VSYS Voltage...")
+    print("\n>>> Step 1/4: Checking 2000mAh 18650 Battery & VSYS Voltage...")
     test_battery()
 
     print("\n>>> Step 2/4: Checking Onboard Pico LED Status Indicator...")
     blink(3, 80)
     print("    [+] Onboard Pico LED verified (3 confirmation blinks).")
 
-    print("\n>>> Step 3/4: Checking Optical Loopback (GP22 -> GP18)...")
+    print(f"\n>>> Step 3/4: Checking Optical Loopback (GP{PIN_TX_PWM} -> GP{PIN_RX_OUT})...")
     test_loopback()
 
-    print("\n>>> Step 4/4: Checking 51-Button Keypad Matrix...")
+    print("\n>>> Step 4/4: Checking 24-Button Keypad Matrix...")
     print("Press Ctrl+C anytime to finish.")
     test_keypad()
+
+
+# =============================================================================
+# 9. OPTION 2: RP2040 HARDWARE DORMANT SLEEP & KEYPAD WAKE TEST
+# =============================================================================
+def test_dormant_wake():
+    """Verify Option 2 RP2040 DORMANT mode & keypad wakeup via lowpower module."""
+    print("\n" + "=" * 65)
+    print("  [OPTION 2 TEST] RP2040 HARDWARE DORMANT SLEEP & KEYPAD WAKE")
+    print("=" * 65)
+    try:
+        import lowpower
+    except ImportError:
+        print("[-] lowpower.py not found next to test_all.py.")
+        return
+
+    if machine is None or not hasattr(machine, "mem32"):
+        print("[!] Offline host mode (no machine.mem32).")
+        return
+
+    rows = [machine.Pin(p, machine.Pin.OUT, value=0) for p in ROW_PINS]
+    cols = [machine.Pin(p, machine.Pin.IN, machine.Pin.PULL_UP) for p in COL_PINS]
+    print("[*] Entering DORMANT in 300ms. Note: USB REPL disconnects if plugged into PC!")
+    print("[*] Press ANY button on the keypad to wake the Pico (3 blinks on wake)...")
+    time.sleep_ms(300)
+    try:
+        lowpower.dormant_until_pins(COL_PINS, edge=False, high=False)
+    finally:
+        for r in rows:
+            r.value(1)
+    blink(3, 80)
+    print("[+] Woke cleanly from RP2040 DORMANT mode!")
 
 
 # =============================================================================
@@ -550,16 +585,17 @@ def test_all_hardware():
 # =============================================================================
 def print_menu():
     print("\n" + "=" * 65)
-    print("      RASPBERRY PI PICO HARDWARE TEST SUITE (V2 FINALIZED)")
+    print("      RASPBERRY PI PICO HARDWARE TEST SUITE (FINALIZED PCB)")
     print("=" * 65)
-    print("  1. Test 51-Button Keypad Matrix (51 Buttons, LEARN, MODE, D-Pad)")
-    print("  2. Test IR LED Transmitter (Camera Flash on GP22 via R1)")
-    print("  3. Test IR Receiver Sensor (Listen to Remotes on GP18)")
-    print("  4. Optical Loopback Self-Test (GP22 TX -> GP18 RX)")
+    print("  1. Test 24-Button Keypad Matrix (8x3 Grid, LEARN, MODE)")
+    print(f"  2. Test IR LED Transmitter (Camera Flash on GP{PIN_TX_PWM} via R1)")
+    print(f"  3. Test IR Receiver Sensor (Listen to Remotes on GP{PIN_RX_OUT})")
+    print(f"  4. Optical Loopback Self-Test (GP{PIN_TX_PWM} TX -> GP{PIN_RX_OUT} RX)")
     print("  5. IR Learn & Instant Replay Test")
     print("  6. Test WS2812B RGB Addressable LED Strip (GP16 - Optional)")
-    print("  7. Test 500mAh Battery Voltage via Pico ADC (GP29 / VSYS)")
+    print("  7. Test 2000mAh 18650 Battery Voltage via Pico ADC (GP29 / VSYS)")
     print("  8. Run Full Automated Diagnostics")
+    print("  9. Test Option 2 RP2040 DORMANT Wakeup (Battery/Standalone)")
     print("  0. Exit")
     print("=" * 65)
 
@@ -567,7 +603,7 @@ def main():
     while True:
         print_menu()
         try:
-            choice = input("Select test [0-8]: ").strip()
+            choice = input("Select test [0-9]: ").strip()
         except (KeyboardInterrupt, EOFError):
             print("\nExiting.")
             break
@@ -588,11 +624,13 @@ def main():
             test_battery()
         elif choice == "8":
             test_all_hardware()
+        elif choice == "9":
+            test_dormant_wake()
         elif choice == "0":
             print("\nDiagnostics complete. Exiting.")
             break
         else:
-            print("[-] Invalid selection. Enter 0 to 8.")
+            print("[-] Invalid selection. Enter 0 to 9.")
 
 if __name__ == "__main__":
     main()
