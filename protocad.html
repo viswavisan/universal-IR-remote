@@ -4717,8 +4717,150 @@
       });
     });
 
+    function getMirrorComponentRotation(c, axis) {
+      const rot = (((c.rotation || 0) % 360) + 360) % 360;
+      const t = c.type || '';
+      if (t === 'battery_18650' || t === 'eyelet') {
+        if (axis === 'h' && (rot === 90 || rot === 270)) return (rot === 90 ? 270 : 90);
+        if (axis === 'v' && (rot === 0 || rot === 180)) return (rot === 0 ? 180 : 0);
+        return rot;
+      }
+      if (t === 'q1' || t === 'pmos' || t === 'resistor' || t === 'slide_switch') {
+        if (axis === 'h') return (rot === 0 ? 180 : (rot === 180 ? 0 : rot));
+        if (axis === 'v') return (rot === 90 ? 270 : (rot === 270 ? 90 : rot));
+      }
+      return rot;
+    }
+
+    function transformGroup(compIds, wireIds, mode) {
+      const wireObjs = wires.filter(w => wireIds.includes(w.id));
+      if (compIds.length === 0 && wireObjs.length === 0) return;
+
+      let minC = Infinity, maxC = -Infinity, minR = Infinity, maxR = -Infinity;
+      compIds.forEach(id => {
+        const c = components[id];
+        if (!c) return;
+        const cIdx = getColIdx(c.col);
+        const { wHoles, hHoles } = getComponentSizeHoles(c);
+        minC = Math.min(minC, cIdx);
+        maxC = Math.max(maxC, cIdx + wHoles - 1);
+        minR = Math.min(minR, c.row);
+        maxR = Math.max(maxR, c.row + hHoles - 1);
+      });
+      wireObjs.forEach(w => {
+        const c1 = getColIdx(w.from.col), c2 = getColIdx(w.to.col);
+        minC = Math.min(minC, c1, c2);
+        maxC = Math.max(maxC, c1, c2);
+        minR = Math.min(minR, w.from.row, w.to.row);
+        maxR = Math.max(maxR, w.from.row, w.to.row);
+      });
+
+      const W = maxC - minC + 1;
+      const H = maxR - minR + 1;
+      const isRot = (mode === 'cw' || mode === 'ccw');
+      const newW = isRot ? H : W;
+      const newH = isRot ? W : H;
+      const baseC = Math.max(0, Math.min(Math.max(0, board.cols - newW), minC));
+      const baseR = Math.max(1, Math.min(Math.max(1, board.rows - newH + 1), minR));
+
+      const mapPt = (dx, dy) => {
+        if (mode === 'cw')  return { dx: (H - 1) - dy, dy: dx };
+        if (mode === 'ccw') return { dx: dy, dy: (W - 1) - dx };
+        if (mode === 'h')   return { dx: (W - 1) - dx, dy };
+        return { dx, dy: (H - 1) - dy };
+      };
+
+      const selWireSet = new Set(wireIds);
+      const groupEndKeys = new Set();
+      wireObjs.forEach(w => {
+        groupEndKeys.add(`${w.from.col}_${w.from.row}`);
+        groupEndKeys.add(`${w.to.col}_${w.to.row}`);
+      });
+      const nonGroupKeys = new Set();
+      wires.forEach(w => {
+        if (selWireSet.has(w.id)) return;
+        nonGroupKeys.add(`${w.from.col}_${w.from.row}`);
+        nonGroupKeys.add(`${w.to.col}_${w.to.row}`);
+      });
+      const movedWelds = [];
+      const staticWelds = {};
+      Object.entries(welds).forEach(([k, wl]) => {
+        if (groupEndKeys.has(k) && !nonGroupKeys.has(k)) {
+          movedWelds.push({ dx: getColIdx(wl.col) - minC, dy: wl.row - minR, size: wl.size || 1 });
+        } else {
+          staticWelds[k] = wl;
+        }
+      });
+
+      compIds.forEach(id => {
+        const c = components[id];
+        if (!c) return;
+        const dx = getColIdx(c.col) - minC;
+        const dy = c.row - minR;
+        const { wHoles, hHoles } = getComponentSizeHoles(c);
+        let newDx = dx, newDy = dy, newRot = c.rotation || 0;
+        if (mode === 'cw') {
+          newDx = H - dy - hHoles;
+          newDy = dx;
+          newRot = (((newRot + 90) % 360) + 360) % 360;
+        } else if (mode === 'ccw') {
+          newDx = dy;
+          newDy = W - dx - wHoles;
+          newRot = (((newRot - 90) % 360) + 360) % 360;
+        } else if (mode === 'h') {
+          newDx = W - dx - wHoles;
+          newRot = getMirrorComponentRotation(c, 'h');
+        } else if (mode === 'v') {
+          newDy = H - dy - hHoles;
+          newRot = getMirrorComponentRotation(c, 'v');
+        }
+        c.col = getColName(Math.max(0, Math.min(board.cols - 1, baseC + newDx)));
+        c.row = Math.max(1, Math.min(board.rows, baseR + newDy));
+        c.rotation = newRot;
+        clampComponent(c);
+      });
+
+      wireObjs.forEach(w => {
+        const p1 = mapPt(getColIdx(w.from.col) - minC, w.from.row - minR);
+        const p2 = mapPt(getColIdx(w.to.col) - minC, w.to.row - minR);
+        w.from = {
+          col: getColName(Math.max(0, Math.min(board.cols - 1, baseC + p1.dx))),
+          row: Math.max(1, Math.min(board.rows, baseR + p1.dy))
+        };
+        w.to = {
+          col: getColName(Math.max(0, Math.min(board.cols - 1, baseC + p2.dx))),
+          row: Math.max(1, Math.min(board.rows, baseR + p2.dy))
+        };
+      });
+
+      welds = { ...staticWelds };
+      movedWelds.forEach(wl => {
+        const np = mapPt(wl.dx, wl.dy);
+        const nc = getColName(Math.max(0, Math.min(board.cols - 1, baseC + np.dx)));
+        const nr = Math.max(1, Math.min(board.rows, baseR + np.dy));
+        welds[`${nc}_${nr}`] = { col: nc, row: nr, size: wl.size };
+      });
+
+      renderAllEntities();
+      applyMultiSelectionHighlight();
+      updateSelectionInspector();
+    }
+
+    function rotateGroup(compIds, wireIds, dir = 1) {
+      transformGroup(compIds, wireIds, dir >= 0 ? 'cw' : 'ccw');
+    }
+
+    function flipGroup(axis = 'h') {
+      if (selectedType !== 'multi') return;
+      transformGroup(getSelectedCompIds(), getSelectedWireIds(), axis === 'v' ? 'v' : 'h');
+    }
+
     // 4-Quadrant 360° Rotation
     function rotateSelection(dir = 1) {
+      if (selectedType === 'multi') {
+        rotateGroup(getSelectedCompIds(), getSelectedWireIds(), dir);
+        return;
+      }
       if (selectedType === 'comp' && selectedId && components[selectedId]) {
         const c = components[selectedId];
         let rot = (c.rotation || 0) + dir * 90;
@@ -4779,6 +4921,8 @@
       if (e.key === 'r' || e.key === 'R') {
         rotateSelection(e.shiftKey ? -1 : 1);
       }
+      if ((e.key === 'x' || e.key === 'X') && !e.ctrlKey && !e.metaKey) flipGroup('h');
+      if ((e.key === 'y' || e.key === 'Y') && !e.ctrlKey && !e.metaKey) flipGroup('v');
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'g') {
         e.preventDefault();
@@ -5062,7 +5206,7 @@
 
       actDiv.style.display = 'flex';
       const rotBtn = document.getElementById('btnInspectRotate');
-      if (rotBtn) rotBtn.style.display = (selectedType === 'comp' || selectedType === 'wire') ? 'flex' : 'none';
+      if (rotBtn) rotBtn.style.display = (selectedType === 'comp' || selectedType === 'wire' || selectedType === 'multi') ? 'flex' : 'none';
 
       if (selectedType === 'multi') {
         const activeComps = getSelectedCompIds();
@@ -5078,13 +5222,21 @@
         detDiv.innerHTML = `
           <div class="prop-row"><span class="prop-label">Selected:</span><span class="prop-value" style="color:${lockedGid ? '#10b981' : '#38bdf8'}; font-weight:700;">${lockedGid ? '🔒 ' : ''}${activeComps.length} Comp(s), ${activeWires.length} Wire(s)</span></div>
           ${compRefs ? `<div style="margin-top:6px; font-size:11px; color:#cbd5e1; word-break:break-word;">${compRefs}</div>` : ''}
-          <div style="margin-top:6px; font-size:10.5px; color:#94a3b8;">💡 Drag any element to move together. (${lockedGid ? 'Ctrl+Shift+G to unlock' : 'Ctrl+G to lock'})</div>
+          <div style="margin-top:6px; font-size:10.5px; color:#94a3b8;">💡 Drag to move · <b>R</b> rotate · <b>X</b>/<b>Y</b> mirror</div>
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <button type="button" class="btn-action" id="btnFlipGroupH" style="flex:1; justify-content:center; border-color:#64748b;" title="Mirror Horizontal (Hotkey: X)">⇄ Flip H</button>
+            <button type="button" class="btn-action" id="btnFlipGroupV" style="flex:1; justify-content:center; border-color:#64748b;" title="Mirror Vertical (Hotkey: Y)">⇅ Flip V</button>
+          </div>
           ${lockedGid
-            ? `<button type="button" class="btn-action" id="btnToggleGroupLock" style="margin-top:8px; width:100%; justify-content:center; border-color:#f59e0b; color:#fde68a; font-weight:700;">🔓 Unlock Group</button>`
-            : `<button type="button" class="btn-action" id="btnToggleGroupLock" style="margin-top:8px; width:100%; justify-content:center; border-color:#10b981; color:#6ee7b7; font-weight:700;">🔒 Lock Group</button>`
+            ? `<button type="button" class="btn-action" id="btnToggleGroupLock" style="margin-top:6px; width:100%; justify-content:center; border-color:#f59e0b; color:#fde68a; font-weight:700;">🔓 Unlock Group</button>`
+            : `<button type="button" class="btn-action" id="btnToggleGroupLock" style="margin-top:6px; width:100%; justify-content:center; border-color:#10b981; color:#6ee7b7; font-weight:700;">🔒 Lock Group</button>`
           }
           <button type="button" class="btn-action" id="btnSaveGroupCustom" style="margin-top:6px; width:100%; justify-content:center; border-color:#38bdf8; color:#7dd3fc; font-weight:700;">💾 Save Group as Custom Module</button>
         `;
+        const flipHBtn = document.getElementById('btnFlipGroupH');
+        if (flipHBtn) flipHBtn.addEventListener('click', () => flipGroup('h'));
+        const flipVBtn = document.getElementById('btnFlipGroupV');
+        if (flipVBtn) flipVBtn.addEventListener('click', () => flipGroup('v'));
         const lockBtn = document.getElementById('btnToggleGroupLock');
         if (lockBtn) lockBtn.addEventListener('click', () => (lockedGid ? unlockCurrentGroup() : lockCurrentGroup()));
         const saveGrpBtn = document.getElementById('btnSaveGroupCustom');
