@@ -1,0 +1,301 @@
+{
+  "name": "Cutoff Module",
+  "cols": 8,
+  "rows": 4,
+  "components": [
+    {
+      "type": "pmos",
+      "name": "Logic-Level P-MOSFET (AO3401: D-G-S)",
+      "ref": "Q_PMOS",
+      "dx": 0,
+      "dy": 1,
+      "rotation": 270
+    },
+    {
+      "type": "resistor",
+      "name": "R4 (100kΩ Gate Pull-Up)",
+      "ref": "R4",
+      "dx": 2,
+      "dy": 1,
+      "rotation": 270,
+      "val": "100kΩ"
+    },
+    {
+      "type": "button",
+      "name": "POWER ON / WAKE Button",
+      "ref": "SW_WAKE",
+      "dx": 3,
+      "dy": 1,
+      "rotation": 180,
+      "val": "WAKE"
+    },
+    {
+      "type": "q1",
+      "name": "2N2222 NPN Latch (E-B-C)",
+      "ref": "Q_LATCH",
+      "dx": 6,
+      "dy": 1,
+      "rotation": 270
+    },
+    {
+      "type": "resistor",
+      "name": "R5 (10kΩ GP28 Base Resistor)",
+      "ref": "R5",
+      "dx": 7,
+      "dy": 1,
+      "rotation": 270,
+      "val": "10kΩ"
+    },
+    {
+      "type": "eyelet",
+      "name": "Single Eyelet",
+      "ref": "TP1",
+      "dx": 2,
+      "dy": 3,
+      "rotation": 0,
+      "label": "vsys"
+    },
+    {
+      "type": "eyelet",
+      "name": "Single Eyelet",
+      "ref": "TP2",
+      "dx": 3,
+      "dy": 3,
+      "rotation": 0,
+      "label": "- OUT"
+    },
+    {
+      "type": "eyelet",
+      "name": "Single Eyelet",
+      "ref": "TP3",
+      "dx": 7,
+      "dy": 3,
+      "rotation": 0,
+      "label": "DATA"
+    },
+    {
+      "type": "eyelet",
+      "name": "Single Eyelet",
+      "ref": "TP4",
+      "dx": 0,
+      "dy": 0,
+      "rotation": 0,
+      "label": "+ IN"
+    },
+    {
+      "type": "eyelet",
+      "name": "Single Eyelet",
+      "ref": "TP5",
+      "dx": 6,
+      "dy": 0,
+      "rotation": 0,
+      "label": "- IN"
+    },
+    {
+      "type": "module_box",
+      "name": "Module Boundary",
+      "ref": "MOD2",
+      "dx": 0,
+      "dy": 0,
+      "rotation": 270,
+      "label": "cutoff module",
+      "cols": 4,
+      "rows": 8
+    }
+  ],
+  "wires": [
+    {
+      "fromDx": 0,
+      "fromDy": 1,
+      "toDx": 1,
+      "toDy": 1,
+      "color": "#f59e0b",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "fromDx": 1,
+      "fromDy": 1,
+      "toDx": 2,
+      "toDy": 1,
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "fromDx": 2,
+      "fromDy": 2,
+      "toDx": 3,
+      "toDy": 2,
+      "color": "#f59e0b",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "fromDx": 0,
+      "fromDy": 2,
+      "toDx": 2,
+      "toDy": 2,
+      "color": "#a855f7",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "fromDx": 5,
+      "fromDy": 1,
+      "toDx": 4,
+      "toDy": 1,
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "fromDx": 4,
+      "fromDy": 1,
+      "toDx": 4,
+      "toDy": 3,
+      "color": "#475569",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "fromDx": 4,
+      "fromDy": 3,
+      "toDx": 3,
+      "toDy": 3,
+      "color": "#475569",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "fromDx": 5,
+      "fromDy": 2,
+      "toDx": 5,
+      "toDy": 3,
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "fromDx": 5,
+      "fromDy": 3,
+      "toDx": 6,
+      "toDy": 3,
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "fromDx": 0,
+      "fromDy": 0,
+      "toDx": 0,
+      "toDy": 1,
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "fromDx": 0,
+      "fromDy": 3,
+      "toDx": 2,
+      "toDy": 3,
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "fromDx": 6,
+      "fromDy": 1,
+      "toDx": 6,
+      "toDy": 0,
+      "color": "#475569",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "fromDx": 5,
+      "fromDy": 1,
+      "toDx": 6,
+      "toDy": 1,
+      "color": "#475569",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "fromDx": 6,
+      "fromDy": 2,
+      "toDx": 7,
+      "toDy": 1,
+      "color": "#f59e0b",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "fromDx": 7,
+      "fromDy": 2,
+      "toDx": 7,
+      "toDy": 3,
+      "color": "#f59e0b",
+      "layer": "bottom",
+      "routing": "direct"
+    }
+  ],
+  "welds": [
+    {
+      "dx": 2,
+      "dy": 2,
+      "size": 1
+    },
+    {
+      "dx": 7,
+      "dy": 2,
+      "size": 1
+    },
+    {
+      "dx": 3,
+      "dy": 2,
+      "size": 1
+    },
+    {
+      "dx": 0,
+      "dy": 0,
+      "size": 1
+    },
+    {
+      "dx": 0,
+      "dy": 2,
+      "size": 1
+    },
+    {
+      "dx": 6,
+      "dy": 0,
+      "size": 1
+    },
+    {
+      "dx": 6,
+      "dy": 1,
+      "size": 1
+    },
+    {
+      "dx": 7,
+      "dy": 1,
+      "size": 1
+    },
+    {
+      "dx": 2,
+      "dy": 3,
+      "size": 1
+    },
+    {
+      "dx": 3,
+      "dy": 3,
+      "size": 1
+    },
+    {
+      "dx": 7,
+      "dy": 3,
+      "size": 1
+    }
+  ],
+  "savedAt": "2026-12-07T17:29:45.017Z"
+}

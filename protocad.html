@@ -1371,6 +1371,19 @@
               <div class="comp-card-name">2N2222 NPN</div>
               <div class="comp-card-detail">TO-92 (C-B-E)</div>
             </div>
+            <div class="component-card" data-comp-type="pmos">
+              <svg viewBox="0 0 44 24">
+                <line x1="16" y1="18" x2="16" y2="22" stroke="#cbd5e1" stroke-width="1.5" />
+                <line x1="22" y1="18" x2="22" y2="22" stroke="#cbd5e1" stroke-width="1.5" />
+                <line x1="28" y1="18" x2="28" y2="22" stroke="#cbd5e1" stroke-width="1.5" />
+                <path d="M 18 8 A 4 4 0 0 1 26 8 Z" fill="#3b0764" stroke="#a855f7" stroke-width="1" />
+                <rect x="12" y="8" width="20" height="10" rx="1.5" fill="#1e1b4b" stroke="#a855f7" stroke-width="1.2" />
+                <circle cx="15" cy="11" r="1" fill="#090d16" />
+                <line x1="18" y1="13" x2="28" y2="13" stroke="#e9d5ff" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <div class="comp-card-name">P-MOSFET</div>
+              <div class="comp-card-detail">AO3401 (D-G-S)</div>
+            </div>
           </div>
         </div>
 
@@ -1439,6 +1452,23 @@
               <div class="comp-card-name">Power Eyelets</div>
               <div class="comp-card-detail">+VSYS & -GND Leads</div>
             </div>
+            <div class="component-card" data-comp-type="eyelet">
+              <svg viewBox="0 0 44 24">
+                <circle cx="22" cy="12" r="6" fill="#f59e0b" stroke="#ffffff" stroke-width="1.2" />
+                <circle cx="22" cy="12" r="2.2" fill="#090d16" />
+                <text x="22" y="23" fill="#fde68a" font-size="6" font-weight="900" font-family="monospace" text-anchor="middle">LBL</text>
+              </svg>
+              <div class="comp-card-name">Single Eyelet</div>
+              <div class="comp-card-detail">Custom Terminal Label</div>
+            </div>
+            <div class="component-card" data-comp-type="module_box">
+              <svg viewBox="0 0 44 24">
+                <rect x="6" y="4" width="32" height="16" rx="2" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="3 2" />
+                <text x="22" y="14.5" fill="#38bdf8" font-size="6" font-weight="900" font-family="monospace" text-anchor="middle">W×H</text>
+              </svg>
+              <div class="comp-card-name">Module Boundary</div>
+              <div class="comp-card-detail">Configurable W×H Box</div>
+            </div>
           </div>
         </div>
 
@@ -1478,6 +1508,17 @@
               <div class="comp-card-name">TP4056 Module</div>
               <div class="comp-card-detail">1S Li-ion USB-C + Protect</div>
             </div>
+          </div>
+        </div>
+
+        <!-- CUSTOM MODULES -->
+        <div class="palette-category">
+          <div class="category-title" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Custom Modules</span>
+            <button type="button" id="btnSaveCustomQuick" class="btn-action" style="padding:1px 6px; font-size:9px; text-transform:none;" title="Box-select components &amp; wires, then click to save as reusable module">+ Save Group</button>
+          </div>
+          <div class="palette-grid" id="customComponentsGrid">
+            <div style="grid-column:1 / -1; font-size:10px; color:var(--text-muted); padding:4px 2px;">Box-select a group &amp; click Save to reuse across projects.</div>
           </div>
         </div>
 
@@ -2106,7 +2147,9 @@
 
     // Selection & Interaction
     let selectedId = null;
-    let selectedType = null; // 'comp' | 'wire' | 'weld'
+    let selectedType = null; // 'comp' | 'multi' | 'wire' | 'weld'
+    let selectedCompIds = [];
+    let selectedWireIds = [];
 
     let wireStartHole = null; // { col, row } when drawing wire
     let lastDrawnWireId = null;
@@ -2116,12 +2159,21 @@
     let panX = 40;
     let panY = 30;
     let isPanning = false;
+    let isSpaceDown = false;
     let startMouseX = 0;
     let startMouseY = 0;
+
+    // Box Selection
+    let isBoxSelecting = false;
+    let boxSelectStart = null;
+    let boxSelectAppend = false;
 
     // Dragging Components & Wires
     let isDraggingComp = false;
     let dragCompId = null;
+    let groupDragOrig = null;
+    let wireGroupDragOrig = null;
+    let weldGroupDragOrig = null;
     let isDraggingWire = false;
     let dragWireId = null;
     let wireDragEndpoint = null; // 'both' | 'from' | 'to'
@@ -2314,7 +2366,7 @@
       wires.forEach((wire, idx) => {
         const p1 = holeToPos(wire.from.col, wire.from.row);
         const p2 = holeToPos(wire.to.col, wire.to.row);
-        const isSel = (selectedType === 'wire' && selectedId === wire.id);
+        const isSel = (selectedType === 'wire' && selectedId === wire.id) || selectedWireIds.includes(wire.id);
 
         let pathD = '';
         if (wire.routing === 'orthogonal') {
@@ -2420,13 +2472,17 @@
       }
 
       let html = '';
-      const compKeys = Object.keys(components);
+      const compKeys = Object.keys(components).sort((a, b) => {
+        const ba = components[a].type === 'module_box' ? 0 : 1;
+        const bb = components[b].type === 'module_box' ? 0 : 1;
+        return ba - bb;
+      });
 
       compKeys.forEach(id => {
         const c = components[id];
         const rot = c.rotation || 0;
         const p = holeToPos(c.col, c.row);
-        const isSel = (selectedType === 'comp' && selectedId === id);
+        const isSel = (selectedType === 'comp' && selectedId === id) || selectedCompIds.includes(id);
 
         html += `<g class="draggable-comp ${isSel ? 'selected' : ''}" data-comp-id="${id}">`;
 
@@ -2441,7 +2497,7 @@
           html += renderResistorSvg(c, p, rot);
         } else if (c.type === 'ir_led' || c.type === 'led_red') {
           html += renderLedSvg(c, p, rot);
-        } else if (c.type === 'q1') {
+        } else if (c.type === 'q1' || c.type === 'pmos') {
           html += renderTransistorSvg(c, p, rot);
         } else if (c.type === 'rx1') {
           html += renderReceiverSvg(c, p, rot);
@@ -2457,6 +2513,10 @@
           html += renderHeaderSvg(c, p, rot);
         } else if (c.type === 'power_pad') {
           html += renderPowerPadSvg(c, p, rot);
+        } else if (c.type === 'eyelet') {
+          html += renderEyeletSvg(c, p, rot);
+        } else if (c.type === 'module_box') {
+          html += renderModuleBoxSvg(c, p, rot);
         } else if (c.type === 'battery_18650') {
           html += renderBattery18650Svg(c, p, rot);
         } else if (c.type === 'tp4056') {
@@ -2529,7 +2589,7 @@
       return '#38bdf8';                       // Cyan for GPIO
     }
 
-    function clampComponent(c) {
+    function getComponentSizeHoles(c) {
       const rot = c.rotation || 0;
       let wHoles = 1;
       let hHoles = 1;
@@ -2559,7 +2619,7 @@
         const isHoriz = (rot === 0 || rot === 180);
         wHoles = isHoriz ? 2 : 1;
         hHoles = isHoriz ? 1 : 2;
-      } else if (c.type === 'q1' || c.type === 'rx1' || c.type === 'slide_switch') {
+      } else if (c.type === 'q1' || c.type === 'pmos' || c.type === 'rx1' || c.type === 'slide_switch') {
         const isHoriz = (rot === 0 || rot === 180);
         wHoles = isHoriz ? 3 : 1;
         hHoles = isHoriz ? 1 : 3;
@@ -2567,7 +2627,65 @@
         const isHoriz = (rot === 0 || rot === 180);
         wHoles = isHoriz ? 3 : 2;
         hHoles = isHoriz ? 2 : 3;
+      } else if (c.type === 'module_box') {
+        const isHoriz = (rot === 0 || rot === 180);
+        const bw = Math.max(2, parseInt(c.cols || 5, 10));
+        const bh = Math.max(2, parseInt(c.rows || 5, 10));
+        wHoles = isHoriz ? bw : bh;
+        hHoles = isHoriz ? bh : bw;
       }
+      return { wHoles, hHoles };
+    }
+
+    function getComponentWorldBounds(c) {
+      const { wHoles, hHoles } = getComponentSizeHoles(c);
+      const cIdx = getColIdx(c.col);
+      const p1 = holeToPos(c.col, c.row);
+      const p2 = holeToPos(getColName(cIdx + wHoles - 1), c.row + hHoles - 1);
+      return {
+        minX: Math.min(p1.x, p2.x) - 10,
+        minY: Math.min(p1.y, p2.y) - 10,
+        maxX: Math.max(p1.x, p2.x) + 10,
+        maxY: Math.max(p1.y, p2.y) + 10
+      };
+    }
+
+    function segmentIntersectsBox(p1, p2, minX, minY, maxX, maxY) {
+      const inBox = (x, y) => x >= minX && x <= maxX && y >= minY && y <= maxY;
+      if (inBox(p1.x, p1.y) || inBox(p2.x, p2.y)) return true;
+      const segCross = (ax, ay, bx, by, cx, cy, dx, dy) => {
+        const cr = (px, py, qx, qy, rx, ry) => (qx - px) * (ry - py) - (qy - py) * (rx - px);
+        const on = (px, py, qx, qy, rx, ry) =>
+          Math.min(px, rx) <= qx && qx <= Math.max(px, rx) && Math.min(py, ry) <= qy && qy <= Math.max(py, ry);
+        const d1 = cr(cx, cy, dx, dy, ax, ay);
+        const d2 = cr(cx, cy, dx, dy, bx, by);
+        const d3 = cr(ax, ay, bx, by, cx, cy);
+        const d4 = cr(ax, ay, bx, by, dx, dy);
+        if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true;
+        return (d1 === 0 && on(cx, cy, ax, ay, dx, dy)) ||
+               (d2 === 0 && on(cx, cy, bx, by, dx, dy)) ||
+               (d3 === 0 && on(ax, ay, cx, cy, bx, by)) ||
+               (d4 === 0 && on(ax, ay, dx, dy, bx, by));
+      };
+      return segCross(p1.x, p1.y, p2.x, p2.y, minX, minY, maxX, minY) ||
+             segCross(p1.x, p1.y, p2.x, p2.y, maxX, minY, maxX, maxY) ||
+             segCross(p1.x, p1.y, p2.x, p2.y, maxX, maxY, minX, maxY) ||
+             segCross(p1.x, p1.y, p2.x, p2.y, minX, maxY, minX, minY);
+    }
+
+    function wireIntersectsBox(w, minX, minY, maxX, maxY) {
+      const p1 = holeToPos(w.from.col, w.from.row);
+      const p2 = holeToPos(w.to.col, w.to.row);
+      if (w.routing === 'orthogonal') {
+        const corner = { x: p2.x, y: p1.y };
+        return segmentIntersectsBox(p1, corner, minX, minY, maxX, maxY) ||
+               segmentIntersectsBox(corner, p2, minX, minY, maxX, maxY);
+      }
+      return segmentIntersectsBox(p1, p2, minX, minY, maxX, maxY);
+    }
+
+    function clampComponent(c) {
+      const { wHoles, hHoles } = getComponentSizeHoles(c);
 
       const maxCol = Math.max(0, board.cols - wHoles);
       const maxRow = Math.max(1, board.rows - hHoles + 1);
@@ -3100,23 +3218,35 @@
         lblAnchor = 'start';
       }
 
+      const isPmos = (c.type === 'pmos');
+      const p1Label = isPmos ? 'D' : 'C';
+      const p2Label = isPmos ? 'G' : 'B';
+      const p3Label = isPmos ? 'S' : 'E';
+      const p1Col = isPmos ? '#ef4444' : '#38bdf8';
+      const p2Col = isPmos ? '#a855f7' : '#f59e0b';
+      const p3Col = isPmos ? '#f59e0b' : '#34d399';
+      const partText = isPmos ? 'AO3401' : '2N2222';
+      const typeText = isPmos ? 'P-MOS' : 'NPN';
+      const bodyStroke = isPmos ? '#a855f7' : '#475569';
+      const typeColor = isPmos ? '#c084fc' : '#38bdf8';
+
       return `
-        <!-- Perfboard Solder Pads for NPN Transistor (Pin 1: C, Pin 2: B, Pin 3: E) -->
-        <circle cx="${pC.x}" cy="${pC.y}" r="5.2" fill="url(#copperPad)" stroke="#38bdf8" stroke-width="1.3" />
+        <!-- Perfboard Solder Pads for Transistor / MOSFET -->
+        <circle cx="${pC.x}" cy="${pC.y}" r="5.2" fill="url(#copperPad)" stroke="${p1Col}" stroke-width="1.3" />
         <circle cx="${pC.x}" cy="${pC.y}" r="2.2" fill="#090d16" />
 
-        <circle cx="${pB.x}" cy="${pB.y}" r="5.2" fill="url(#copperPad)" stroke="#f59e0b" stroke-width="1.3" />
+        <circle cx="${pB.x}" cy="${pB.y}" r="5.2" fill="url(#copperPad)" stroke="${p2Col}" stroke-width="1.3" />
         <circle cx="${pB.x}" cy="${pB.y}" r="2.2" fill="#090d16" />
 
-        <circle cx="${pE.x}" cy="${pE.y}" r="5.2" fill="url(#copperPad)" stroke="#34d399" stroke-width="1.3" />
+        <circle cx="${pE.x}" cy="${pE.y}" r="5.2" fill="url(#copperPad)" stroke="${p3Col}" stroke-width="1.3" />
         <circle cx="${pE.x}" cy="${pE.y}" r="2.2" fill="#090d16" />
 
         <!-- Pinout Identifiers on Perfboard -->
-        <text x="${pC.x + lblXOff}" y="${pC.y + lblYOff}" fill="#38bdf8" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">C</text>
-        <text x="${pB.x + lblXOff}" y="${pB.y + lblYOff}" fill="#f59e0b" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">B</text>
-        <text x="${pE.x + lblXOff}" y="${pE.y + lblYOff}" fill="#34d399" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">E</text>
+        <text x="${pC.x + lblXOff}" y="${pC.y + lblYOff}" fill="${p1Col}" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">${p1Label}</text>
+        <text x="${pB.x + lblXOff}" y="${pB.y + lblYOff}" fill="${p2Col}" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">${p2Label}</text>
+        <text x="${pE.x + lblXOff}" y="${pE.y + lblYOff}" fill="${p3Col}" font-size="7" font-weight="900" font-family="monospace" text-anchor="${lblAnchor}" class="halo-text">${p3Label}</text>
 
-        <!-- 360° Rotatable NPN Transistor (Rectangular Body with Small Curved Dome) -->
+        <!-- 360° Rotatable Package Body -->
         <g transform="rotate(${rot}, ${cx}, ${cy})">
           <!-- Silver Formed Through-Hole Leads -->
           <path d="M ${cx - 24} ${cy} L ${cx - 24} ${cy - 2} L ${cx - 10} ${cy + 2}" fill="none" stroke="url(#tsopLeadGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
@@ -3127,7 +3257,7 @@
           <path d="M ${cx - 8} ${cy - 10}
                    A 8 7 0 0 1 ${cx + 8} ${cy - 10} Z"
                 fill="url(#to92DomeGrad)"
-                stroke="#475569"
+                stroke="${bodyStroke}"
                 stroke-width="1.2"
                 filter="url(#shadow)" />
 
@@ -3138,7 +3268,7 @@
           <!-- 2. Main Rectangular Body -->
           <rect x="${cx - 16}" y="${cy - 10}" width="32" height="14" rx="2"
                 fill="url(#to92BodyGrad)"
-                stroke="#475569"
+                stroke="${bodyStroke}"
                 stroke-width="1.2"
                 filter="url(#shadow)" />
 
@@ -3146,11 +3276,11 @@
           <line x1="${cx - 14}" y1="${cy - 8}" x2="${cx + 14}" y2="${cy - 8}" stroke="#334155" stroke-width="0.8" opacity="0.8" />
 
           <!-- Orientation Mold Pin / Pip on Left -->
-          <circle cx="${cx - 11}" cy="${cy - 3}" r="1.8" fill="#090d16" stroke="#475569" stroke-width="0.6" />
+          <circle cx="${cx - 11}" cy="${cy - 3}" r="1.8" fill="#090d16" stroke="${bodyStroke}" stroke-width="0.6" />
 
           <!-- Authentic Crisp Laser Markings on Face -->
-          <text x="${cx + 2}" y="${cy - 1}" fill="#f8fafc" font-size="6.5" font-weight="900" font-family="monospace" text-anchor="middle" letter-spacing="0.3">2N2222</text>
-          <text x="${cx + 2}" y="${cy + 3.2}" fill="#38bdf8" font-size="4.5" font-weight="700" font-family="monospace" text-anchor="middle">NPN</text>
+          <text x="${cx + 2}" y="${cy - 1}" fill="#f8fafc" font-size="6.5" font-weight="900" font-family="monospace" text-anchor="middle" letter-spacing="0.3">${partText}</text>
+          <text x="${cx + 2}" y="${cy + 3.2}" fill="${typeColor}" font-size="4.5" font-weight="700" font-family="monospace" text-anchor="middle">${typeText}</text>
         </g>
       `;
     }
@@ -3451,6 +3581,60 @@
         <text x="${p.x}" y="${p.y + 3}" fill="#090d16" font-size="9" font-weight="900" font-family="monospace" text-anchor="middle">+</text>
         <circle cx="${p2.x}" cy="${p2.y}" r="6.5" fill="#475569" stroke="#ffffff" stroke-width="1.5" />
         <text x="${p2.x}" y="${p2.y + 3}" fill="#ffffff" font-size="9" font-weight="900" font-family="monospace" text-anchor="middle">-</text>
+      `;
+    }
+
+    function escapeXmlText(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderEyeletSvg(c, p, rot) {
+      const lbl = escapeXmlText((c.label !== undefined && c.label !== '') ? c.label : 'TP');
+      let lx = p.x, ly = p.y - 10, anchor = 'middle';
+      if (rot === 90) {
+        lx = p.x + 11; ly = p.y + 3; anchor = 'start';
+      } else if (rot === 180) {
+        lx = p.x; ly = p.y + 16; anchor = 'middle';
+      } else if (rot === 270) {
+        lx = p.x - 11; ly = p.y + 3; anchor = 'end';
+      }
+
+      return `
+        <circle cx="${p.x}" cy="${p.y}" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5" />
+        <circle cx="${p.x}" cy="${p.y}" r="2.2" fill="#090d16" />
+        <text x="${lx}" y="${ly}" fill="#fde68a" font-size="7.5" font-weight="900" font-family="monospace" text-anchor="${anchor}" class="halo-text">${lbl}</text>
+      `;
+    }
+
+    function renderModuleBoxSvg(c, p, rot) {
+      const { wHoles, hHoles } = getComponentSizeHoles(c);
+      const cIdx = getColIdx(c.col);
+      const p1 = holeToPos(c.col, c.row);
+      const p2 = holeToPos(getColName(cIdx + wHoles - 1), c.row + hHoles - 1);
+      const x1 = Math.min(p1.x, p2.x) - 12;
+      const y1 = Math.min(p1.y, p2.y) - 12;
+      const x2 = Math.max(p1.x, p2.x) + 12;
+      const y2 = Math.max(p1.y, p2.y) + 12;
+      const w = x2 - x1;
+      const h = y2 - y1;
+      const cx = (x1 + x2) / 2;
+      const rawLbl = (c.label !== undefined && c.label !== '') ? c.label : 'MODULE';
+      const lbl = escapeXmlText(`${rawLbl} (${wHoles}×${hHoles})`);
+      const badgeW = Math.max(46, Math.min(w, lbl.length * 5.2 + 12));
+
+      return `
+        <rect x="${x1}" y="${y1}" width="${w}" height="${h}" rx="4"
+          fill="rgba(56, 189, 248, 0.06)" pointer-events="none" />
+        <rect x="${x1}" y="${y1}" width="${w}" height="${h}" rx="4"
+          fill="none" stroke="transparent" stroke-width="10" pointer-events="stroke" />
+        <rect x="${x1}" y="${y1}" width="${w}" height="${h}" rx="4"
+          fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="6 3.5" pointer-events="stroke" />
+        <g pointer-events="all" style="cursor:move;">
+          <rect x="${cx - badgeW / 2}" y="${y1 - 8}" width="${badgeW}" height="14" rx="3"
+            fill="#0f172a" stroke="#38bdf8" stroke-width="1.1" />
+          <text x="${cx}" y="${y1 + 1.5}" fill="#7dd3fc" font-size="7.5" font-weight="800"
+            font-family="monospace" text-anchor="middle">${lbl}</text>
+        </g>
       `;
     }
 
@@ -3873,7 +4057,7 @@
       const hole = posToHole(mouse.x, mouse.y);
 
       // 1. PAN TOOL OR MIDDLE CLICK OR SPACEBAR
-      if (activeTool === 'pan' || e.button === 1 || e.spaceKey) {
+      if (activeTool === 'pan' || e.button === 1 || isSpaceDown) {
         isPanning = true;
         startMouseX = e.clientX - panX;
         startMouseY = e.clientY - panY;
@@ -3969,28 +4153,70 @@
 
         if (compEl) {
           const compId = compEl.getAttribute('data-comp-id');
-          selectItem('comp', compId);
+          let curComps = getSelectedCompIds();
+          let curWires = getSelectedWireIds();
+          const compObj = components[compId];
 
-          isDraggingComp = true;
-          dragCompId = compId;
-          compOrigPos = { col: components[compId].col, row: components[compId].row };
-          dragStartGrid = hole || { col: components[compId].col, row: components[compId].row };
+          if (e.shiftKey) {
+            if (curComps.includes(compId)) {
+              curComps = curComps.filter(id => id !== compId);
+              selectGroup(curComps, curWires);
+              e.stopPropagation();
+              return;
+            } else {
+              curComps = [...curComps, compId];
+              selectGroup(curComps, curWires);
+            }
+          } else if (compObj && compObj.groupId) {
+            const members = getGroupMembers(compObj.groupId);
+            selectGroup(members.compIds, members.wireIds);
+            curComps = members.compIds;
+          } else if (!curComps.includes(compId)) {
+            selectItem('comp', compId);
+            curComps = [compId];
+          }
+
+          startGroupDrag(getSelectedCompIds(), getSelectedWireIds(), compId, hole || { col: compObj.col, row: compObj.row });
           e.stopPropagation();
           return;
         }
 
         if (wireEl) {
           const wId = wireEl.getAttribute('data-wire-id');
-          selectItem('wire', wId);
+          let curComps = getSelectedCompIds();
+          let curWires = getSelectedWireIds();
+          const wireObj = wires.find(wire => wire.id === wId);
 
-          const w = wires.find(wire => wire.id === wId);
-          if (w) {
-            isDraggingWire = true;
-            dragWireId = wId;
-            wireDragEndpoint = 'both';
-            wireOrigPos = { from: { ...w.from }, to: { ...w.to } };
-            dragStartGrid = hole || { ...w.from };
+          if (e.shiftKey) {
+            if (curWires.includes(wId)) {
+              curWires = curWires.filter(id => id !== wId);
+              selectGroup(curComps, curWires);
+              e.stopPropagation();
+              return;
+            } else {
+              curWires = [...curWires, wId];
+              selectGroup(curComps, curWires);
+            }
+          } else if (wireObj && wireObj.groupId) {
+            const members = getGroupMembers(wireObj.groupId);
+            selectGroup(members.compIds, members.wireIds);
+            startGroupDrag(members.compIds, members.wireIds, wId, hole || { ...wireObj.from });
+            e.stopPropagation();
+            return;
+          } else if (!curWires.includes(wId) || (curComps.length === 0 && curWires.length <= 1)) {
+            selectItem('wire', wId);
+            if (wireObj) {
+              isDraggingWire = true;
+              dragWireId = wId;
+              wireDragEndpoint = 'both';
+              wireOrigPos = { from: { ...wireObj.from }, to: { ...wireObj.to } };
+              dragStartGrid = hole || { ...wireObj.from };
+            }
+            e.stopPropagation();
+            return;
           }
+
+          startGroupDrag(getSelectedCompIds(), getSelectedWireIds(), wId, hole || (wireObj ? { ...wireObj.from } : null));
           e.stopPropagation();
           return;
         }
@@ -4002,11 +4228,11 @@
           return;
         }
 
-        // Clicked on empty space -> Deselect & start Canvas Pan
-        selectItem(null);
-        isPanning = true;
-        startMouseX = e.clientX - panX;
-        startMouseY = e.clientY - panY;
+        // Clicked/dragged on empty space -> Marquee Box Selection (or click to deselect)
+        isBoxSelecting = true;
+        boxSelectStart = mouse;
+        boxSelectAppend = e.shiftKey;
+        if (!e.shiftKey) selectItem(null);
       }
     });
 
@@ -4022,23 +4248,26 @@
         document.getElementById('statMetricCoord').textContent = `X: ${xMm} mm, Y: ${yMm} mm`;
       }
 
-      // Dragging Component
+      // Dragging Single Component or Box-Selected Group (Components + Wires)
       if (isDraggingComp && dragCompId) {
         if (hole && dragStartGrid) {
           const colDiff = getColIdx(hole.col) - getColIdx(dragStartGrid.col);
           const rowDiff = hole.row - dragStartGrid.row;
-
-          const origCIdx = getColIdx(compOrigPos.col);
-          const targetCIdx = Math.max(0, Math.min(board.cols - 1, origCIdx + colDiff));
-          const targetRow = Math.max(1, Math.min(board.rows, compOrigPos.row + rowDiff));
-
-          components[dragCompId].col = getColName(targetCIdx);
-          components[dragCompId].row = targetRow;
-          clampComponent(components[dragCompId]);
-
-          renderComponents();
-          updateSelectionInspector();
+          applyGroupDragDelta(colDiff, rowDiff);
         }
+        return;
+      }
+
+      // Box Selection Marquee Preview
+      if (isBoxSelecting && boxSelectStart) {
+        const x = Math.min(boxSelectStart.x, mouse.x);
+        const y = Math.min(boxSelectStart.y, mouse.y);
+        const w = Math.abs(mouse.x - boxSelectStart.x);
+        const h = Math.abs(mouse.y - boxSelectStart.y);
+        document.getElementById('interactionLayer').innerHTML = `
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"
+            fill="rgba(56, 189, 248, 0.14)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5 3" />
+        `;
         return;
       }
 
@@ -4085,11 +4314,38 @@
       }
     });
 
-    window.addEventListener('mouseup', () => {
+    window.addEventListener('mouseup', (e) => {
       isPanning = false;
+      if (isBoxSelecting && boxSelectStart) {
+        const mouse = screenToWorld(e.clientX, e.clientY);
+        const minX = Math.min(boxSelectStart.x, mouse.x);
+        const minY = Math.min(boxSelectStart.y, mouse.y);
+        const maxX = Math.max(boxSelectStart.x, mouse.x);
+        const maxY = Math.max(boxSelectStart.y, mouse.y);
+        clearInteractionLayer();
+
+        if (maxX - minX >= 6 || maxY - minY >= 6) {
+          const compHits = Object.keys(components).filter(id => {
+            const b = getComponentWorldBounds(components[id]);
+            return b.maxX >= minX && b.minX <= maxX && b.maxY >= minY && b.minY <= maxY;
+          });
+          const wireHits = wires.filter(w => wireIntersectsBox(w, minX, minY, maxX, maxY)).map(w => w.id);
+          if (boxSelectAppend) {
+            selectGroup([...getSelectedCompIds(), ...compHits], [...getSelectedWireIds(), ...wireHits]);
+          } else {
+            selectGroup(compHits, wireHits);
+          }
+        }
+        isBoxSelecting = false;
+        boxSelectStart = null;
+        boxSelectAppend = false;
+      }
       if (isDraggingComp) {
         isDraggingComp = false;
         dragCompId = null;
+        groupDragOrig = null;
+        wireGroupDragOrig = null;
+        weldGroupDragOrig = null;
         renderAllEntities();
       }
       if (isDraggingWire) {
@@ -4250,7 +4506,7 @@
         } else {
           pins.push(c.col + '_' + (c.row + 1));
         }
-      } else if (c.type === 'q1' || c.type === 'rx1' || c.type === 'slide_switch') {
+      } else if (c.type === 'q1' || c.type === 'pmos' || c.type === 'rx1' || c.type === 'slide_switch') {
         pins.push(c.col + '_' + c.row);
         if (isHoriz) {
           pins.push(getColName(cIdx + 1) + '_' + c.row);
@@ -4327,6 +4583,8 @@
           pins.push(getColName(cIdx + 4) + '_' + c.row);        // B-
           pins.push(getColName(cIdx + 6) + '_' + c.row);        // OUT-
         }
+      } else if (c.type === 'module_box') {
+        return pins;
       } else {
         pins.push(c.col + '_' + c.row);
       }
@@ -4392,6 +4650,7 @@
         ir_led: 'IR LED 940nm',
         led_red: 'Red LED 5mm',
         q1: '2N2222 Transistor',
+        pmos: 'P-MOSFET (AO3401)',
         rx1: 'TSOP38238 Receiver',
         button: 'Tactile Switch',
         slide_switch: 'Slide Switch SPDT',
@@ -4399,7 +4658,9 @@
         cap_elec: 'Electrolytic Cap',
         diode: '1N4007 Diode',
         header_1x4: 'Header 1×4',
-        power_pad: 'Power Eyelets'
+        power_pad: 'Power Eyelets',
+        eyelet: 'Single Eyelet',
+        module_box: 'Module Boundary'
       };
 
       const refMap = {
@@ -4412,6 +4673,7 @@
         ir_led: 'LED',
         led_red: 'LED',
         q1: 'Q',
+        pmos: 'Q',
         rx1: 'RX',
         button: 'SW',
         slide_switch: 'SW',
@@ -4419,7 +4681,9 @@
         cap_elec: 'C',
         diode: 'D',
         header_1x4: 'J',
-        power_pad: 'PWR'
+        power_pad: 'PWR',
+        eyelet: 'TP',
+        module_box: 'MOD'
       };
 
       // Place near top-center of board
@@ -4434,7 +4698,9 @@
         col: startCol,
         row: startRow,
         rotation: (type === 'pico' ? 90 : 0),
-        val: (type === 'resistor' ? '220Ω' : (type === 'button' ? 'K' : (type === 'battery_18650' ? '2000mAh' : '')))
+        val: (type === 'resistor' ? '220Ω' : (type === 'button' ? 'K' : (type === 'battery_18650' ? '2000mAh' : ''))),
+        ...(type === 'eyelet' ? { label: 'TP' } : {}),
+        ...(type === 'module_box' ? { label: 'MODULE', cols: 5, rows: 5 } : {})
       };
 
       clampComponent(components[id]);
@@ -4494,6 +4760,11 @@
     window.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
 
+      if (e.code === 'Space') {
+        isSpaceDown = true;
+        e.preventDefault();
+      }
+
       if (e.key === 'v' || e.key === 'V') setTool('select');
       if (e.key === 'w' || e.key === 'W') setTool('wire');
       if (e.key === 's' || e.key === 'S') setTool('weld');
@@ -4507,6 +4778,12 @@
 
       if (e.key === 'r' || e.key === 'R') {
         rotateSelection(e.shiftKey ? -1 : 1);
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'g') {
+        e.preventDefault();
+        if (e.shiftKey) unlockCurrentGroup();
+        else lockCurrentGroup();
       }
 
       if (e.key === 'Escape') {
@@ -4525,9 +4802,16 @@
       }
 
       if (e.key === 'Delete' || e.key === 'Backspace') {
-        if (selectedType === 'comp' && selectedId) {
-          delete components[selectedId];
-          renderComponents();
+        const selComps = getSelectedCompIds();
+        const selWires = getSelectedWireIds();
+        if (selectedType === 'multi' || (selectedType === 'comp' && selComps.length > 0)) {
+          selComps.forEach(id => delete components[id]);
+          if (selWires.length > 0) {
+            const wSet = new Set(selWires);
+            wires = wires.filter(w => !wSet.has(w.id));
+          }
+          renderAllEntities();
+          updateBom();
           selectItem(null);
         } else if (selectedType === 'wire' && selectedId) {
           wires = wires.filter(w => w.id !== selectedId);
@@ -4539,6 +4823,10 @@
           selectItem(null);
         }
       }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') isSpaceDown = false;
     });
 
     // Right-click on canvas cancels in-progress wire drawing and selects the last placed wire
@@ -4557,21 +4845,205 @@
     // -------------------------------------------------------------
     // SELECTION & INSPECTOR
     // -------------------------------------------------------------
+    function getSelectedCompIds() {
+      return selectedCompIds.filter(id => !!components[id]);
+    }
+
+    function getSelectedWireIds() {
+      const wireSet = new Set(wires.map(w => w.id));
+      return selectedWireIds.filter(id => wireSet.has(id));
+    }
+
+    function getGroupMembers(groupId) {
+      if (!groupId) return { compIds: [], wireIds: [] };
+      const compIds = Object.keys(components).filter(id => components[id].groupId === groupId);
+      const wireIds = wires.filter(w => w.groupId === groupId).map(w => w.id);
+      return { compIds, wireIds };
+    }
+
+    function getSelectionLockState() {
+      const compIds = getSelectedCompIds();
+      const wireIds = getSelectedWireIds();
+      if (compIds.length + wireIds.length < 2) return null;
+      const gIds = new Set();
+      compIds.forEach(id => { if (components[id].groupId) gIds.add(components[id].groupId); else gIds.add(''); });
+      wireIds.forEach(wId => {
+        const w = wires.find(x => x.id === wId);
+        if (w && w.groupId) gIds.add(w.groupId);
+        else gIds.add('');
+      });
+      if (gIds.size === 1) {
+        const only = [...gIds][0];
+        return only || null;
+      }
+      return null;
+    }
+
+    function lockCurrentGroup() {
+      const compIds = getSelectedCompIds();
+      const wireIds = getSelectedWireIds();
+      if (compIds.length + wireIds.length < 2) return;
+      const gid = 'grp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 3);
+      compIds.forEach(id => { if (components[id]) components[id].groupId = gid; });
+      const wSet = new Set(wireIds);
+      wires.forEach(w => { if (wSet.has(w.id)) w.groupId = gid; });
+      updateSelectionInspector();
+    }
+
+    function unlockCurrentGroup() {
+      const gid = getSelectionLockState();
+      const compIds = gid ? getGroupMembers(gid).compIds : getSelectedCompIds();
+      const wireIds = gid ? getGroupMembers(gid).wireIds : getSelectedWireIds();
+      compIds.forEach(id => { if (components[id]) delete components[id].groupId; });
+      const wSet = new Set(wireIds);
+      wires.forEach(w => { if (wSet.has(w.id)) delete w.groupId; });
+      updateSelectionInspector();
+    }
+
+    function startGroupDrag(compIds, wireIds, anchorId, anchorGrid) {
+      groupDragOrig = {};
+      compIds.forEach(id => {
+        const c = components[id];
+        if (!c) return;
+        const { wHoles, hHoles } = getComponentSizeHoles(c);
+        groupDragOrig[id] = { origCIdx: getColIdx(c.col), origRow: c.row, wHoles, hHoles };
+      });
+      wireGroupDragOrig = {};
+      const selWireSet = new Set(wireIds);
+      const groupEndKeys = new Set();
+      wireIds.forEach(wId => {
+        const w = wires.find(wire => wire.id === wId);
+        if (!w) return;
+        wireGroupDragOrig[wId] = {
+          c1: getColIdx(w.from.col), r1: w.from.row,
+          c2: getColIdx(w.to.col), r2: w.to.row
+        };
+        groupEndKeys.add(`${w.from.col}_${w.from.row}`);
+        groupEndKeys.add(`${w.to.col}_${w.to.row}`);
+      });
+
+      // Preserve welds on non-group items; move welds exclusive to moved wires
+      const nonGroupKeys = new Set();
+      wires.forEach(w => {
+        if (selWireSet.has(w.id)) return;
+        nonGroupKeys.add(`${w.from.col}_${w.from.row}`);
+        nonGroupKeys.add(`${w.to.col}_${w.to.row}`);
+      });
+      const movedWelds = [];
+      const staticWelds = {};
+      Object.entries(welds).forEach(([k, wl]) => {
+        if (groupEndKeys.has(k) && !nonGroupKeys.has(k)) {
+          movedWelds.push({ cIdx: getColIdx(wl.col), row: wl.row, size: wl.size || 1 });
+        } else {
+          staticWelds[k] = wl;
+        }
+      });
+      weldGroupDragOrig = { movedWelds, staticWelds };
+
+      isDraggingComp = true;
+      dragCompId = anchorId;
+      dragStartGrid = anchorGrid;
+    }
+
+    function applyGroupDragDelta(rawColDiff, rawRowDiff) {
+      let minDC = -Infinity, maxDC = Infinity, minDR = -Infinity, maxDR = Infinity;
+      if (groupDragOrig) {
+        Object.values(groupDragOrig).forEach(info => {
+          const maxCol = Math.max(0, board.cols - info.wHoles);
+          const maxRow = Math.max(1, board.rows - info.hHoles + 1);
+          minDC = Math.max(minDC, -info.origCIdx);
+          maxDC = Math.min(maxDC, maxCol - info.origCIdx);
+          minDR = Math.max(minDR, 1 - info.origRow);
+          maxDR = Math.min(maxDR, maxRow - info.origRow);
+        });
+      }
+      if (wireGroupDragOrig) {
+        Object.values(wireGroupDragOrig).forEach(info => {
+          minDC = Math.max(minDC, -info.c1, -info.c2);
+          maxDC = Math.min(maxDC, (board.cols - 1) - info.c1, (board.cols - 1) - info.c2);
+          minDR = Math.max(minDR, 1 - info.r1, 1 - info.r2);
+          maxDR = Math.min(maxDR, board.rows - info.r1, board.rows - info.r2);
+        });
+      }
+      const colDiff = Math.max(minDC, Math.min(maxDC, rawColDiff));
+      const rowDiff = Math.max(minDR, Math.min(maxDR, rawRowDiff));
+
+      if (groupDragOrig) {
+        Object.entries(groupDragOrig).forEach(([id, info]) => {
+          if (!components[id]) return;
+          components[id].col = getColName(info.origCIdx + colDiff);
+          components[id].row = info.origRow + rowDiff;
+        });
+      }
+      if (wireGroupDragOrig) {
+        Object.entries(wireGroupDragOrig).forEach(([wId, info]) => {
+          const w = wires.find(wire => wire.id === wId);
+          if (!w) return;
+          w.from = { col: getColName(info.c1 + colDiff), row: info.r1 + rowDiff };
+          w.to = { col: getColName(info.c2 + colDiff), row: info.r2 + rowDiff };
+        });
+      }
+      if (weldGroupDragOrig) {
+        welds = { ...weldGroupDragOrig.staticWelds };
+        weldGroupDragOrig.movedWelds.forEach(wl => {
+          const nc = getColName(Math.max(0, Math.min(board.cols - 1, wl.cIdx + colDiff)));
+          const nr = Math.max(1, Math.min(board.rows, wl.row + rowDiff));
+          welds[`${nc}_${nr}`] = { col: nc, row: nr, size: wl.size };
+        });
+        renderWelds();
+      }
+      renderComponents();
+      renderWires();
+      updateSelectionInspector();
+    }
+
+    function applyMultiSelectionHighlight() {
+      document.querySelectorAll('.draggable-comp').forEach(el => el.classList.remove('selected'));
+      document.querySelectorAll('.wire-path').forEach(el => el.classList.remove('selected'));
+      selectedCompIds.forEach(id => {
+        const el = document.querySelector(`.draggable-comp[data-comp-id="${id}"]`);
+        if (el) el.classList.add('selected');
+      });
+      selectedWireIds.forEach(wId => {
+        const el = document.querySelector(`[data-wire-id="${wId}"] .wire-path`);
+        if (el) el.classList.add('selected');
+      });
+    }
+
+    function selectGroup(compIds, wireIds) {
+      const uComps = [...new Set(compIds)].filter(id => !!components[id]);
+      const wireSet = new Set(wires.map(w => w.id));
+      const uWires = [...new Set(wireIds)].filter(id => wireSet.has(id));
+      const total = uComps.length + uWires.length;
+
+      if (total === 0) {
+        selectItem(null);
+        return;
+      }
+      if (uComps.length === 1 && uWires.length === 0) {
+        selectItem('comp', uComps[0]);
+        return;
+      }
+      if (uComps.length === 0 && uWires.length === 1) {
+        selectItem('wire', uWires[0]);
+        return;
+      }
+      selectedType = 'multi';
+      selectedId = null;
+      selectedCompIds = uComps;
+      selectedWireIds = uWires;
+      applyMultiSelectionHighlight();
+      renderWireHandles();
+      updateSelectionInspector();
+    }
+
     function selectItem(type, id) {
       selectedType = type;
       selectedId = id;
+      selectedCompIds = (type === 'comp' && id && components[id]) ? [id] : [];
+      selectedWireIds = (type === 'wire' && id) ? [id] : [];
 
-      document.querySelectorAll('.draggable-comp').forEach(el => el.classList.remove('selected'));
-      document.querySelectorAll('.wire-path').forEach(el => el.classList.remove('selected'));
-
-      if (type === 'comp' && id) {
-        const el = document.querySelector(`.draggable-comp[data-comp-id="${id}"]`);
-        if (el) el.classList.add('selected');
-      } else if (type === 'wire' && id) {
-        const el = document.querySelector(`[data-wire-id="${id}"] .wire-path`);
-        if (el) el.classList.add('selected');
-      }
-
+      applyMultiSelectionHighlight();
       renderWireHandles();
       updateSelectionInspector();
     }
@@ -4581,9 +5053,9 @@
       const detDiv = document.getElementById('selectionDetails');
       const actDiv = document.getElementById('selectionActions');
 
-      if (!selectedType || !selectedId) {
+      if (!selectedType || (selectedType !== 'multi' && !selectedId)) {
         typeSpan.textContent = 'No Selection';
-        detDiv.innerHTML = 'Click any component, wire, or weld to inspect and edit its properties.';
+        detDiv.innerHTML = 'Drag on empty space to box-select components & wires, or click any item.';
         actDiv.style.display = 'none';
         return;
       }
@@ -4591,6 +5063,34 @@
       actDiv.style.display = 'flex';
       const rotBtn = document.getElementById('btnInspectRotate');
       if (rotBtn) rotBtn.style.display = (selectedType === 'comp' || selectedType === 'wire') ? 'flex' : 'none';
+
+      if (selectedType === 'multi') {
+        const activeComps = getSelectedCompIds();
+        const activeWires = getSelectedWireIds();
+        const total = activeComps.length + activeWires.length;
+        if (total === 0) {
+          selectItem(null);
+          return;
+        }
+        const lockedGid = getSelectionLockState();
+        typeSpan.textContent = lockedGid ? `Locked Group (${total})` : `Group (${total})`;
+        const compRefs = activeComps.map(id => escapeXmlText(components[id].ref || id)).join(', ');
+        detDiv.innerHTML = `
+          <div class="prop-row"><span class="prop-label">Selected:</span><span class="prop-value" style="color:${lockedGid ? '#10b981' : '#38bdf8'}; font-weight:700;">${lockedGid ? '🔒 ' : ''}${activeComps.length} Comp(s), ${activeWires.length} Wire(s)</span></div>
+          ${compRefs ? `<div style="margin-top:6px; font-size:11px; color:#cbd5e1; word-break:break-word;">${compRefs}</div>` : ''}
+          <div style="margin-top:6px; font-size:10.5px; color:#94a3b8;">💡 Drag any element to move together. (${lockedGid ? 'Ctrl+Shift+G to unlock' : 'Ctrl+G to lock'})</div>
+          ${lockedGid
+            ? `<button type="button" class="btn-action" id="btnToggleGroupLock" style="margin-top:8px; width:100%; justify-content:center; border-color:#f59e0b; color:#fde68a; font-weight:700;">🔓 Unlock Group</button>`
+            : `<button type="button" class="btn-action" id="btnToggleGroupLock" style="margin-top:8px; width:100%; justify-content:center; border-color:#10b981; color:#6ee7b7; font-weight:700;">🔒 Lock Group</button>`
+          }
+          <button type="button" class="btn-action" id="btnSaveGroupCustom" style="margin-top:6px; width:100%; justify-content:center; border-color:#38bdf8; color:#7dd3fc; font-weight:700;">💾 Save Group as Custom Module</button>
+        `;
+        const lockBtn = document.getElementById('btnToggleGroupLock');
+        if (lockBtn) lockBtn.addEventListener('click', () => (lockedGid ? unlockCurrentGroup() : lockCurrentGroup()));
+        const saveGrpBtn = document.getElementById('btnSaveGroupCustom');
+        if (saveGrpBtn) saveGrpBtn.addEventListener('click', saveSelectionAsCustomComponent);
+        return;
+      }
 
       if (selectedType === 'comp') {
         const c = components[selectedId];
@@ -4647,11 +5147,36 @@
               <input type="text" id="editCompVal" class="size-input" value="${c.val || '100nF'}" style="width:85px; text-align:left; font-weight:700;">
             </div>
           `;
-        } else if (c.type === 'button') {
+        } else if (c.type === 'button' || c.type === 'eyelet') {
+          const defLbl = (c.type === 'eyelet' ? 'TP' : 'BTN');
+          const lblPrompt = (c.type === 'eyelet' ? 'Eyelet Label:' : 'Key Label:');
           customFields = `
             <div class="prop-row" style="margin-top:6px;">
-              <span class="prop-label">Key Label:</span>
-              <input type="text" id="editCompVal" class="size-input" value="${c.label || 'BTN'}" style="width:85px; text-align:left; font-weight:700;">
+              <span class="prop-label">${lblPrompt}</span>
+              <input type="text" id="editCompVal" class="size-input" value="${escapeXmlText(c.label || defLbl)}" style="width:85px; text-align:left; font-weight:700;">
+            </div>
+          `;
+        } else if (c.type === 'module_box') {
+          const bw = Math.max(2, parseInt(c.cols || 5, 10));
+          const bh = Math.max(2, parseInt(c.rows || 5, 10));
+          const mmW = ((bw - 1) * PITCH_MM).toFixed(1);
+          const mmH = ((bh - 1) * PITCH_MM).toFixed(1);
+          customFields = `
+            <div class="prop-row" style="margin-top:6px;">
+              <span class="prop-label">Module Name:</span>
+              <input type="text" id="editCompVal" class="size-input" value="${escapeXmlText(c.label || 'MODULE')}" style="width:95px; text-align:left; font-weight:700;">
+            </div>
+            <div class="prop-row" style="margin-top:6px;">
+              <span class="prop-label">Width (Cols):</span>
+              <input type="number" id="editBoxCols" class="size-input" min="2" max="${board.cols}" value="${bw}" style="width:60px; font-weight:700;">
+            </div>
+            <div class="prop-row" style="margin-top:4px;">
+              <span class="prop-label">Height (Rows):</span>
+              <input type="number" id="editBoxRows" class="size-input" min="2" max="${board.rows}" value="${bh}" style="width:60px; font-weight:700;">
+            </div>
+            <div class="prop-row" style="margin-top:4px;">
+              <span class="prop-label">Footprint:</span>
+              <span class="prop-value" id="dispBoxDimMm" style="color:#38bdf8; font-size:11px;">${bw}×${bh} holes (${mmW}×${mmH} mm span)</span>
             </div>
           `;
         } else if (c.type === 'ir_led' || c.type === 'led_red') {
@@ -4723,7 +5248,7 @@
         if (valInput) {
           valInput.addEventListener('input', (e) => {
             const v = e.target.value;
-            if (c.type === 'button') {
+            if (c.type === 'button' || c.type === 'eyelet' || c.type === 'module_box') {
               c.label = v;
             } else {
               c.val = v;
@@ -4763,6 +5288,24 @@
             renderComponents();
           });
         }
+
+        // Configurable Module Boundary W×H inputs
+        const boxColsIn = document.getElementById('editBoxCols');
+        const boxRowsIn = document.getElementById('editBoxRows');
+        const updateBoxSize = () => {
+          if (boxColsIn) c.cols = Math.max(2, Math.min(board.cols, parseInt(boxColsIn.value, 10) || 2));
+          if (boxRowsIn) c.rows = Math.max(2, Math.min(board.rows, parseInt(boxRowsIn.value, 10) || 2));
+          clampComponent(c);
+          renderComponents();
+          const dimEl = document.getElementById('dispBoxDimMm');
+          if (dimEl) {
+            const mmW = ((c.cols - 1) * PITCH_MM).toFixed(1);
+            const mmH = ((c.rows - 1) * PITCH_MM).toFixed(1);
+            dimEl.textContent = `${c.cols}×${c.rows} holes (${mmW}×${mmH} mm span)`;
+          }
+        };
+        if (boxColsIn) boxColsIn.addEventListener('input', updateBoxSize);
+        if (boxRowsIn) boxRowsIn.addEventListener('input', updateBoxSize);
 
         // Lead standoff / height selector for LEDs
         const leadExtSel = document.getElementById('editCompLeadExt');
@@ -4930,8 +5473,9 @@
             updateSelectionInspector();
             updateBom();
           }
-        } else if (c && c.type === 'button') {
-          const newLbl = prompt(`Change key label for ${c.ref} (${c.label}):`, c.label || 'BTN');
+        } else if (c && (c.type === 'button' || c.type === 'eyelet' || c.type === 'module_box')) {
+          const defLbl = (c.type === 'eyelet' ? 'TP' : (c.type === 'module_box' ? 'MODULE' : 'BTN'));
+          const newLbl = prompt(`Change label for ${c.ref} (${c.label || defLbl}):`, c.label || defLbl);
           if (newLbl !== null && newLbl.trim() !== '') {
             c.label = newLbl.trim();
             renderComponents();
@@ -4944,9 +5488,16 @@
 
     document.getElementById('btnInspectRotate').addEventListener('click', () => rotateSelection(1));
     document.getElementById('btnInspectDelete').addEventListener('click', () => {
-      if (selectedType === 'comp') delete components[selectedId];
-      if (selectedType === 'wire') wires = wires.filter(w => w.id !== selectedId);
-      if (selectedType === 'weld') delete welds[selectedId];
+      if (selectedType === 'comp' || selectedType === 'multi') {
+        getSelectedCompIds().forEach(id => delete components[id]);
+        const wSet = new Set(getSelectedWireIds());
+        if (wSet.size > 0) wires = wires.filter(w => !wSet.has(w.id));
+        updateBom();
+      } else if (selectedType === 'wire') {
+        wires = wires.filter(w => w.id !== selectedId);
+      } else if (selectedType === 'weld') {
+        delete welds[selectedId];
+      }
       renderAllEntities();
       selectItem(null);
     });
@@ -4967,6 +5518,9 @@
       }
       if (c.type === 'q1') {
         return 'NPN Transistor (2N2222)';
+      }
+      if (c.type === 'pmos') {
+        return 'Logic-Level P-MOSFET (AO3401)';
       }
       if (c.type === 'rx1') {
         return 'IR Receiver (TSOP38238)';
@@ -4994,6 +5548,12 @@
       }
       if (c.type === 'power_pad') {
         return 'Battery / Power Terminal';
+      }
+      if (c.type === 'eyelet') {
+        return 'Single Eyelet Terminal';
+      }
+      if (c.type === 'module_box') {
+        return `Breakout Boundary (${c.label || 'MODULE'})`;
       }
       if (c.type === 'diode') {
         return `Diode (${c.val || '1N4148'})`;
@@ -5550,8 +6110,301 @@
       }
     }
 
+    // -------------------------------------------------------------
+    // REUSABLE CUSTOM MODULES / SUB-CIRCUIT COMPONENTS
+    // -------------------------------------------------------------
+    function loadOfflineCustomMap() {
+      try {
+        return JSON.parse(localStorage.getItem('protoboard_custom_components') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveOfflineCustomMap(map) {
+      try {
+        localStorage.setItem('protoboard_custom_components', JSON.stringify(map));
+      } catch (e) {
+        console.warn('Could not persist custom component in localStorage:', e);
+      }
+    }
+
+    function buildCustomComponentPayload(modName, compIds, wireIds) {
+      let minC = Infinity, maxC = -Infinity, minR = Infinity, maxR = -Infinity;
+      compIds.forEach(id => {
+        const c = components[id];
+        if (!c) return;
+        const cIdx = getColIdx(c.col);
+        const { wHoles, hHoles } = getComponentSizeHoles(c);
+        minC = Math.min(minC, cIdx);
+        maxC = Math.max(maxC, cIdx + wHoles - 1);
+        minR = Math.min(minR, c.row);
+        maxR = Math.max(maxR, c.row + hHoles - 1);
+      });
+      const wireObjs = wires.filter(w => wireIds.includes(w.id));
+      wireObjs.forEach(w => {
+        const c1 = getColIdx(w.from.col), c2 = getColIdx(w.to.col);
+        minC = Math.min(minC, c1, c2);
+        maxC = Math.max(maxC, c1, c2);
+        minR = Math.min(minR, w.from.row, w.to.row);
+        maxR = Math.max(maxR, w.from.row, w.to.row);
+      });
+
+      const cols = Math.max(1, maxC - minC + 1);
+      const rows = Math.max(1, maxR - minR + 1);
+
+      const modComps = compIds.map(id => {
+        const c = components[id];
+        const entry = {
+          type: c.type,
+          name: c.name,
+          ref: c.ref,
+          dx: getColIdx(c.col) - minC,
+          dy: c.row - minR,
+          rotation: c.rotation || 0
+        };
+        ['val', 'span', 'pkg', 'state', 'leadExt', 'label', 'cols', 'rows'].forEach(k => {
+          if (c[k] !== undefined && c[k] !== '') entry[k] = c[k];
+        });
+        return entry;
+      });
+
+      const modWires = wireObjs.map(w => ({
+        fromDx: getColIdx(w.from.col) - minC,
+        fromDy: w.from.row - minR,
+        toDx: getColIdx(w.to.col) - minC,
+        toDy: w.to.row - minR,
+        color: w.color || '#ef4444',
+        layer: w.layer || 'bottom',
+        routing: w.routing || 'direct'
+      }));
+
+      const modWelds = [];
+      Object.values(welds).forEach(wl => {
+        const wc = getColIdx(wl.col);
+        if (wc >= minC && wc <= maxC && wl.row >= minR && wl.row <= maxR) {
+          modWelds.push({ dx: wc - minC, dy: wl.row - minR, size: wl.size || 1 });
+        }
+      });
+
+      return {
+        name: modName,
+        cols,
+        rows,
+        components: modComps,
+        wires: modWires,
+        welds: modWelds,
+        savedAt: new Date().toISOString()
+      };
+    }
+
+    async function saveSelectionAsCustomComponent() {
+      const compIds = getSelectedCompIds();
+      const wireIds = getSelectedWireIds();
+      if (compIds.length === 0 && wireIds.length === 0) {
+        alert('Select or box-select the components & wires you want to save first.');
+        return;
+      }
+
+      const boxComp = compIds.map(id => components[id]).find(c => c && c.type === 'module_box' && c.label);
+      const defaultName = (boxComp && boxComp.label) ? boxComp.label : 'Custom Module';
+      const modName = prompt('Enter name for this Custom Component / Module:', defaultName);
+      if (!modName || !modName.trim()) return;
+
+      const cleanTitle = modName.trim();
+      const slug = cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'custom_module';
+      const filename = `${slug}.json`;
+      const payload = buildCustomComponentPayload(cleanTitle, compIds, wireIds);
+
+      if (window.location.protocol.startsWith('http')) {
+        try {
+          const res = await fetch(`/api/custom_components/${encodeURIComponent(filename)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            await refreshCustomComponentsPalette();
+            alert(`Saved "${cleanTitle}" (${payload.cols}×${payload.rows}) to custom_components/${filename}`);
+            return;
+          }
+        } catch (err) {
+          console.warn('Server custom component save failed:', err);
+        }
+      }
+
+      const offline = loadOfflineCustomMap();
+      offline[filename] = payload;
+      saveOfflineCustomMap(offline);
+      await refreshCustomComponentsPalette();
+      alert(`Saved "${cleanTitle}" (${payload.cols}×${payload.rows}) locally.`);
+    }
+
+    async function loadCustomComponentPayload(filename) {
+      if (window.location.protocol.startsWith('http')) {
+        try {
+          const res = await fetch(`/api/custom_components/${encodeURIComponent(filename)}`);
+          if (res.ok) return await res.json();
+        } catch (err) {
+          console.warn('Could not load custom component from server:', err);
+        }
+      }
+      const offline = loadOfflineCustomMap();
+      return offline[filename] || null;
+    }
+
+    async function spawnCustomComponent(filename) {
+      const mod = await loadCustomComponentPayload(filename);
+      if (!mod || !Array.isArray(mod.components)) {
+        alert(`Failed to load custom module "${filename}".`);
+        return;
+      }
+
+      const mCols = Math.max(1, parseInt(mod.cols || 1, 10));
+      const mRows = Math.max(1, parseInt(mod.rows || 1, 10));
+      const baseC = Math.max(0, Math.min(Math.max(0, board.cols - mCols), 2));
+      const baseR = Math.max(1, Math.min(Math.max(1, board.rows - mRows + 1), 2));
+
+      const usedRefs = new Set(Object.values(components).map(c => c.ref));
+      const uniqueRef = (baseRef) => {
+        if (!usedRefs.has(baseRef)) { usedRefs.add(baseRef); return baseRef; }
+        let n = 2;
+        while (usedRefs.has(`${baseRef}_${n}`)) n++;
+        const next = `${baseRef}_${n}`;
+        usedRefs.add(next);
+        return next;
+      };
+
+      const spawnGroupId = ((mod.components || []).length + (mod.wires || []).length >= 2)
+        ? ('grp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 3))
+        : null;
+
+      const newCompIds = [];
+      (mod.components || []).forEach(mc => {
+        if (!typeCounters[mc.type]) typeCounters[mc.type] = 1;
+        const id = `${mc.type}_${typeCounters[mc.type]++}_${Math.random().toString(36).substr(2, 3)}`;
+        const comp = {
+          id,
+          type: mc.type,
+          name: mc.name || mc.type.toUpperCase(),
+          ref: uniqueRef(mc.ref || mc.type.toUpperCase()),
+          col: getColName(Math.max(0, Math.min(board.cols - 1, baseC + (mc.dx || 0)))),
+          row: Math.max(1, Math.min(board.rows, baseR + (mc.dy || 0))),
+          rotation: mc.rotation || 0,
+          ...(spawnGroupId ? { groupId: spawnGroupId } : {})
+        };
+        ['val', 'span', 'pkg', 'state', 'leadExt', 'label', 'cols', 'rows'].forEach(k => {
+          if (mc[k] !== undefined) comp[k] = mc[k];
+        });
+        clampComponent(comp);
+        components[id] = comp;
+        newCompIds.push(id);
+      });
+
+      const newWireIds = [];
+      (mod.wires || []).forEach(mw => {
+        const wId = 'wire_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4);
+        const fc = Math.max(0, Math.min(board.cols - 1, baseC + (mw.fromDx || 0)));
+        const fr = Math.max(1, Math.min(board.rows, baseR + (mw.fromDy || 0)));
+        const tc = Math.max(0, Math.min(board.cols - 1, baseC + (mw.toDx || 0)));
+        const tr = Math.max(1, Math.min(board.rows, baseR + (mw.toDy || 0)));
+        wires.push({
+          id: wId,
+          from: { col: getColName(fc), row: fr },
+          to: { col: getColName(tc), row: tr },
+          color: mw.color || '#ef4444',
+          layer: mw.layer || 'bottom',
+          routing: mw.routing || 'direct',
+          ...(spawnGroupId ? { groupId: spawnGroupId } : {})
+        });
+        newWireIds.push(wId);
+      });
+
+      (mod.welds || []).forEach(wl => {
+        const wc = Math.max(0, Math.min(board.cols - 1, baseC + (wl.dx || 0)));
+        const wr = Math.max(1, Math.min(board.rows, baseR + (wl.dy || 0)));
+        const colName = getColName(wc);
+        welds[`${colName}_${wr}`] = { col: colName, row: wr, size: wl.size || 1 };
+      });
+
+      renderAllEntities();
+      updateBom();
+      setTool('select');
+      selectGroup(newCompIds, newWireIds);
+    }
+
+    async function refreshCustomComponentsPalette() {
+      const grid = document.getElementById('customComponentsGrid');
+      if (!grid) return;
+
+      let list = [];
+      if (window.location.protocol.startsWith('http')) {
+        try {
+          const res = await fetch('/api/custom_components');
+          if (res.ok) list = await res.json();
+        } catch (err) {
+          console.warn('Could not list custom components:', err);
+        }
+      }
+      if (!list || list.length === 0) {
+        const offline = loadOfflineCustomMap();
+        list = Object.entries(offline).map(([filename, data]) => ({
+          filename,
+          name: data.name || filename,
+          cols: data.cols || 1,
+          rows: data.rows || 1,
+          compCount: (data.components || []).length,
+          wireCount: (data.wires || []).length
+        }));
+      }
+
+      if (list.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1 / -1; font-size:10px; color:var(--text-muted); padding:4px 2px;">Box-select a group &amp; click Save to reuse across projects.</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(item => `
+        <div class="component-card" data-custom-file="${escapeHtml(item.filename)}" style="position:relative;">
+          <button type="button" data-del-custom="${escapeHtml(item.filename)}" title="Delete ${escapeHtml(item.name)}"
+            style="position:absolute; top:3px; right:3px; background:transparent; border:none; color:#94a3b8; font-size:10px; cursor:pointer; line-height:1; padding:1px 3px;">✕</button>
+          <svg viewBox="0 0 44 24">
+            <rect x="7" y="4" width="30" height="16" rx="2" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3 2" />
+            <text x="22" y="14.5" fill="#7dd3fc" font-size="6" font-weight="900" font-family="monospace" text-anchor="middle">${item.cols}×${item.rows}</text>
+          </svg>
+          <div class="comp-card-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+          <div class="comp-card-detail">${item.compCount}p · ${item.wireCount}w</div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-custom-file]').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('[data-del-custom]')) return;
+          spawnCustomComponent(card.getAttribute('data-custom-file'));
+        });
+      });
+
+      grid.querySelectorAll('[data-del-custom]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const fname = btn.getAttribute('data-del-custom');
+          if (!confirm(`Delete saved custom module "${fname}"?`)) return;
+          if (window.location.protocol.startsWith('http')) {
+            await fetch(`/api/custom_components/${encodeURIComponent(fname)}`, { method: 'DELETE' });
+          }
+          const offline = loadOfflineCustomMap();
+          delete offline[fname];
+          saveOfflineCustomMap(offline);
+          refreshCustomComponentsPalette();
+        });
+      });
+    }
+
+    const btnSaveCustomQuick = document.getElementById('btnSaveCustomQuick');
+    if (btnSaveCustomQuick) btnSaveCustomQuick.addEventListener('click', saveSelectionAsCustomComponent);
+
     // Initialize CAD board on load (loads default project)
     initDefaultProject();
+    refreshCustomComponentsPalette();
   </script>
 </body>
 

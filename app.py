@@ -1,11 +1,11 @@
 """
 FastAPI ASGI Server
-Hosts pcb_design_v2.html and saves/loads circuit models in models/xxxxx.json
+Hosts protocad.html and saves/loads circuit models in models/xxxxx.json
 
 Run with:
-    python server.py
+    python app.py
 or:
-    uvicorn server:app --reload
+    uvicorn app:app --reload
 """
 
 import json
@@ -16,9 +16,11 @@ from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 BASE_DIR = Path(__file__).resolve().parent
-HTML_FILE = BASE_DIR / "pcb_design_v2.html"
+HTML_FILE = BASE_DIR / "protocad.html"
 MODELS_DIR = BASE_DIR / "models"
 MODELS_DIR.mkdir(exist_ok=True)
+CUSTOM_DIR = BASE_DIR / "custom_components"
+CUSTOM_DIR.mkdir(exist_ok=True)
 
 app = FastAPI(title="ProtoBoard CAD Host")
 
@@ -34,20 +36,25 @@ app.add_middleware(
 @app.get("/")
 @app.get("/cad")
 async def serve_cad():
-    """Route that serves pcb_design_v2.html directly."""
+    """Route that serves protocad.html directly."""
     if not HTML_FILE.exists():
-        raise HTTPException(status_code=404, detail="pcb_design_v2.html not found")
+        raise HTTPException(status_code=404, detail="protocad.html not found")
     return FileResponse(HTML_FILE, media_type="text/html")
+
+
+def resolve_json_path(base_dir: Path, filename: str) -> Path:
+    """Normalizes and restricts JSON filenames inside a target workspace folder."""
+    clean_name = Path(filename.strip()).name
+    if not clean_name or clean_name in (".", ".."):
+        raise HTTPException(status_code=400, detail="Invalid filename")
+    if not clean_name.lower().endswith(".json"):
+        clean_name += ".json"
+    return base_dir / clean_name
 
 
 def resolve_model_path(filename: str) -> Path:
     """Normalizes and restricts model filenames inside MODELS_DIR."""
-    clean_name = Path(filename.strip()).name
-    if not clean_name or clean_name in (".", ".."):
-        raise HTTPException(status_code=400, detail="Invalid model filename")
-    if not clean_name.lower().endswith(".json"):
-        clean_name += ".json"
-    return MODELS_DIR / clean_name
+    return resolve_json_path(MODELS_DIR, filename)
 
 
 @app.get("/api/models")
@@ -86,6 +93,56 @@ async def delete_model(filename: str):
     file_path = resolve_model_path(filename)
     if not file_path.exists():
         raise HTTPException(status_code=404, detail=f"Model '{file_path.name}' not found in models/")
+    file_path.unlink()
+    return {"status": "success", "deleted": file_path.name}
+
+
+@app.get("/api/custom_components")
+async def list_custom_components() -> List[Dict[str, Any]]:
+    """Lists saved reusable custom component/module JSON definitions in custom_components/."""
+    items: List[Dict[str, Any]] = []
+    for f in sorted(CUSTOM_DIR.glob("*.json"), key=lambda p: p.name.lower()):
+        try:
+            with open(f, "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+            items.append({
+                "filename": f.name,
+                "name": data.get("name", f.stem),
+                "cols": data.get("cols", 1),
+                "rows": data.get("rows", 1),
+                "compCount": len(data.get("components", [])),
+                "wireCount": len(data.get("wires", [])),
+            })
+        except Exception:
+            continue
+    return items
+
+
+@app.get("/api/custom_components/{filename}")
+async def get_custom_component(filename: str):
+    """Loads a saved custom component JSON definition."""
+    file_path = resolve_json_path(CUSTOM_DIR, filename)
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail=f"Custom component '{file_path.name}' not found")
+    with open(file_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+@app.post("/api/custom_components/{filename}")
+async def save_custom_component(filename: str, data: Dict[str, Any]):
+    """Saves a reusable custom component/module JSON definition in custom_components/."""
+    file_path = resolve_json_path(CUSTOM_DIR, filename)
+    with open(file_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    return {"status": "success", "filename": file_path.name, "file": f"custom_components/{file_path.name}"}
+
+
+@app.delete("/api/custom_components/{filename}")
+async def delete_custom_component(filename: str):
+    """Deletes a saved custom component JSON file."""
+    file_path = resolve_json_path(CUSTOM_DIR, filename)
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail=f"Custom component '{file_path.name}' not found")
     file_path.unlink()
     return {"status": "success", "deleted": file_path.name}
 

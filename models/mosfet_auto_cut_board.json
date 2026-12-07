@@ -1,0 +1,550 @@
+{
+  "board": {
+    "cols": 22,
+    "rows": 36
+  },
+  "boardTheme": "dark_blue",
+  "customBoardColor": "#1e293b",
+  "viewMode": "light",
+  "components": {
+    "battery_18650_1": {
+      "id": "battery_18650_1",
+      "type": "battery_18650",
+      "name": "18650 Battery (3.7V 2000mAh)",
+      "ref": "BAT1",
+      "col": "A",
+      "row": 1,
+      "rotation": 270,
+      "val": "2000mAh"
+    },
+    "pico": {
+      "id": "pico",
+      "type": "pico",
+      "name": "RP2040 Pico",
+      "ref": "U1",
+      "col": "B",
+      "row": 13,
+      "rotation": 90
+    },
+    "pmos_1_33m": {
+      "id": "pmos_1_33m",
+      "type": "pmos",
+      "name": "Logic-Level P-MOSFET (AO3401: D-G-S)",
+      "ref": "Q_PMOS_2",
+      "col": "A",
+      "row": 8,
+      "rotation": 270,
+      "groupId": "grp_1796665178070_rtp"
+    },
+    "resistor_1_s2t": {
+      "id": "resistor_1_s2t",
+      "type": "resistor",
+      "name": "R4 (100kΩ Gate Pull-Up)",
+      "ref": "R4_2",
+      "col": "C",
+      "row": 8,
+      "rotation": 270,
+      "groupId": "grp_1796665178070_rtp",
+      "val": "100kΩ"
+    },
+    "button_1_z31": {
+      "id": "button_1_z31",
+      "type": "button",
+      "name": "POWER ON / WAKE Button",
+      "ref": "SW_WAKE_2",
+      "col": "D",
+      "row": 8,
+      "rotation": 180,
+      "groupId": "grp_1796665178070_rtp",
+      "val": "WAKE"
+    },
+    "q1_1_9aa": {
+      "id": "q1_1_9aa",
+      "type": "q1",
+      "name": "2N2222 NPN Latch (E-B-C)",
+      "ref": "Q_LATCH_2",
+      "col": "G",
+      "row": 8,
+      "rotation": 270,
+      "groupId": "grp_1796665178070_rtp"
+    },
+    "resistor_2_4gl": {
+      "id": "resistor_2_4gl",
+      "type": "resistor",
+      "name": "R5 (10kΩ GP28 Base Resistor)",
+      "ref": "R5_2",
+      "col": "H",
+      "row": 8,
+      "rotation": 270,
+      "groupId": "grp_1796665178070_rtp",
+      "val": "10kΩ"
+    },
+    "eyelet_1_z30": {
+      "id": "eyelet_1_z30",
+      "type": "eyelet",
+      "name": "Single Eyelet",
+      "ref": "TP1_2",
+      "col": "C",
+      "row": 10,
+      "rotation": 0,
+      "groupId": "grp_1796665178070_rtp",
+      "label": "vsys"
+    },
+    "eyelet_2_gh6": {
+      "id": "eyelet_2_gh6",
+      "type": "eyelet",
+      "name": "Single Eyelet",
+      "ref": "TP2_2",
+      "col": "D",
+      "row": 10,
+      "rotation": 0,
+      "groupId": "grp_1796665178070_rtp",
+      "label": "- OUT"
+    },
+    "eyelet_3_q72": {
+      "id": "eyelet_3_q72",
+      "type": "eyelet",
+      "name": "Single Eyelet",
+      "ref": "TP3_2",
+      "col": "H",
+      "row": 10,
+      "rotation": 0,
+      "groupId": "grp_1796665178070_rtp",
+      "label": "DATA"
+    },
+    "eyelet_4_nnl": {
+      "id": "eyelet_4_nnl",
+      "type": "eyelet",
+      "name": "Single Eyelet",
+      "ref": "TP4_2",
+      "col": "A",
+      "row": 7,
+      "rotation": 0,
+      "groupId": "grp_1796665178070_rtp",
+      "label": "+ IN"
+    },
+    "eyelet_5_s83": {
+      "id": "eyelet_5_s83",
+      "type": "eyelet",
+      "name": "Single Eyelet",
+      "ref": "TP5_2",
+      "col": "G",
+      "row": 7,
+      "rotation": 0,
+      "groupId": "grp_1796665178070_rtp",
+      "label": "- IN"
+    },
+    "module_box_1_r8t": {
+      "id": "module_box_1_r8t",
+      "type": "module_box",
+      "name": "Module Boundary",
+      "ref": "MOD2_2",
+      "col": "A",
+      "row": 7,
+      "rotation": 270,
+      "groupId": "grp_1796665178070_rtp",
+      "label": "cutoff module",
+      "cols": 4,
+      "rows": 8
+    }
+  },
+  "wires": [
+    {
+      "id": "wire_1796662269664_5j70",
+      "from": {
+        "col": "U",
+        "row": 3
+      },
+      "to": {
+        "col": "U",
+        "row": 7
+      },
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "id": "wire_1796665178071_hv5w",
+      "from": {
+        "col": "A",
+        "row": 8
+      },
+      "to": {
+        "col": "B",
+        "row": 8
+      },
+      "color": "#f59e0b",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665178071_sbdp",
+      "from": {
+        "col": "B",
+        "row": 8
+      },
+      "to": {
+        "col": "C",
+        "row": 8
+      },
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665178071_dbio",
+      "from": {
+        "col": "C",
+        "row": 9
+      },
+      "to": {
+        "col": "D",
+        "row": 9
+      },
+      "color": "#f59e0b",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665178071_ipx7",
+      "from": {
+        "col": "A",
+        "row": 9
+      },
+      "to": {
+        "col": "C",
+        "row": 9
+      },
+      "color": "#a855f7",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665178071_wp6b",
+      "from": {
+        "col": "F",
+        "row": 8
+      },
+      "to": {
+        "col": "E",
+        "row": 8
+      },
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665178071_7zq0",
+      "from": {
+        "col": "E",
+        "row": 8
+      },
+      "to": {
+        "col": "E",
+        "row": 10
+      },
+      "color": "#475569",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665178071_ens9",
+      "from": {
+        "col": "E",
+        "row": 10
+      },
+      "to": {
+        "col": "D",
+        "row": 10
+      },
+      "color": "#475569",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665178071_hc06",
+      "from": {
+        "col": "F",
+        "row": 9
+      },
+      "to": {
+        "col": "F",
+        "row": 10
+      },
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665178071_ee7c",
+      "from": {
+        "col": "F",
+        "row": 10
+      },
+      "to": {
+        "col": "G",
+        "row": 10
+      },
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665178071_gbah",
+      "from": {
+        "col": "A",
+        "row": 7
+      },
+      "to": {
+        "col": "A",
+        "row": 8
+      },
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665178071_7urm",
+      "from": {
+        "col": "A",
+        "row": 10
+      },
+      "to": {
+        "col": "C",
+        "row": 10
+      },
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665178071_1jvh",
+      "from": {
+        "col": "G",
+        "row": 8
+      },
+      "to": {
+        "col": "G",
+        "row": 7
+      },
+      "color": "#475569",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665178071_mc23",
+      "from": {
+        "col": "F",
+        "row": 8
+      },
+      "to": {
+        "col": "G",
+        "row": 8
+      },
+      "color": "#475569",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665178071_trmy",
+      "from": {
+        "col": "G",
+        "row": 9
+      },
+      "to": {
+        "col": "H",
+        "row": 8
+      },
+      "color": "#f59e0b",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665178071_5ebe",
+      "from": {
+        "col": "H",
+        "row": 9
+      },
+      "to": {
+        "col": "H",
+        "row": 10
+      },
+      "color": "#f59e0b",
+      "layer": "bottom",
+      "routing": "direct",
+      "groupId": "grp_1796665178070_rtp"
+    },
+    {
+      "id": "wire_1796665320930_t6a2",
+      "from": {
+        "col": "A",
+        "row": 3
+      },
+      "to": {
+        "col": "A",
+        "row": 7
+      },
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "id": "wire_1796665329928_you4",
+      "from": {
+        "col": "C",
+        "row": 10
+      },
+      "to": {
+        "col": "C",
+        "row": 13
+      },
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "id": "wire_1796665343722_574z",
+      "from": {
+        "col": "D",
+        "row": 10
+      },
+      "to": {
+        "col": "D",
+        "row": 13
+      },
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "id": "wire_1796665358173_t1ty",
+      "from": {
+        "col": "H",
+        "row": 10
+      },
+      "to": {
+        "col": "H",
+        "row": 13
+      },
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct"
+    },
+    {
+      "id": "wire_1796665365401_wxuk",
+      "from": {
+        "col": "G",
+        "row": 7
+      },
+      "to": {
+        "col": "U",
+        "row": 7
+      },
+      "color": "#ef4444",
+      "layer": "bottom",
+      "routing": "direct"
+    }
+  ],
+  "welds": {
+    "U_3": {
+      "col": "U",
+      "row": 3,
+      "size": 1
+    },
+    "U_7": {
+      "col": "U",
+      "row": 7,
+      "size": 1
+    },
+    "C_13": {
+      "col": "C",
+      "row": 13,
+      "size": 1
+    },
+    "H_13": {
+      "col": "H",
+      "row": 13,
+      "size": 1
+    },
+    "A_3": {
+      "col": "A",
+      "row": 3,
+      "size": 1
+    },
+    "D_13": {
+      "col": "D",
+      "row": 13,
+      "size": 1
+    },
+    "A_7": {
+      "col": "A",
+      "row": 7,
+      "size": 1
+    },
+    "C_10": {
+      "col": "C",
+      "row": 10,
+      "size": 1
+    },
+    "D_10": {
+      "col": "D",
+      "row": 10,
+      "size": 1
+    },
+    "C_9": {
+      "col": "C",
+      "row": 9,
+      "size": 1
+    },
+    "H_9": {
+      "col": "H",
+      "row": 9,
+      "size": 1
+    },
+    "D_9": {
+      "col": "D",
+      "row": 9,
+      "size": 1
+    },
+    "A_9": {
+      "col": "A",
+      "row": 9,
+      "size": 1
+    },
+    "G_7": {
+      "col": "G",
+      "row": 7,
+      "size": 1
+    },
+    "G_8": {
+      "col": "G",
+      "row": 8,
+      "size": 1
+    },
+    "H_8": {
+      "col": "H",
+      "row": 8,
+      "size": 1
+    },
+    "H_10": {
+      "col": "H",
+      "row": 10,
+      "size": 1
+    }
+  },
+  "savedAt": "2026-12-07T17:43:25.798Z"
+}

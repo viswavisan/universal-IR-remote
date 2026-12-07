@@ -55,6 +55,16 @@ except ImportError:
     machine = None
 import time
 import sys
+
+# Latch external P-MOSFET power switch ON as early as possible at boot
+PIN_PWR_LATCH = 16   # GP16 (Pin 21 @ U15 on circuit_autocut.json; 28 for mosfet_auto_cut_board.json)
+pwr_latch = None
+if machine is not None and PIN_PWR_LATCH is not None:
+    try:
+        pwr_latch = machine.Pin(PIN_PWR_LATCH, machine.Pin.OUT, value=1)
+    except Exception:
+        pwr_latch = None
+
 from universal_ir import UniversalIR
 from keypad import KeypadMatrix8x8, create_keypad, DEFAULT_KEYMAP_8X8
 try:
@@ -140,8 +150,9 @@ def wait_for_key_press(keypad, timeout_ms=8000):
 # =============================================================================
 FREQ_TURBO = 125_000_000   # 125 MHz: Full clock only during microsecond-precise IR TX/RX
 FREQ_IDLE = 24_000_000     # 24 MHz: Low-power active scan & lightsleep clock
-STANDBY_TIMEOUT_MS = 3000  # 3 seconds: Enter deep standby quickly after last keypress
-DORMANT_ENABLED = True     # Option 2: True RP2040 hardware DORMANT sleep on battery
+STANDBY_TIMEOUT_MS = 3000  # 3 seconds: Enter standby sleep after last keypress
+AUTO_CUT_TIMEOUT_MS = 30_000  # 30 seconds: Drop MOSFET latch (PIN_PWR_LATCH -> LOW) on battery for 0mA cut
+DORMANT_ENABLED = True     # Option 2: True RP2040 hardware DORMANT fallback when USB disconnected / no MOSFET
 
 def _is_pico_w():
     """Return True if running on a Raspberry Pi Pico W."""
@@ -199,11 +210,12 @@ def low_power_sleep(ms=20):
             pass
     time.sleep_ms(ms)
 
-def _lightsleep_until_key(keypad):
-    """Option 1 standby fallback: 24 MHz + falling-edge IRQ wake + lightsleep(5000)."""
+def _lightsleep_until_key(keypad, max_wait_ms=None):
+    """Standby wait: 24 MHz + falling-edge IRQ wake + lightsleep(). Returns True if key pressed, False on timeout."""
     set_cpu_freq(FREQ_IDLE)
     wake_state = [False]
     irq_type = getattr(machine.Pin, 'IRQ_FALLING', 2)
+    wait_start = time.ticks_ms()
 
     def _wake_handler(_pin):
         wake_state[0] = True
@@ -217,13 +229,21 @@ def _lightsleep_until_key(keypad):
     try:
         while not wake_state[0]:
             if any(c.value() == 0 for c in keypad.cols):
-                break
+                return True
+            sleep_chunk = 5000
+            if max_wait_ms is not None:
+                elapsed = time.ticks_diff(time.ticks_ms(), wait_start)
+                remaining = max_wait_ms - elapsed
+                if remaining <= 0:
+                    return False
+                sleep_chunk = min(1000, remaining)
             try:
-                machine.lightsleep(5000)
+                machine.lightsleep(sleep_chunk)
             except Exception:
-                time.sleep_ms(100)
+                time.sleep_ms(min(100, sleep_chunk))
                 if any(c.value() == 0 for c in keypad.cols):
-                    break
+                    return True
+        return True
     finally:
         for c in keypad.cols:
             try:
@@ -233,13 +253,12 @@ def _lightsleep_until_key(keypad):
 
 def standby_sleep_until_key(keypad):
     """
-    Ultra-low-power standby mode when remote is unused:
-    - Turns off status LED and drives all keypad rows LOW.
-    - On battery (no PC USB host): enters Option 2 true RP2040 hardware DORMANT sleep
-      via lowpower.dormant_until_pins() (~0.18-0.4mA), waking instantly when any column
-      pin goes LOW.
-    - When USB is connected (debugging in Thonny/REPL) or if dormant is unavailable:
-      falls back cleanly to Option 1 lightsleep(5000) + falling-edge IRQ wakeup.
+    Ultra-low-power standby / auto-cut when remote is unused:
+    - Drives all keypad rows LOW so any key press pulls its column LOW.
+    - If Option B MOSFET latch is active on battery: waits up to AUTO_CUT_TIMEOUT_MS
+      in lightsleep, then drops PIN_PWR_LATCH LOW to cut VSYS completely (0mA).
+    - If power remains up (no MOSFET or USB connected): enters Option 2 DORMANT
+      sleep on battery (~0.18-0.4mA) or lightsleep(5000) on USB.
     """
     if status_led:
         status_led.value(0)
@@ -256,20 +275,39 @@ def standby_sleep_until_key(keypad):
         if any(c.value() == 0 for c in keypad.cols):
             return
 
+        on_usb = (lowpower is not None and lowpower.is_usb_connected(is_pico_w=_is_pico_w()))
+
+        # Option B: Timed hardware MOSFET auto-power-off on battery
+        if not on_usb and pwr_latch is not None and AUTO_CUT_TIMEOUT_MS:
+            wait_ms = max(0, AUTO_CUT_TIMEOUT_MS - STANDBY_TIMEOUT_MS)
+            woke_by_key = _lightsleep_until_key(keypad, max_wait_ms=wait_ms)
+            if woke_by_key:
+                return
+            pwr_latch.value(0)
+            time.sleep_ms(150)
+            # If MOSFET hardware is present, VSYS dies above; otherwise restore latch on wake
+            if any(c.value() == 0 for c in keypad.cols):
+                pwr_latch.value(1)
+                return
+
         use_dormant = (
             DORMANT_ENABLED
             and lowpower is not None
             and hasattr(machine, 'mem32')
-            and not lowpower.is_usb_connected(is_pico_w=_is_pico_w())
+            and not on_usb
         )
         if use_dormant:
             try:
                 lowpower.dormant_until_pins(KEYPAD_COLS, edge=False, high=False)
+                if pwr_latch is not None:
+                    pwr_latch.value(1)
                 return
             except Exception:
                 pass
 
         _lightsleep_until_key(keypad)
+        if pwr_latch is not None:
+            pwr_latch.value(1)
     finally:
         # Restore rows to idle HIGH and boost back to 125 MHz for immediate operation
         for r in keypad.rows:
