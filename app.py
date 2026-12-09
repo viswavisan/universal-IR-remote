@@ -8,8 +8,10 @@ or:
     uvicorn app:app --reload
 """
 
+import configparser
 import json
 import os
+import subprocess
 from pathlib import Path
 from typing import Any, Dict, List
 from fastapi import FastAPI, HTTPException
@@ -18,6 +20,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 BASE_DIR = Path(__file__).resolve().parent
 HTML_FILE = BASE_DIR / "protocad.html"
+PROPERTIES_FILE = BASE_DIR / "properties.ini"
+DEFAULT_SNAPSHOT_COUNT = 10
 DATA_DIR = Path("/home/opc") if (os.name != "nt" and Path("/home/opc").is_dir()) else BASE_DIR
 MODELS_DIR = DATA_DIR / "models"
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
@@ -35,6 +39,43 @@ app.add_middleware(
 )
 
 
+def get_git_version_info() -> Dict[str, str]:
+    """Builds a version string from the latest git commit datetime."""
+    try:
+        out = subprocess.check_output(
+            ["git", "log", "-1", "--format=%h|%cd", "--date=format:%Y.%m.%d-%H:%M"],
+            cwd=BASE_DIR,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=2,
+        ).strip()
+        if out and "|" in out:
+            short_hash, commit_dt = out.split("|", 1)
+            return {"version": f"v{commit_dt}", "commit": short_hash}
+    except Exception:
+        pass
+    return {"version": "dev", "commit": ""}
+
+
+def load_cad_config() -> Dict[str, Any]:
+    """Reads CAD runtime settings from properties.ini with safe defaults."""
+    snapshot_count = DEFAULT_SNAPSHOT_COUNT
+    if PROPERTIES_FILE.exists():
+        cfg = configparser.ConfigParser()
+        try:
+            cfg.read(PROPERTIES_FILE, encoding="utf-8")
+            raw_count = cfg.getint("cad", "snapshot_count", fallback=DEFAULT_SNAPSHOT_COUNT)
+            snapshot_count = max(1, raw_count)
+        except Exception:
+            snapshot_count = DEFAULT_SNAPSHOT_COUNT
+    ver_info = get_git_version_info()
+    return {
+        "snapshot_count": snapshot_count,
+        "version": ver_info["version"],
+        "commit": ver_info["commit"],
+    }
+
+
 @app.get("/")
 @app.get("/cad")
 async def serve_cad():
@@ -42,6 +83,12 @@ async def serve_cad():
     if not HTML_FILE.exists():
         raise HTTPException(status_code=404, detail="protocad.html not found")
     return FileResponse(HTML_FILE, media_type="text/html")
+
+
+@app.get("/api/config")
+async def get_cad_config() -> Dict[str, Any]:
+    """Returns runtime CAD settings loaded from properties.ini."""
+    return load_cad_config()
 
 
 def resolve_json_path(base_dir: Path, filename: str) -> Path:
