@@ -1002,6 +1002,15 @@
       filter: drop-shadow(0 0 8px #f59e0b);
     }
 
+    .weld-blob.selected {
+      filter: drop-shadow(0 0 8px #38bdf8);
+    }
+
+    .weld-blob.selected circle:first-of-type {
+      stroke: #38bdf8 !important;
+      stroke-width: 2.2px !important;
+    }
+
     .halo-text {
       paint-order: stroke fill;
       stroke: #090d16;
@@ -2150,6 +2159,7 @@
     let selectedType = null; // 'comp' | 'multi' | 'wire' | 'weld'
     let selectedCompIds = [];
     let selectedWireIds = [];
+    let selectedWeldKeys = [];
 
     let wireStartHole = null; // { col, row } when drawing wire
     let lastDrawnWireId = null;
@@ -2342,10 +2352,10 @@
       weldKeys.forEach(k => {
         const w = welds[k];
         const p = holeToPos(w.col, w.row);
-        const isSel = (selectedType === 'weld' && selectedId === k);
+        const isSel = (selectedType === 'weld' && selectedId === k) || selectedWeldKeys.includes(k);
 
         html += `
-          <g class="weld-blob" data-weld-key="${k}">
+          <g class="weld-blob ${isSel ? 'selected' : ''}" data-weld-key="${k}">
             <title>Solder Weld Joint at ${w.col}${w.row}</title>
             <circle cx="${p.x}" cy="${p.y}" r="7.5" fill="url(#weldGrad)" stroke="${isSel ? '#38bdf8' : '#cbd5e1'}" stroke-width="${isSel ? '2' : '1'}" />
             <circle cx="${p.x - 1.5}" cy="${p.y - 1.5}" r="2" fill="#ffffff" opacity="0.8" />
@@ -2682,6 +2692,12 @@
                segmentIntersectsBox(corner, p2, minX, minY, maxX, maxY);
       }
       return segmentIntersectsBox(p1, p2, minX, minY, maxX, maxY);
+    }
+
+    function weldIntersectsBox(w, minX, minY, maxX, maxY) {
+      const p = holeToPos(w.col, w.row);
+      const r = 7.5;
+      return (p.x + r >= minX && p.x - r <= maxX && p.y + r >= minY && p.y - r <= maxY);
     }
 
     function clampComponent(c) {
@@ -3736,29 +3752,45 @@
       const cy = (pStart.y + pEnd.y) / 2;
       const isBottom = (currentLayer === 'bottom');
 
-      // 6 Through-hole Solder Pads: [IN+, IN-, OUT+, B+, B-, OUT-]
+      // 6 Through-hole Solder Eyelets: [IN+, IN-, OUT+, B+, B-, OUT-]
       const pinKeys = getComponentPins(c);
-      const padColors = ['#ef4444', '#64748b', '#f59e0b', '#dc2626', '#3b82f6', '#475569'];
+      const padNames = ['IN+', 'IN-', 'OUT+', 'B+', 'B-', 'OUT-'];
+      const padColors = ['#ef4444', '#94a3b8', '#f59e0b', '#dc2626', '#38bdf8', '#94a3b8'];
 
       let padsHtml = '';
       pinKeys.forEach((k, idx) => {
         const parts = k.split('_');
         const pos = holeToPos(parts[0], parseInt(parts[1], 10));
         const col = padColors[idx] || '#f59e0b';
+        const label = padNames[idx] || '';
+
+        let lblX = pos.x;
+        let lblY = pos.y;
+        let anchor = 'middle';
+        if (isHoriz) {
+          const inwardSign = (pos.x < cx) ? 1 : -1;
+          lblX = pos.x + inwardSign * 9.5;
+          lblY = pos.y + 3;
+          anchor = (inwardSign > 0) ? 'start' : 'end';
+        } else {
+          const inwardSign = (pos.y < cy) ? 1 : -1;
+          lblX = pos.x;
+          lblY = pos.y + (inwardSign > 0 ? 14 : -9);
+          anchor = 'middle';
+        }
+
         padsHtml += `
-          <circle cx="${pos.x}" cy="${pos.y}" r="5.5" fill="url(#copperPad)" stroke="${col}" stroke-width="1.4" />
+          <circle cx="${pos.x}" cy="${pos.y}" r="5.8" fill="url(#copperPad)" stroke="${col}" stroke-width="1.6" />
           <circle cx="${pos.x}" cy="${pos.y}" r="2.4" fill="#090d16" />
+          <text x="${lblX}" y="${lblY}" fill="#ffffff" stroke="#090d16" stroke-width="2.6" paint-order="stroke" font-size="7.5" font-weight="900" font-family="monospace" text-anchor="${anchor}">${label}</text>
         `;
       });
 
       return `
-        <!-- Solder Pad Contacts on Perfboard -->
-        ${padsHtml}
-
         <!-- 360° Rotatable TP4056 Module Assembly -->
         <g transform="translate(${cx}, ${cy}) scale(${isBottom ? -1 : 1}, 1) rotate(${rot})">
           <!-- Main FR4 High-Density PCB Substrate (Royal Blue) -->
-          <rect x="-128" y="-79" width="256" height="158" rx="6" fill="url(#tp4056Grad)" stroke="#3b82f6" stroke-width="1.8" filter="url(#shadow)" opacity="0.97" />
+          <rect x="-128" y="-79" width="256" height="158" rx="6" fill="url(#tp4056Grad)" stroke="#3b82f6" stroke-width="1.8" filter="url(#shadow)" opacity="0.95" />
 
           <!-- White Silkscreen Perimeter Border -->
           <rect x="-123" y="-74" width="246" height="148" rx="4" fill="none" stroke="#60a5fa" stroke-width="0.9" opacity="0.75" />
@@ -3769,17 +3801,6 @@
             <rect x="-11" y="-16" width="11" height="32" rx="3.5" fill="#090d16" />
             <rect x="-8" y="-9" width="7" height="18" rx="1.5" fill="#f59e0b" />
           </g>
-
-          <!-- Solder Pad Silkscreen Text Labels (Inside Module) -->
-          <!-- Input Side (Left) -->
-          <text x="-105" y="-62" fill="#ffffff" font-size="8" font-weight="900" font-family="monospace">IN+</text>
-          <text x="-105" y="70" fill="#ffffff" font-size="8" font-weight="900" font-family="monospace">IN-</text>
-
-          <!-- Output Side (Right) -->
-          <text x="78" y="-62" fill="#ffffff" font-size="8" font-weight="900" font-family="monospace">OUT+</text>
-          <text x="88" y="-18" fill="#ffffff" font-size="8" font-weight="900" font-family="monospace">B+</text>
-          <text x="88" y="26" fill="#ffffff" font-size="8" font-weight="900" font-family="monospace">B-</text>
-          <text x="78" y="70" fill="#ffffff" font-size="8" font-weight="900" font-family="monospace">OUT-</text>
 
           <!-- Dual Status Indicator LEDs -->
           <g transform="translate(-85, -28)">
@@ -3830,6 +3851,9 @@
           <text x="-25" y="50" fill="#93c5fd" font-size="6.5" font-weight="600" font-family="monospace" text-anchor="middle">LI-ION CHARGER</text>
           <text x="-25" y="65" fill="#fbbf24" font-size="8" font-weight="900" font-family="monospace" text-anchor="middle">${c.ref || 'U'}</text>
         </g>
+
+        <!-- Visible Copper Eyelets & Terminal Labels Above PCB -->
+        ${padsHtml}
       `;
     }
 
@@ -4155,28 +4179,29 @@
           const compId = compEl.getAttribute('data-comp-id');
           let curComps = getSelectedCompIds();
           let curWires = getSelectedWireIds();
+          let curWelds = getSelectedWeldKeys();
           const compObj = components[compId];
 
           if (e.shiftKey) {
             if (curComps.includes(compId)) {
               curComps = curComps.filter(id => id !== compId);
-              selectGroup(curComps, curWires);
+              selectGroup(curComps, curWires, curWelds);
               e.stopPropagation();
               return;
             } else {
               curComps = [...curComps, compId];
-              selectGroup(curComps, curWires);
+              selectGroup(curComps, curWires, curWelds);
             }
           } else if (compObj && compObj.groupId) {
             const members = getGroupMembers(compObj.groupId);
-            selectGroup(members.compIds, members.wireIds);
+            selectGroup(members.compIds, members.wireIds, members.weldKeys);
             curComps = members.compIds;
           } else if (!curComps.includes(compId)) {
             selectItem('comp', compId);
             curComps = [compId];
           }
 
-          startGroupDrag(getSelectedCompIds(), getSelectedWireIds(), compId, hole || { col: compObj.col, row: compObj.row });
+          startGroupDrag(getSelectedCompIds(), getSelectedWireIds(), compId, hole || { col: compObj.col, row: compObj.row }, getSelectedWeldKeys());
           e.stopPropagation();
           return;
         }
@@ -4185,25 +4210,26 @@
           const wId = wireEl.getAttribute('data-wire-id');
           let curComps = getSelectedCompIds();
           let curWires = getSelectedWireIds();
+          let curWelds = getSelectedWeldKeys();
           const wireObj = wires.find(wire => wire.id === wId);
 
           if (e.shiftKey) {
             if (curWires.includes(wId)) {
               curWires = curWires.filter(id => id !== wId);
-              selectGroup(curComps, curWires);
+              selectGroup(curComps, curWires, curWelds);
               e.stopPropagation();
               return;
             } else {
               curWires = [...curWires, wId];
-              selectGroup(curComps, curWires);
+              selectGroup(curComps, curWires, curWelds);
             }
           } else if (wireObj && wireObj.groupId) {
             const members = getGroupMembers(wireObj.groupId);
-            selectGroup(members.compIds, members.wireIds);
-            startGroupDrag(members.compIds, members.wireIds, wId, hole || { ...wireObj.from });
+            selectGroup(members.compIds, members.wireIds, members.weldKeys);
+            startGroupDrag(members.compIds, members.wireIds, wId, hole || { ...wireObj.from }, members.weldKeys);
             e.stopPropagation();
             return;
-          } else if (!curWires.includes(wId) || (curComps.length === 0 && curWires.length <= 1)) {
+          } else if (!curWires.includes(wId) || (curComps.length === 0 && curWelds.length === 0 && curWires.length <= 1)) {
             selectItem('wire', wId);
             if (wireObj) {
               isDraggingWire = true;
@@ -4216,14 +4242,41 @@
             return;
           }
 
-          startGroupDrag(getSelectedCompIds(), getSelectedWireIds(), wId, hole || (wireObj ? { ...wireObj.from } : null));
+          startGroupDrag(getSelectedCompIds(), getSelectedWireIds(), wId, hole || (wireObj ? { ...wireObj.from } : null), getSelectedWeldKeys());
           e.stopPropagation();
           return;
         }
 
         if (weldEl) {
           const wKey = weldEl.getAttribute('data-weld-key');
-          selectItem('weld', wKey);
+          const weldObj = welds[wKey];
+          let curComps = getSelectedCompIds();
+          let curWires = getSelectedWireIds();
+          let curWelds = getSelectedWeldKeys();
+
+          if (e.shiftKey) {
+            if (curWelds.includes(wKey)) {
+              curWelds = curWelds.filter(k => k !== wKey);
+              selectGroup(curComps, curWires, curWelds);
+              e.stopPropagation();
+              return;
+            } else {
+              curWelds = [...curWelds, wKey];
+              selectGroup(curComps, curWires, curWelds);
+            }
+          } else if (weldObj && weldObj.groupId) {
+            const members = getGroupMembers(weldObj.groupId);
+            selectGroup(members.compIds, members.wireIds, members.weldKeys);
+            startGroupDrag(members.compIds, members.wireIds, 'weld:' + wKey, { col: weldObj.col, row: weldObj.row }, members.weldKeys);
+            e.stopPropagation();
+            return;
+          } else if (selectedType !== 'multi' || !curWelds.includes(wKey)) {
+            selectItem('weld', wKey);
+          }
+
+          if (weldObj) {
+            startGroupDrag(getSelectedCompIds(), getSelectedWireIds(), 'weld:' + wKey, { col: weldObj.col, row: weldObj.row }, getSelectedWeldKeys());
+          }
           e.stopPropagation();
           return;
         }
@@ -4330,10 +4383,11 @@
             return b.maxX >= minX && b.minX <= maxX && b.maxY >= minY && b.minY <= maxY;
           });
           const wireHits = wires.filter(w => wireIntersectsBox(w, minX, minY, maxX, maxY)).map(w => w.id);
+          const weldHits = Object.keys(welds).filter(k => weldIntersectsBox(welds[k], minX, minY, maxX, maxY));
           if (boxSelectAppend) {
-            selectGroup([...getSelectedCompIds(), ...compHits], [...getSelectedWireIds(), ...wireHits]);
+            selectGroup([...getSelectedCompIds(), ...compHits], [...getSelectedWireIds(), ...wireHits], [...getSelectedWeldKeys(), ...weldHits]);
           } else {
-            selectGroup(compHits, wireHits);
+            selectGroup(compHits, wireHits, weldHits);
           }
         }
         isBoxSelecting = false;
@@ -4625,8 +4679,11 @@
         delete welds[k];
       });
 
+      selectedWeldKeys = selectedWeldKeys.filter(k => !!welds[k]);
       if (selectedType === 'weld' && !welds[selectedId]) {
         selectItem(null);
+      } else if (selectedType === 'multi') {
+        selectGroup(getSelectedCompIds(), getSelectedWireIds(), selectedWeldKeys);
       }
       renderWelds();
       alert(`Cleared ${orphanKeys.length} unconnected solder joint(s).`);
@@ -4732,9 +4789,10 @@
       return rot;
     }
 
-    function transformGroup(compIds, wireIds, mode) {
+    function transformGroup(compIds, wireIds, mode, weldKeys = []) {
       const wireObjs = wires.filter(w => wireIds.includes(w.id));
-      if (compIds.length === 0 && wireObjs.length === 0) return;
+      const explicitWeldKeys = (weldKeys || []).filter(k => !!welds[k]);
+      if (compIds.length === 0 && wireObjs.length === 0 && explicitWeldKeys.length === 0) return;
 
       let minC = Infinity, maxC = -Infinity, minR = Infinity, maxR = -Infinity;
       compIds.forEach(id => {
@@ -4754,6 +4812,15 @@
         minR = Math.min(minR, w.from.row, w.to.row);
         maxR = Math.max(maxR, w.from.row, w.to.row);
       });
+      explicitWeldKeys.forEach(k => {
+        const wl = welds[k];
+        if (!wl) return;
+        const wc = getColIdx(wl.col);
+        minC = Math.min(minC, wc);
+        maxC = Math.max(maxC, wc);
+        minR = Math.min(minR, wl.row);
+        maxR = Math.max(maxR, wl.row);
+      });
 
       const W = maxC - minC + 1;
       const H = maxR - minR + 1;
@@ -4771,6 +4838,7 @@
       };
 
       const selWireSet = new Set(wireIds);
+      const explicitWeldSet = new Set(explicitWeldKeys);
       const groupEndKeys = new Set();
       wireObjs.forEach(w => {
         groupEndKeys.add(`${w.from.col}_${w.from.row}`);
@@ -4785,8 +4853,8 @@
       const movedWelds = [];
       const staticWelds = {};
       Object.entries(welds).forEach(([k, wl]) => {
-        if (groupEndKeys.has(k) && !nonGroupKeys.has(k)) {
-          movedWelds.push({ dx: getColIdx(wl.col) - minC, dy: wl.row - minR, size: wl.size || 1 });
+        if (explicitWeldSet.has(k) || (groupEndKeys.has(k) && !nonGroupKeys.has(k))) {
+          movedWelds.push({ dx: getColIdx(wl.col) - minC, dy: wl.row - minR, size: wl.size || 1, groupId: wl.groupId, wasSelected: explicitWeldSet.has(k) });
         } else {
           staticWelds[k] = wl;
         }
@@ -4834,31 +4902,35 @@
       });
 
       welds = { ...staticWelds };
+      const newSelectedWelds = [];
       movedWelds.forEach(wl => {
         const np = mapPt(wl.dx, wl.dy);
         const nc = getColName(Math.max(0, Math.min(board.cols - 1, baseC + np.dx)));
         const nr = Math.max(1, Math.min(board.rows, baseR + np.dy));
-        welds[`${nc}_${nr}`] = { col: nc, row: nr, size: wl.size };
+        const nk = `${nc}_${nr}`;
+        welds[nk] = { col: nc, row: nr, size: wl.size, ...(wl.groupId ? { groupId: wl.groupId } : {}) };
+        if (wl.wasSelected) newSelectedWelds.push(nk);
       });
+      selectedWeldKeys = newSelectedWelds;
 
       renderAllEntities();
       applyMultiSelectionHighlight();
       updateSelectionInspector();
     }
 
-    function rotateGroup(compIds, wireIds, dir = 1) {
-      transformGroup(compIds, wireIds, dir >= 0 ? 'cw' : 'ccw');
+    function rotateGroup(compIds, wireIds, dir = 1, weldKeys = getSelectedWeldKeys()) {
+      transformGroup(compIds, wireIds, dir >= 0 ? 'cw' : 'ccw', weldKeys);
     }
 
     function flipGroup(axis = 'h') {
       if (selectedType !== 'multi') return;
-      transformGroup(getSelectedCompIds(), getSelectedWireIds(), axis === 'v' ? 'v' : 'h');
+      transformGroup(getSelectedCompIds(), getSelectedWireIds(), axis === 'v' ? 'v' : 'h', getSelectedWeldKeys());
     }
 
     // 4-Quadrant 360° Rotation
     function rotateSelection(dir = 1) {
       if (selectedType === 'multi') {
-        rotateGroup(getSelectedCompIds(), getSelectedWireIds(), dir);
+        rotateGroup(getSelectedCompIds(), getSelectedWireIds(), dir, getSelectedWeldKeys());
         return;
       }
       if (selectedType === 'comp' && selectedId && components[selectedId]) {
@@ -4948,12 +5020,14 @@
       if (e.key === 'Delete' || e.key === 'Backspace') {
         const selComps = getSelectedCompIds();
         const selWires = getSelectedWireIds();
+        const selWelds = getSelectedWeldKeys();
         if (selectedType === 'multi' || (selectedType === 'comp' && selComps.length > 0)) {
           selComps.forEach(id => delete components[id]);
           if (selWires.length > 0) {
             const wSet = new Set(selWires);
             wires = wires.filter(w => !wSet.has(w.id));
           }
+          selWelds.forEach(k => delete welds[k]);
           renderAllEntities();
           updateBom();
           selectItem(null);
@@ -4998,22 +5072,33 @@
       return selectedWireIds.filter(id => wireSet.has(id));
     }
 
+    function getSelectedWeldKeys() {
+      return selectedWeldKeys.filter(k => !!welds[k]);
+    }
+
     function getGroupMembers(groupId) {
-      if (!groupId) return { compIds: [], wireIds: [] };
+      if (!groupId) return { compIds: [], wireIds: [], weldKeys: [] };
       const compIds = Object.keys(components).filter(id => components[id].groupId === groupId);
       const wireIds = wires.filter(w => w.groupId === groupId).map(w => w.id);
-      return { compIds, wireIds };
+      const weldKeys = Object.keys(welds).filter(k => welds[k].groupId === groupId);
+      return { compIds, wireIds, weldKeys };
     }
 
     function getSelectionLockState() {
       const compIds = getSelectedCompIds();
       const wireIds = getSelectedWireIds();
-      if (compIds.length + wireIds.length < 2) return null;
+      const weldKeys = getSelectedWeldKeys();
+      if (compIds.length + wireIds.length + weldKeys.length < 2) return null;
       const gIds = new Set();
       compIds.forEach(id => { if (components[id].groupId) gIds.add(components[id].groupId); else gIds.add(''); });
       wireIds.forEach(wId => {
         const w = wires.find(x => x.id === wId);
         if (w && w.groupId) gIds.add(w.groupId);
+        else gIds.add('');
+      });
+      weldKeys.forEach(k => {
+        const wl = welds[k];
+        if (wl && wl.groupId) gIds.add(wl.groupId);
         else gIds.add('');
       });
       if (gIds.size === 1) {
@@ -5026,25 +5111,30 @@
     function lockCurrentGroup() {
       const compIds = getSelectedCompIds();
       const wireIds = getSelectedWireIds();
-      if (compIds.length + wireIds.length < 2) return;
+      const weldKeys = getSelectedWeldKeys();
+      if (compIds.length + wireIds.length + weldKeys.length < 2) return;
       const gid = 'grp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 3);
       compIds.forEach(id => { if (components[id]) components[id].groupId = gid; });
       const wSet = new Set(wireIds);
       wires.forEach(w => { if (wSet.has(w.id)) w.groupId = gid; });
+      weldKeys.forEach(k => { if (welds[k]) welds[k].groupId = gid; });
       updateSelectionInspector();
     }
 
     function unlockCurrentGroup() {
       const gid = getSelectionLockState();
-      const compIds = gid ? getGroupMembers(gid).compIds : getSelectedCompIds();
-      const wireIds = gid ? getGroupMembers(gid).wireIds : getSelectedWireIds();
+      const members = gid ? getGroupMembers(gid) : null;
+      const compIds = members ? members.compIds : getSelectedCompIds();
+      const wireIds = members ? members.wireIds : getSelectedWireIds();
+      const weldKeys = members ? members.weldKeys : getSelectedWeldKeys();
       compIds.forEach(id => { if (components[id]) delete components[id].groupId; });
       const wSet = new Set(wireIds);
       wires.forEach(w => { if (wSet.has(w.id)) delete w.groupId; });
+      weldKeys.forEach(k => { if (welds[k]) delete welds[k].groupId; });
       updateSelectionInspector();
     }
 
-    function startGroupDrag(compIds, wireIds, anchorId, anchorGrid) {
+    function startGroupDrag(compIds, wireIds, anchorId, anchorGrid, weldKeys = []) {
       groupDragOrig = {};
       compIds.forEach(id => {
         const c = components[id];
@@ -5066,7 +5156,8 @@
         groupEndKeys.add(`${w.to.col}_${w.to.row}`);
       });
 
-      // Preserve welds on non-group items; move welds exclusive to moved wires
+      // Preserve welds on non-group items; move explicitly selected welds and welds exclusive to moved wires
+      const explicitWeldSet = new Set((weldKeys || []).filter(k => !!welds[k]));
       const nonGroupKeys = new Set();
       wires.forEach(w => {
         if (selWireSet.has(w.id)) return;
@@ -5076,8 +5167,8 @@
       const movedWelds = [];
       const staticWelds = {};
       Object.entries(welds).forEach(([k, wl]) => {
-        if (groupEndKeys.has(k) && !nonGroupKeys.has(k)) {
-          movedWelds.push({ cIdx: getColIdx(wl.col), row: wl.row, size: wl.size || 1 });
+        if (explicitWeldSet.has(k) || (groupEndKeys.has(k) && !nonGroupKeys.has(k))) {
+          movedWelds.push({ cIdx: getColIdx(wl.col), row: wl.row, size: wl.size || 1, groupId: wl.groupId, wasSelected: explicitWeldSet.has(k) });
         } else {
           staticWelds[k] = wl;
         }
@@ -5109,6 +5200,14 @@
           maxDR = Math.min(maxDR, board.rows - info.r1, board.rows - info.r2);
         });
       }
+      if (weldGroupDragOrig && weldGroupDragOrig.movedWelds) {
+        weldGroupDragOrig.movedWelds.forEach(wl => {
+          minDC = Math.max(minDC, -wl.cIdx);
+          maxDC = Math.min(maxDC, (board.cols - 1) - wl.cIdx);
+          minDR = Math.max(minDR, 1 - wl.row);
+          maxDR = Math.min(maxDR, board.rows - wl.row);
+        });
+      }
       const colDiff = Math.max(minDC, Math.min(maxDC, rawColDiff));
       const rowDiff = Math.max(minDR, Math.min(maxDR, rawRowDiff));
 
@@ -5129,11 +5228,16 @@
       }
       if (weldGroupDragOrig) {
         welds = { ...weldGroupDragOrig.staticWelds };
+        const nextSelWelds = [];
         weldGroupDragOrig.movedWelds.forEach(wl => {
           const nc = getColName(Math.max(0, Math.min(board.cols - 1, wl.cIdx + colDiff)));
           const nr = Math.max(1, Math.min(board.rows, wl.row + rowDiff));
-          welds[`${nc}_${nr}`] = { col: nc, row: nr, size: wl.size };
+          const nk = `${nc}_${nr}`;
+          welds[nk] = { col: nc, row: nr, size: wl.size, ...(wl.groupId ? { groupId: wl.groupId } : {}) };
+          if (wl.wasSelected) nextSelWelds.push(nk);
         });
+        selectedWeldKeys = nextSelWelds;
+        if (selectedType === 'weld') selectedId = nextSelWelds[0] || null;
         renderWelds();
       }
       renderComponents();
@@ -5144,6 +5248,7 @@
     function applyMultiSelectionHighlight() {
       document.querySelectorAll('.draggable-comp').forEach(el => el.classList.remove('selected'));
       document.querySelectorAll('.wire-path').forEach(el => el.classList.remove('selected'));
+      document.querySelectorAll('.weld-blob').forEach(el => el.classList.remove('selected'));
       selectedCompIds.forEach(id => {
         const el = document.querySelector(`.draggable-comp[data-comp-id="${id}"]`);
         if (el) el.classList.add('selected');
@@ -5152,30 +5257,40 @@
         const el = document.querySelector(`[data-wire-id="${wId}"] .wire-path`);
         if (el) el.classList.add('selected');
       });
+      selectedWeldKeys.forEach(k => {
+        const el = document.querySelector(`.weld-blob[data-weld-key="${k}"]`);
+        if (el) el.classList.add('selected');
+      });
     }
 
-    function selectGroup(compIds, wireIds) {
+    function selectGroup(compIds, wireIds, weldKeys = []) {
       const uComps = [...new Set(compIds)].filter(id => !!components[id]);
       const wireSet = new Set(wires.map(w => w.id));
       const uWires = [...new Set(wireIds)].filter(id => wireSet.has(id));
-      const total = uComps.length + uWires.length;
+      const uWelds = [...new Set(weldKeys)].filter(k => !!welds[k]);
+      const total = uComps.length + uWires.length + uWelds.length;
 
       if (total === 0) {
         selectItem(null);
         return;
       }
-      if (uComps.length === 1 && uWires.length === 0) {
+      if (uComps.length === 1 && uWires.length === 0 && uWelds.length === 0) {
         selectItem('comp', uComps[0]);
         return;
       }
-      if (uComps.length === 0 && uWires.length === 1) {
+      if (uComps.length === 0 && uWires.length === 1 && uWelds.length === 0) {
         selectItem('wire', uWires[0]);
+        return;
+      }
+      if (uComps.length === 0 && uWires.length === 0 && uWelds.length === 1) {
+        selectItem('weld', uWelds[0]);
         return;
       }
       selectedType = 'multi';
       selectedId = null;
       selectedCompIds = uComps;
       selectedWireIds = uWires;
+      selectedWeldKeys = uWelds;
       applyMultiSelectionHighlight();
       renderWireHandles();
       updateSelectionInspector();
@@ -5186,6 +5301,7 @@
       selectedId = id;
       selectedCompIds = (type === 'comp' && id && components[id]) ? [id] : [];
       selectedWireIds = (type === 'wire' && id) ? [id] : [];
+      selectedWeldKeys = (type === 'weld' && id && welds[id]) ? [id] : [];
 
       applyMultiSelectionHighlight();
       renderWireHandles();
@@ -5199,7 +5315,7 @@
 
       if (!selectedType || (selectedType !== 'multi' && !selectedId)) {
         typeSpan.textContent = 'No Selection';
-        detDiv.innerHTML = 'Drag on empty space to box-select components & wires, or click any item.';
+        detDiv.innerHTML = 'Drag on empty space to box-select components, wires & welds, or click any item.';
         actDiv.style.display = 'none';
         return;
       }
@@ -5211,7 +5327,8 @@
       if (selectedType === 'multi') {
         const activeComps = getSelectedCompIds();
         const activeWires = getSelectedWireIds();
-        const total = activeComps.length + activeWires.length;
+        const activeWelds = getSelectedWeldKeys();
+        const total = activeComps.length + activeWires.length + activeWelds.length;
         if (total === 0) {
           selectItem(null);
           return;
@@ -5219,8 +5336,9 @@
         const lockedGid = getSelectionLockState();
         typeSpan.textContent = lockedGid ? `Locked Group (${total})` : `Group (${total})`;
         const compRefs = activeComps.map(id => escapeXmlText(components[id].ref || id)).join(', ');
+        const weldBadge = activeWelds.length ? `, ${activeWelds.length} Weld(s)` : '';
         detDiv.innerHTML = `
-          <div class="prop-row"><span class="prop-label">Selected:</span><span class="prop-value" style="color:${lockedGid ? '#10b981' : '#38bdf8'}; font-weight:700;">${lockedGid ? '🔒 ' : ''}${activeComps.length} Comp(s), ${activeWires.length} Wire(s)</span></div>
+          <div class="prop-row"><span class="prop-label">Selected:</span><span class="prop-value" style="color:${lockedGid ? '#10b981' : '#38bdf8'}; font-weight:700;">${lockedGid ? '🔒 ' : ''}${activeComps.length} Comp(s), ${activeWires.length} Wire(s)${weldBadge}</span></div>
           ${compRefs ? `<div style="margin-top:6px; font-size:11px; color:#cbd5e1; word-break:break-word;">${compRefs}</div>` : ''}
           <div style="margin-top:6px; font-size:10.5px; color:#94a3b8;">💡 Drag to move · <b>R</b> rotate · <b>X</b>/<b>Y</b> mirror</div>
           <div style="display:flex; gap:6px; margin-top:8px;">
@@ -5644,6 +5762,7 @@
         getSelectedCompIds().forEach(id => delete components[id]);
         const wSet = new Set(getSelectedWireIds());
         if (wSet.size > 0) wires = wires.filter(w => !wSet.has(w.id));
+        getSelectedWeldKeys().forEach(k => delete welds[k]);
         updateBom();
       } else if (selectedType === 'wire') {
         wires = wires.filter(w => w.id !== selectedId);
@@ -6281,7 +6400,7 @@
       }
     }
 
-    function buildCustomComponentPayload(modName, compIds, wireIds) {
+    function buildCustomComponentPayload(modName, compIds, wireIds, weldKeys = []) {
       let minC = Infinity, maxC = -Infinity, minR = Infinity, maxR = -Infinity;
       compIds.forEach(id => {
         const c = components[id];
@@ -6300,6 +6419,15 @@
         maxC = Math.max(maxC, c1, c2);
         minR = Math.min(minR, w.from.row, w.to.row);
         maxR = Math.max(maxR, w.from.row, w.to.row);
+      });
+      const explicitWeldKeys = (weldKeys || []).filter(k => !!welds[k]);
+      explicitWeldKeys.forEach(k => {
+        const wl = welds[k];
+        const wc = getColIdx(wl.col);
+        minC = Math.min(minC, wc);
+        maxC = Math.max(maxC, wc);
+        minR = Math.min(minR, wl.row);
+        maxR = Math.max(maxR, wl.row);
       });
 
       const cols = Math.max(1, maxC - minC + 1);
@@ -6332,9 +6460,13 @@
       }));
 
       const modWelds = [];
-      Object.values(welds).forEach(wl => {
+      const seenModWelds = new Set();
+      Object.entries(welds).forEach(([k, wl]) => {
         const wc = getColIdx(wl.col);
-        if (wc >= minC && wc <= maxC && wl.row >= minR && wl.row <= maxR) {
+        const insideBounds = (wc >= minC && wc <= maxC && wl.row >= minR && wl.row <= maxR);
+        if (explicitWeldKeys.includes(k) || insideBounds) {
+          if (seenModWelds.has(k)) return;
+          seenModWelds.add(k);
           modWelds.push({ dx: wc - minC, dy: wl.row - minR, size: wl.size || 1 });
         }
       });
@@ -6353,7 +6485,8 @@
     async function saveSelectionAsCustomComponent() {
       const compIds = getSelectedCompIds();
       const wireIds = getSelectedWireIds();
-      if (compIds.length === 0 && wireIds.length === 0) {
+      const weldKeys = getSelectedWeldKeys();
+      if (compIds.length === 0 && wireIds.length === 0 && weldKeys.length === 0) {
         alert('Select or box-select the components & wires you want to save first.');
         return;
       }
@@ -6366,7 +6499,7 @@
       const cleanTitle = modName.trim();
       const slug = cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'custom_module';
       const filename = `${slug}.json`;
-      const payload = buildCustomComponentPayload(cleanTitle, compIds, wireIds);
+      const payload = buildCustomComponentPayload(cleanTitle, compIds, wireIds, weldKeys);
 
       if (window.location.protocol.startsWith('http')) {
         try {
@@ -6472,17 +6605,25 @@
         newWireIds.push(wId);
       });
 
+      const newWeldKeys = [];
       (mod.welds || []).forEach(wl => {
         const wc = Math.max(0, Math.min(board.cols - 1, baseC + (wl.dx || 0)));
         const wr = Math.max(1, Math.min(board.rows, baseR + (wl.dy || 0)));
         const colName = getColName(wc);
-        welds[`${colName}_${wr}`] = { col: colName, row: wr, size: wl.size || 1 };
+        const wKey = `${colName}_${wr}`;
+        welds[wKey] = {
+          col: colName,
+          row: wr,
+          size: wl.size || 1,
+          ...(spawnGroupId ? { groupId: spawnGroupId } : {})
+        };
+        newWeldKeys.push(wKey);
       });
 
       renderAllEntities();
       updateBom();
       setTool('select');
-      selectGroup(newCompIds, newWireIds);
+      selectGroup(newCompIds, newWireIds, newWeldKeys);
     }
 
     async function refreshCustomComponentsPalette() {
