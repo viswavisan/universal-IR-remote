@@ -9,6 +9,7 @@ or:
 """
 
 import json
+import os
 from pathlib import Path
 from typing import Any, Dict, List
 from fastapi import FastAPI, HTTPException
@@ -17,10 +18,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 BASE_DIR = Path(__file__).resolve().parent
 HTML_FILE = BASE_DIR / "protocad.html"
-MODELS_DIR = BASE_DIR / "models"
-MODELS_DIR.mkdir(exist_ok=True)
-CUSTOM_DIR = BASE_DIR / "custom_components"
-CUSTOM_DIR.mkdir(exist_ok=True)
+DATA_DIR = Path("/home/opc") if (os.name != "nt" and Path("/home/opc").is_dir()) else BASE_DIR
+MODELS_DIR = DATA_DIR / "models"
+MODELS_DIR.mkdir(parents=True, exist_ok=True)
+CUSTOM_DIR = DATA_DIR / "custom_components"
+CUSTOM_DIR.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title="ProtoBoard CAD Host")
 
@@ -171,6 +173,6 @@ if __name__ == "__main__":
     import uvicorn
     print("\n" + "=" * 60)
     print("🚀 ProtoBoard CAD is running at: http://127.0.0.1:5000")
-    print("📁 Models saved in:              models/xxxxx.json")
+    print(f"📁 Models saved in:              {MODELS_DIR}")
     print("=" * 60 + "\n")
     uvicorn.run("app:app", host="127.0.0.1", port=5000, reload=True)
